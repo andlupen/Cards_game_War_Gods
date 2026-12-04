@@ -5,7 +5,9 @@
 Для тесту в браузері без Telegram:  ALLOW_DEV=1  і відкрити  /?dev=Андрій
 """
 import os
+import re
 import json
+import logging
 import hmac
 import time
 import random
@@ -27,6 +29,19 @@ ALLOW_DEV = os.environ.get('ALLOW_DEV', '') == '1'
 DB = os.environ.get('VB_DB', os.path.join(HERE, 'viyna.sqlite'))
 # адміни: Telegram id через кому (VB_ADMINS=123,456); локально з ALLOW_DEV адмін — будь-який dev-гравець
 ADMINS = {'tg' + x.strip().removeprefix('tg') for x in os.environ.get('VB_ADMINS', '').split(',') if x.strip()}
+
+class _HideQuery(logging.Filter):
+    """uvicorn пише у журнал WebSocket-адресу з ?init=… (ім'я, username, підпис Telegram) — ховаємо все після «?»."""
+    def filter(self, rec):
+        if isinstance(rec.args, tuple):     # access-лог: (клієнт, метод, шлях, версія, статус) — форматер чекає саме їх
+            rec.args = tuple(a.split('?')[0] + '?…' if isinstance(a, str) and '?' in a else a for a in rec.args)
+        elif isinstance(rec.msg, str) and '?' in rec.msg:
+            rec.msg = re.sub(r'\?[^"\s]*', '?…', rec.msg)
+        return True
+
+
+for _lg in ('uvicorn.error', 'uvicorn.access'):
+    logging.getLogger(_lg).addFilter(_HideQuery())
 
 app = FastAPI()
 app.mount('/static', StaticFiles(directory=os.path.join(HERE, 'static')), name='static')
