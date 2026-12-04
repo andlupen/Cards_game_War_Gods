@@ -207,10 +207,11 @@ def draw_card(c, x, y, card, token=False):
         txt = txt[8:]
     pad = 0
     if t == 'trap':
-        pad = 3.4 * mm
+        owner = card.get('rarity') and not ONLINE     # під підказкою ще рядок «Власник»
+        pad = 6.0 * mm if owner else 3.4 * mm
         x0, y0 = P(x, y, TEXT[0], TEXT[3]); x1, _ = P(x, y, TEXT[2], TEXT[3])
         c.setFillColor(H('#6b4a1c')); c.setFont('Phil-I', 5.4)
-        c.drawCentredString((x0 + x1) / 2, y0 + 1.2 * mm, 'Сорочкою догори · спрацьовує в хід суперника')
+        c.drawCentredString((x0 + x1) / 2, y0 + (3.8 if owner else 1.2) * mm, 'Сорочкою догори · спрацьовує в хід суперника')
     if card.get('rarity') and not ONLINE:
         pad = max(pad, 3.4 * mm)
     if t == 'creature':
