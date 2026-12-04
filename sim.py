@@ -56,6 +56,14 @@ def use_power(g, p):
         p.mana -= cost; p.power_used = True
         g.log(f"  {p.name}: сила «Зоряна іскра»")
         dmg_any(g, p, 1, spell=False)
+    elif god == 'Каліксар':
+        es = [m for m in p.opp.board if not m.dead]
+        if not es:
+            return
+        p.mana -= cost; p.power_used = True
+        t = max(es, key=lambda m: (m.debt, m.value(g)))      # добиваємо Борг тієї, що найближча до переходу
+        g.log(f"  {p.name}: сила «Пропозиція» → {t.name}")
+        g.add_debt(p, t, 1)
     g.cleanup()
 
 

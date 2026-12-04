@@ -311,7 +311,8 @@ class Match:
         and any(not m.dead for m in p.opp.board),
     }
     # Карти, де дружня ціль мусить бути певного виду
-    FRIEND_PRED = {'Загінне полювання': lambda m: 'Звір' in m.card.get('sub', '')}
+    FRIEND_PRED = {'Загінне полювання': lambda m: 'Звір' in m.card.get('sub', ''),
+                   'Печатка вірності': lambda m: m.hired, 'Розрахунок': lambda m: m.hired}
     # обмеження ворожих цілей, записані в тексті карти (g, p, m)
     ENEMY_PRED = {'Кров за кров': lambda g, p, m: m.atk(g) <= 5,
                   'Вирок Зорі': lambda g, p, m: m.atk(g) >= 5,
@@ -320,7 +321,18 @@ class Match:
                   'Похоронний дзвін': lambda g, p, m: m.hp <= 2,
                   'Вітер у кронах': lambda g, p, m: m.card.get('cost', 0) <= 3,
                   'Учень вежі': lambda g, p, m: m.atk(g) <= 2,
-                  'Алхімік-перетворювач': lambda g, p, m: m.card.get('cost', 0) <= 2}
+                  'Алхімік-перетворювач': lambda g, p, m: m.card.get('cost', 0) <= 2,
+                  # Каліксар
+                  'Банкрутство': lambda g, p, m: m.atk(g) <= 4,
+                  'Обмін заручниками': lambda g, p, m: m.atk(g) <= 4,
+                  'Вербувальник у таверні': lambda g, p, m: m.atk(g) <= 2,
+                  'Ватажок за гроші': lambda g, p, m: m.atk(g) <= 3,
+                  'Перекупник': lambda g, p, m: m.atk(g) <= 4,
+                  'Подвійна платня': lambda g, p, m: m.atk(g) <= 3,
+                  'Зрадницький поцілунок': lambda g, p, m: m.atk(g) <= 1,
+                  'Отруєний кубок': lambda g, p, m: m.debt > 0,
+                  'Стягувач боргів': lambda g, p, m: m.debt > 0,
+                  }
 
     def playable(self, p, c):
         """Лише правила гри: мана, місце на полі/для пасток, наявність цілі.
@@ -420,13 +432,15 @@ class Match:
     def power_info(self, p):
         god = C.GODS[p.god]
         cost = S.power_cost(p)
-        kind = {'Ферон': 'friend', 'Селестор': 'any'}.get(p.god)
+        kind = {'Ферон': 'friend', 'Селестор': 'any', 'Каліксар': 'enemy'}.get(p.god)
         ok = (not p.power_used) and p.mana >= cost
         if p.god == 'Аурелія' and len(p.board) >= BOARD_MAX:
             ok = False
         if p.god == 'Ферон' and not any(not m.dead for m in p.board):
             ok = False
         if p.god == 'Мортесса' and not p.deck:
+            ok = False
+        if p.god == 'Каліксар' and not any(not m.dead for m in p.opp.board):
             ok = False
         return {'name': god['power'], 'cost': cost, 'text': god.get('power_text', ''), 'target': kind, 'ok': ok}
 
@@ -455,6 +469,10 @@ class Match:
             elif p.god == 'Селестор':
                 tt = t if (isinstance(t, Player) or _alive(t)) else p.opp
                 g.damage(p, tt, 1)
+            elif p.god == 'Каліксар':
+                es = [m for m in p.opp.board if not m.dead]
+                tt = t if (_alive(t) and t.owner is p.opp) else max(es, key=lambda m: (m.debt, m.value(g)))
+                g.add_debt(p, tt, 1)
         self._guard(go)
 
     def end_turn(self, seat):
@@ -547,6 +565,12 @@ class Match:
             st.append('Відроджено')
         if m.counters:
             st.append(f'+{m.counters}/+{m.counters}')
+        if m.debt:
+            st.append(f'Борг {m.debt}')
+        if m.hired:
+            st.append('Найнятий')
+        elif m.orig is not None:
+            st.append('Перекуплений')
         # постійні вміння (для значків на міні-карті); Щит/Тінь/Оберіг/Броня — у status, бо їх можна втратити
         kw = []
         for k in ('Охоронець', 'Ривок', 'Наскок', 'Отрута', 'Вампіризм', 'Лють', 'Подвійний удар', 'Надмір', "Сум'яття"):
@@ -612,6 +636,7 @@ class Match:
                 d['hero_targets'] = [self._tref(t) for t in g.legal_targets(p, False)] if d['hero_can_attack'] else []
                 pt = d['power']['target']
                 d['power_targets'] = ([self._tref(m) for m in p.board if not m.dead] if pt == 'friend' else
+                                      [self._tref(m) for m in p.opp.board if not m.dead] if pt == 'enemy' else
                                       [self._tref(t) for pl in (p, p.opp) for t in [m for m in pl.board if not m.dead] + [pl]]
                                       if pt == 'any' else [])
             return d

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Усі карти гри + їхні ефекти для симулятора."""
-from engine import Player, Minion
+from engine import Player, Minion, BOARD_MAX
 
 GODS = {
     'Аурелія':   {'title': 'Владарка Світанку', 'domain': 'Світло / Захист',
@@ -15,6 +15,9 @@ GODS = {
     'Селестор':  {'title': 'Ткач Зірок', 'domain': 'Магія / Контроль',
                'power': 'Зоряна іскра', 'power_cost': 2,
                'power_text': 'Завдайте 1 пошкодження будь-якій цілі.'},
+    'Каліксар':  {'title': 'Пан Угод', 'domain': 'Золото / Угоди',
+               'power': 'Пропозиція', 'power_cost': 2,
+               'power_text': 'Дайте ворожій істоті Борг 1.'},
 }
 
 PACKS = {
@@ -30,6 +33,9 @@ PACKS = {
     'С1': ('Селестор', 'Зоряне Сховище', 'Закляття та Чари'),
     'С2': ('Селестор', 'Дзеркальна Вежа', 'Пастки та контроль'),
     'С3': ('Селестор', 'Вогняні Елементалі', 'Елементалі та полум\'я'),
+    'К1': ('Каліксар', 'Золоті Векселі', 'Борг: ворожі істоти переходять до вас'),
+    'К2': ('Каліксар', 'Найманий Легіон', 'Найм ворожих істот на один хід'),
+    'К3': ('Каліксар', 'Маски й Змови', 'Обмін, зрада й пастки'),
     'Н1': ('Нейтральні', 'Найманці', 'Дешеві бійці й натиск'),
     'Н2': ('Нейтральні', 'Механізми', 'Конструкти, захист і зброя'),
     'Н3': ('Нейтральні', 'Мандрівні Маги', 'Загальні закляття й лікування'),
@@ -154,6 +160,8 @@ TOKENS = {
                     text=''),
     'Жаба': dict(id='Т4', name='Зачарована жаба', god='Селестор', type='creature', sub='', cost=0, atk=1, hp=1,
                  text=''),
+    'Найманець': dict(id='Т5', name='Найманець', god='Каліксар', type='creature', sub='Людина', cost=0, atk=2, hp=1,
+                      kws=('Наскок',), text='Наскок'),
 }
 
 # ======================= Карти =======================
@@ -771,6 +779,163 @@ card('С3', 1, 'Вогняне відлуння', 'spell', 2, text='Завдай
 card('Н1', 1, 'Ветеран-шрамоносець', 'creature', 3, 2, 5, ['Лють'], 'Лють', 'Людина')
 card('Н2', 1, 'Колючий голем', 'creature', 4, 3, 5, ['Броня', 'Шипи'], 'Броня 2. Шипи 1.', 'Конструкт', armor=2, thorns=1)
 card('Н3', 1, 'Мандрівний оракул', 'creature', 2, 2, 3, ['Оберіг'], 'Оберіг. Клич: Передбачення 2.', 'Людина', bc=foresee(2))
+
+# ======================= КАЛІКСАР, ПАН УГОД =======================
+# Борг X — мітки на ворожій істоті; на 3 мітках вона переходить до вас (у ваш хід — одразу, інакше на початку вашого ходу).
+# Найм — ворожа істота переходить до вас до кінця ходу і може одразу атакувати.
+def _debt(n, pred=lambda m: True):
+    return lambda g, p, m=None: g.add_debt(p, biggest_enemy(g, p, pred), n)
+
+
+def _debtors(g, p):
+    return [m for m in enemies(g, p) if m.debt > 0]
+
+
+def _rand_debt(g, p, n=1):
+    es = enemies(g, p)
+    if es:
+        g.add_debt(p, g.rng.choice(es), n)
+
+
+def _hire(maxatk=99, bonus=0, draw=0):
+    """Найм ворожої істоти з Атакою ≤ maxatk (ШІ бере найсильнішу підхожу)."""
+    def f(g, p, m=None):
+        t = g.hire(p, biggest_enemy(g, p, lambda x: x.atk(g) <= maxatk))
+        if t is not None and bonus:
+            t.temp_atk += bonus
+        if draw:
+            g.draw(p, draw)
+    return f
+
+
+def _can_hire(maxatk=99):
+    return lambda g, p: len(p.board) < BOARD_MAX and any(0 < e.atk(g) <= maxatk for e in enemies(g, p))
+
+
+def _seal(g, p):
+    t = best_friend(g, p, pred=lambda m: m.hired)
+    if t is not None and t.hired:
+        t.hired = False
+        g.log(f"  ⚖ {t.name} лишається назавжди")
+
+
+def _swap(g, p, pred=lambda m: True, exclude=None):
+    """Ворожа істота (pred) переходить до вас, ваша найслабша (крім exclude) — до суперника. Без вашої істоти обміну немає."""
+    t = biggest_enemy(g, p, pred)
+    w = worst_friend(g, p, exclude)
+    if t is None or w is None:
+        return
+    if g.take_control(t, p) is not None:
+        g.take_control(w, p.opp, ward=False)
+
+
+def _betray(g, p):
+    t = biggest_enemy(g, p)
+    others = [m for m in enemies(g, p) if m is not t]
+    if t is not None and others:
+        g.damage(p.opp, g.rng.choice(others), t.atk(g), src=t)
+
+
+def _interest(g, p, m):
+    for e in _debtors(g, p):
+        g.damage(p, e, 1, src=m)
+
+
+def _collector(g, p, m):
+    t = biggest_enemy(g, p, lambda x: x.debt > 0)
+    if t is not None and t.debt > 0:
+        g.damage(p, t, 2 * t.debt, src=m)
+
+
+# ---------------- КАЛІКСАР 1: Золоті Векселі ----------------
+card('К1', 2, 'Писар векселів', 'creature', 1, 1, 2, [], 'Клич: дайте ворожій істоті Борг 1.', 'Людина', bc=_debt(1))
+card('К1', 2, 'Збирач відсотків', 'creature', 2, 2, 2, [],
+     'Наприкінці вашого ходу: кожна ворожа істота з Боргом отримує 1 пошкодження.', 'Людина', eot=_interest)
+card('К1', 2, 'Лихвар Мідного ряду', 'creature', 3, 2, 4, [], 'Клич: дайте ворожій істоті Борг 2.', 'Людина', bc=_debt(2))
+card('К1', 1, 'Стягувач боргів', 'creature', 4, 4, 3, [],
+     'Клич: завдайте 2 пошкодження ворожій істоті з Боргом за кожну мітку Боргу на ній.', 'Людина', bc=_collector)
+card('К1', 1, 'Скарбник Каліксара', 'creature', 5, 4, 6, ['Охоронець'],
+     'Охоронець. Клич: дайте Борг 1 усім ворожим істотам.', 'Людина',
+     bc=lambda g, p, m: [g.add_debt(p, e, 1) for e in enemies(g, p)])
+card('К1', 1, 'Великий кредитор', 'creature', 7, 5, 7, [],
+     'Клич: дайте Борг 2 двом випадковим ворожим істотам.', 'Людина',
+     bc=lambda g, p, m: [g.add_debt(p, e, 2) for e in g.rng.sample(enemies(g, p), min(2, len(enemies(g, p))))])
+card('К1', 2, 'Вексель', 'spell', 1, text='Дайте ворожій істоті Борг 1. Візьміть 1 карту.',
+     spell=lambda g, p: (g.add_debt(p, biggest_enemy(g, p), 1), g.draw(p)),
+     can=lambda g, p: biggest_enemy(g, p) is not None)
+card('К1', 1, 'Позика під серце', 'spell', 2, text='Ваш бог отримує 2 пошкодження. Дайте ворожій істоті Борг 2.',
+     spell=lambda g, p: (g.hit_hero(p, 2), g.add_debt(p, biggest_enemy(g, p), 2)),
+     can=lambda g, p: p.hp > 8 and biggest_enemy(g, p) is not None)
+card('К1', 1, 'Банкрутство', 'spell', 4, text='Ворожа істота з Атакою 4 або менше переходить до вас.',
+     spell=lambda g, p: g.add_debt(p, biggest_enemy(g, p, lambda m: m.atk(g) <= 4), 3),
+     can=lambda g, p: len(p.board) < BOARD_MAX and biggest_enemy(g, p, lambda m: m.atk(g) <= 4) is not None
+     and biggest_enemy(g, p, lambda m: m.atk(g) <= 4).value(g) >= 5)
+card('К1', 1, 'Застава', 'spell', 2, text='Приспати ворожу істоту і дати їй Борг 1.',
+     spell=lambda g, p: (lambda t: (g.freeze(t), g.add_debt(p, t, 1)) if t else None)(biggest_enemy(g, p)),
+     can=lambda g, p: biggest_enemy(g, p) is not None)
+card('К1', 1, 'Пастка-вексель', 'trap', 2, text='Пастка. Коли суперник розігрує істоту: дайте їй Борг 2.',
+     trap_on='enemy_plays_creature', trap_cond=lambda g, o, m: m is not None and m.card['cost'] >= 2,
+     trap=lambda g, o, m: g.add_debt(o, m, 2))
+card('К1', 1, 'Монетний двір', 'relic', 3, 0, 3, [],
+     'Не атакує. На початку вашого ходу: дайте Борг 1 випадковій ворожій істоті, Міцність −1.', no_attack=True,
+     sot=lambda g, p: (_rand_debt(g, p, 1), p.relic.__setitem__('dur', p.relic['dur'] - 1)))
+
+# ---------------- КАЛІКСАР 2: Найманий Легіон ----------------
+card('К2', 2, 'Найманий арбалетник', 'creature', 1, 2, 1, ['Наскок'], 'Наскок', 'Людина')
+card('К2', 2, 'Золотий щитоносець', 'creature', 2, 2, 4, ['Охоронець'], 'Охоронець', 'Людина')
+card('К2', 2, 'Вербувальник у таверні', 'creature', 2, 3, 2, [],
+     'Клич: найміть ворожу істоту з Атакою 2 або менше.', 'Людина', bc=_hire(2))
+card('К2', 2, 'Ватажок за гроші', 'creature', 3, 3, 4, [],
+     'Клич: найміть ворожу істоту з Атакою 3 або менше. Цього ходу вона має +1 Атаки.', 'Людина', bc=_hire(3, 1))
+card('К2', 1, 'Перекупник', 'creature', 4, 3, 4, [], 'Клич: найміть ворожу істоту з Атакою 4 або менше.', 'Людина', bc=_hire(4))
+card('К2', 1, 'Капітан найманців', 'creature', 5, 5, 4, ['Ривок'], 'Ривок', 'Людина')
+card('К2', 1, 'Командир Золотої роти', 'creature', 7, 6, 7, [],
+     'Клич: найміть усі ворожі істоти з Атакою 2 або менше.', 'Людина',
+     bc=lambda g, p, m: [g.hire(p, e) for e in list(enemies(g, p)) if e.atk(g) <= 2])
+card('К2', 2, 'Печатка вірності', 'spell', 2, text='Ваша найнята істота лишається у вас назавжди.',
+     spell=_seal, can=lambda g, p: any(m.hired for m in friends(g, p)))
+card('К2', 1, 'Розрахунок', 'spell', 1, text='Знищте вашу найняту істоту. Візьміть 2 карти.',
+     spell=lambda g, p: (lambda t: (g.destroy(t), g.draw(p, 2)) if t is not None and t.hired else None)(
+         best_friend(g, p, pred=lambda m: m.hired)),
+     can=lambda g, p: any(m.hired and m.attacked for m in friends(g, p)))
+card('К2', 1, 'Подвійна платня', 'spell', 2, text='Найміть ворожу істоту з Атакою 3 або менше. Візьміть 1 карту.',
+     spell=_hire(3, 0, 1), can=_can_hire(3))
+card('К2', 1, 'Легіон за золото', 'spell', 3, text='Покличте двох Найманців (2/1, Наскок).',
+     spell=summon_n('Найманець', 2), can=lambda g, p: len(p.board) <= 4)
+
+# ---------------- КАЛІКСАР 3: Маски й Змови ----------------
+card('К3', 2, 'Шпигун у масці', 'creature', 2, 2, 2, ['Тінь'], 'Тінь. Клич: дайте ворожій істоті Борг 1.', 'Людина',
+     bc=_debt(1))
+card('К3', 2, 'Отруйний радник', 'creature', 2, 2, 2, ['Отрута'], 'Отрута', 'Людина')
+card('К3', 2, 'Подвійний агент', 'creature', 3, 3, 3, [],
+     'Передсмертний хрип: дайте випадковій ворожій істоті Борг 2.', 'Людина', dr=lambda g, p, m: _rand_debt(g, p, 2))
+card('К3', 2, 'Інтриганка двору', 'creature', 4, 3, 4, [], 'Клич: Приспати ворожу істоту і дати їй Борг 1.', 'Людина',
+     bc=lambda g, p, m: (lambda t: (g.freeze(t), g.add_debt(p, t, 1)) if t is not None else None)(biggest_enemy(g, p)))
+card('К3', 1, 'Тіньовий скарбник', 'creature', 5, 5, 5, ['Тінь'],
+     'Тінь. Наприкінці вашого ходу: дайте Борг 1 випадковій ворожій істоті.', 'Людина',
+     eot=lambda g, p, m: _rand_debt(g, p, 1))
+card('К3', 1, 'Лялькар', 'creature', 6, 5, 6, [],
+     'Клич: найміть ворожу істоту. Цього ходу вона має +2 Атаки.', 'Людина', bc=_hire(99, 2))
+card('К3', 1, 'Зрадницький поцілунок', 'spell', 1, text='Найміть ворожу істоту з Атакою 1 або менше. Візьміть 1 карту.',
+     spell=_hire(1, 0, 1), can=_can_hire(1))
+card('К3', 1, 'Зламана присяга', 'spell', 2,
+     text='Ворожа істота завдає пошкоджень, рівних своїй Атаці, іншій випадковій ворожій істоті.',
+     spell=_betray, can=lambda g, p: len(enemies(g, p)) >= 2 and biggest_enemy(g, p).atk(g) >= 2)
+card('К3', 1, 'Отруєний кубок', 'spell', 2, text='Знищте ворожу істоту з Боргом.',
+     spell=lambda g, p: (lambda t: g.destroy(t) if t is not None and t.debt > 0 else None)(
+         biggest_enemy(g, p, lambda m: m.debt > 0)),
+     can=lambda g, p: bool(_debtors(g, p)))
+card('К3', 1, 'Обмін заручниками', 'spell', 3,
+     text='Ворожа істота з Атакою 4 або менше переходить до вас, а ваша найслабша — до суперника.',
+     spell=lambda g, p: _swap(g, p, lambda m: m.atk(g) <= 4),
+     can=lambda g, p: biggest_enemy(g, p, lambda m: m.atk(g) <= 4) is not None and worst_friend(g, p) is not None
+     and biggest_enemy(g, p, lambda m: m.atk(g) <= 4).value(g) >= worst_friend(g, p).value(g) + 3)
+card('К3', 1, 'Хибний контракт', 'trap', 1,
+     text='Пастка. Коли ворожа істота атакує вашого бога: атака скасовується, вона отримує Борг 2.',
+     trap_on='enemy_attacks_hero', trap_cond=lambda g, o, m: True,
+     trap=lambda g, o, m: (g.add_debt(o, m, 2), 'cancel')[1])
+card('К3', 1, 'Маска лиходія', 'relic', 2, 2, 3, [], 'Після атаки вашого бога: дайте цілі Борг 1.',
+     after_hero_attack=lambda g, p, t: g.add_debt(p, t, 1) if isinstance(t, Minion) and not t.dead and t.hp > 0 else None)
 
 # ======================= ID і колекція =======================
 _counters = {}

@@ -468,6 +468,70 @@ def t_turret():
     check('Вежа: у хід суперника не стріляє', sorted([e1.hp, e2.hp]) == [2, 3])
 
 
+def t_kaliksar():
+    """Каліксар: Борг, Найм, повернення, Склеп справжнього власника, повне поле, Печатка, сила бога."""
+    import rares
+    K = {c['name']: c for c in list(C.CARDS) + list(rares.RARES) if c['god'] == 'Каліксар'}
+    # Борг 3 у свій хід — одразу переходить, втомлена
+    g, p1, p2 = game()
+    e = put(g, p2, vanilla(3, 3, 'Боржник'))
+    g.add_debt(p1, e, 2)
+    check('Борг: 2 мітки — ще у власника', e.owner is p2 and e.debt == 2)
+    g.add_debt(p1, e, 1)
+    check('Борг: на 3 мітках у свій хід переходить одразу', e in p1.board and e.owner is p1 and e.debt == 0 and e.exhausted)
+    # смерть забраної — карта у Склеп справжнього власника
+    e.dead = True; g.cleanup()
+    check('Забрана істота гине — у Склеп справжнього власника', any(c['name'] == 'Боржник' for c in p2.grave)
+          and not any(c['name'] == 'Боржник' for c in p1.grave))
+    # Борг 3 у хід суперника — перехід на початку ходу кредитора
+    g, p1, p2 = game()
+    e = put(g, p2, vanilla(2, 2, 'Б2'))
+    g.active = p2
+    g.add_debt(p1, e, 3)
+    check('Борг у хід суперника: поки що не переходить', e.owner is p2)
+    g.active = p1; safe(lambda: g.start_turn(p1))
+    check('Борг: переходить на початку ходу кредитора', e.owner is p1)
+    # Найм: готова атакувати, повертається наприкінці ходу
+    g, p1, p2 = game()
+    e = put(g, p2, vanilla(2, 4, 'Найм'))
+    g.hire(p1, e)
+    check('Найм: істота у вас і може атакувати', e.owner is p1 and e.can_attack())
+    safe(lambda: g.minion_attack(p1, e, p2))
+    check('Найм: б’є ворожого бога', p2.hp == E.HERO_HP - 2)
+    g.end_turn(p1)
+    check('Найм: наприкінці ходу повертається власнику', e.owner is p2 and e in p2.board and not e.hired and e.orig is None)
+    # Печатка вірності
+    g, p1, p2 = game()
+    e = put(g, p2, vanilla(2, 2, 'П'))
+    g.hire(p1, e); K['Печатка вірності']['spell'](g, p1); g.end_turn(p1)
+    check('Печатка вірності: найнята лишається назавжди', e.owner is p1)
+    # повне поле: забрати не можна
+    g, p1, p2 = game()
+    for i in range(6):
+        put(g, p1, vanilla(1, 1, f'Ф{i}'))
+    e = put(g, p2, vanilla(2, 2, 'Повне'))
+    g.add_debt(p1, e, 3); g.hire(p1, e)
+    check('Повне поле: істота не переходить, Борг лишається', e.owner is p2 and e.debt == 3)
+    # Найм, а поле власника заповнилось — найнята гине і йде у Склеп власника
+    g, p1, p2 = game()
+    e = put(g, p2, vanilla(2, 2, 'Втікач'))
+    g.hire(p1, e)
+    for i in range(6):
+        put(g, p2, vanilla(1, 1, f'В{i}'))
+    g.end_turn(p1)
+    check('Найм: повертатись нікуди — гине, у Склеп власника', e.dead and any(c['name'] == 'Втікач' for c in p2.grave))
+    # Оберіг відбиває закляття Боргу
+    g, p1, p2 = game()
+    e = put(g, p2, vanilla(2, 2, 'Обережний', kws=('Оберіг',)))
+    g.casting = p1; g.add_debt(p1, e, 1); g.casting = None
+    check('Оберіг: перше закляття Боргу не діє', e.debt == 0 and not e.ward)
+    # Посол у масці не віддає сам себе
+    g, p1, p2 = game()
+    big = put(g, p2, vanilla(7, 7, 'Велет'))
+    p1.hand.append(dict(K['Посол у масці'])); safe(lambda: g.play(p1, p1.hand[-1], None))
+    check('Посол у масці: без власних істот обміну немає (себе не віддає)', big.owner is p2 and any(m.name == 'Посол у масці' for m in p1.board))
+
+
 for n, f in list(globals().items()):
     if n.startswith('t_') and callable(f):
         run(n, f)

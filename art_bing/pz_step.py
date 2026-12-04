@@ -1,7 +1,7 @@
 """pz_step.py [pick ID n] [dl ID oig...] [next ID] — крок конвеєра артів ПЗ; next друкує промт у JS-лапках."""
 import json, os, sys, subprocess
 D = os.path.dirname(os.path.abspath(__file__)); a = sys.argv[1:]
-q = json.load(open(os.path.join(D, 'queue_pz.json'), encoding='utf8'))
+q = json.load(open(os.path.join(D, 'queue_pz.json'), encoding='utf8')); q.update(json.load(open(os.path.join(D, 'queue_kal.json'), encoding='utf8')))
 while a:
     cmd = a.pop(0)
     if cmd == 'pick':

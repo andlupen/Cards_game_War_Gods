@@ -31,6 +31,8 @@ THEME = {
                    sky=('#2a3b2a', '#7b8f5a', '#e3b56a'), far='#5f7a54', mid='#2f4a2c', near='#132213', ink='#0f1d0e'),
     'Селестор':  dict(m=('#ece4ff', '#9d8ad6', '#3c2c78'), rim='#0e0820', pat='#1c1238', acc='#d7ccff', gem='#a98cff',
                    sky=('#070414', '#21154a', '#5a3fa0'), far='#3a2a6e', mid='#26194d', near='#120b28', ink='#140c2a'),
+    'Каліксар': dict(m=('#f6dfa0', '#c08a2e', '#5a1a12'), rim='#140606', pat='#2a0c0a', acc='#f3c96a', gem='#d4a017',
+                   sky=('#1a0808', '#5a1a14', '#c9842a'), far='#7a3a1c', mid='#4a1a12', near='#200a08', ink='#1c0806'),
     'Нейтр':  dict(m=('#f2f2f5', '#a7a7b3', '#4a4a55'), rim='#121216', pat='#1d1d24', acc='#e6e6ee', gem='#c9c9d6',
                    sky=('#1b1b24', '#4b4b5c', '#a2a2b5'), far='#6a6a7c', mid='#43434f', near='#22222a', ink='#16161c'),
 }
@@ -40,7 +42,7 @@ RED, BLACKV = HexColor('#b3261e'), HexColor('#1b1410')
 
 KW = ['Передсмертний хрип', 'Надмір', "Сум'яття", 'Посилення', 'Перетворіть', 'Охоронець', 'Шипи', 'Оберіг', 'Оберегу', 'Тінь', 'Лють', 'Подвійний удар', 'Регенерація', 'Відродження', 'Передбачення', 'Відлуння', 'Броня', 'Броні', 'Щит', 'Ривок', 'Наскок', 'Отрута', 'Вампіризм', 'Клич', 'Зграя',
       'Зростання', 'Чари', 'Приспати', 'Прокляти', 'Зцілення', 'Пастка', 'Пожертвуйте', 'пожертвувати',
-      'Не атакує', 'Міцність', 'Опік', 'Гниль', 'Кровотечу', 'Кровотеча', 'Киньте кубик', 'киньте кубик']
+      'Не атакує', 'Міцність', 'Борг', 'Найм', 'Опік', 'Гниль', 'Кровотечу', 'Кровотеча', 'Киньте кубик', 'киньте кубик']
 KW_RE = re.compile(r'(?<![\w\'])(' + '|'.join(sorted(map(re.escape, KW), key=len, reverse=True)) + r')(?![\w\'])')
 TYPE_UA = {'creature': 'Істота', 'spell': 'Закляття', 'trap': 'Пастка', 'relic': 'Реліквія', 'banner': 'Знамено'}
 FLAVOR = {
@@ -164,6 +166,19 @@ def emblem(c, god, cx, cy, r, col):
             c.drawPath(path_poly(c, [(cx - r * w, cy + r * y0), (cx + r * w, cy + r * y0), (cx, cy + r * (y0 + h + .15))]),
                        stroke=0, fill=1)
         c.rect(cx - r * .12, cy - r * .85, r * .24, r * .42, stroke=0, fill=1)
+    elif god == 'Каліксар':       # терези угоди
+        c.setLineWidth(r * 0.1); c.setLineCap(1)
+        c.line(cx, cy - r * .75, cx, cy + r * .7)                       # стовп
+        c.line(cx - r * .85, cy + r * .45, cx + r * .85, cy + r * .45)  # коромисло
+        c.circle(cx, cy + r * .8, r * .13, stroke=0, fill=1)
+        c.drawPath(path_poly(c, [(cx - r * .42, cy - r * .9), (cx + r * .42, cy - r * .9), (cx, cy - r * .62)]), stroke=0, fill=1)
+        for sx in (-1, 1):
+            px = cx + sx * r * .85
+            c.setLineWidth(r * 0.05)
+            c.line(px, cy + r * .45, px - r * .28, cy - r * .1); c.line(px, cy + r * .45, px + r * .28, cy - r * .1)
+            p = c.beginPath(); p.moveTo(px - r * .36, cy - r * .1); p.lineTo(px + r * .36, cy - r * .1)
+            p.arcTo(px - r * .36, cy - r * .42, px + r * .36, cy + r * .22, 180, 180); p.close()
+            c.drawPath(p, stroke=0, fill=1)
     elif god == 'Селестор':
         pts = []
         for i in range(16):

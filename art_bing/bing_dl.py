@@ -14,7 +14,7 @@ if cmd == 'dl':
     s = Image.new('RGB', (1248, 832))
     for k, im in enumerate(ims[:4]):
         s.paste(im.resize((624, 416)), ((k % 2) * 624, (k // 2) * 416))
-    s.save(os.path.join(T, '_sheet.jpg'), quality=80); print('ok', len(ims), ims[0].size)
+    s.save(os.path.join(T, '_sheet.jpg'), quality=80); s.resize((832, 555)).save(os.path.join(T, '_s.jpg'), quality=80); print('ok', len(ims), ims[0].size)
     if len(ims) == 1: shutil.copy(os.path.join(T, f'{cid}_1.jpg'), os.path.join(D, cid + '.jpg')); print('auto-picked', cid)
 else:
     shutil.copy(os.path.join(T, f'{cid}_{sys.argv[3]}.jpg'), os.path.join(D, cid + '.jpg')); print('picked', cid)
