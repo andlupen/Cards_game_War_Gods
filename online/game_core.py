@@ -45,7 +45,7 @@ def best_kill(g, p, n, pred=lambda m: True):
     if _probe is not None:
         _probe.append('enemy')
     t = getattr(g, 'pick', None)
-    if _alive(t) and t.owner is p.opp and pred(t):
+    if _alive(t) and t.owner is p.opp:          # pred — лише підказка для ШІ; правила з тексту фільтрують цілі заздалегідь
         g.pick_used = True
         return t
     return _orig['best_kill'](g, p, n, pred)
@@ -55,7 +55,7 @@ def biggest_enemy(g, p, pred=lambda m: True):
     if _probe is not None:
         _probe.append('enemy')
     t = getattr(g, 'pick', None)
-    if _alive(t) and t.owner is p.opp and pred(t):
+    if _alive(t) and t.owner is p.opp:
         g.pick_used = True
         return t
     return _orig['biggest_enemy'](g, p, pred)
@@ -65,7 +65,7 @@ def best_friend(g, p, exclude=None, pred=lambda m: True):
     if _probe is not None:
         _probe.append('friend')
     t = getattr(g, 'pick', None)
-    if _alive(t) and t.owner is p and t is not exclude and pred(t):
+    if _alive(t) and t.owner is p and t is not exclude:
         g.pick_used = True
         return t
     return _orig['best_friend'](g, p, exclude, pred)
@@ -304,7 +304,7 @@ class Match:
         self.g.log(f"{p.name} використовує Іскру (+1 мана)")
 
     # Карти, чия умова `can` у cards.py — справжнє правило гри (а не порада ШІ симулятора)
-    RULE_CAN = {'Вирок Зорі', 'Терновий полон'}
+    RULE_CAN = set()          # обмеження цілей тепер у ENEMY_PRED/FRIEND_PRED (targets_for_card)
     # Власні правила-умови, яких немає в cards.py у «чистому» вигляді
     RULE_EXTRA = {
         'Загінне полювання': lambda g, p: any(not m.dead and 'Звір' in m.card.get('sub', '') for m in p.board)
@@ -314,6 +314,8 @@ class Match:
     FRIEND_PRED = {'Загінне полювання': lambda m: 'Звір' in m.card.get('sub', '')}
     # обмеження ворожих цілей, записані в тексті карти (g, p, m)
     ENEMY_PRED = {'Кров за кров': lambda g, p, m: m.atk(g) <= 5,
+                  'Вирок Зорі': lambda g, p, m: m.atk(g) >= 5,
+                  'Терновий полон': lambda g, p, m: m.atk(g) <= 3,
                   'Вирок світла': lambda g, p, m: m.atk(g) <= 3 or g.spent(p) >= 4,
                   'Похоронний дзвін': lambda g, p, m: m.hp <= 2,
                   'Вітер у кронах': lambda g, p, m: m.card.get('cost', 0) <= 3,
@@ -347,7 +349,8 @@ class Match:
             pe = self.ENEMY_PRED.get(c['name'], lambda g, p, m: True)
             return [m for m in o.board if not m.dead and pe(self.g, p, m)]
         if kind == 'friend':
-            pred = self.FRIEND_PRED.get(c['name'], lambda m: True)
+            beast = 'Звір' in c.get('text', '')          # «дружній Звір» у тексті — лише Звірі
+            pred = self.FRIEND_PRED.get(c['name'], (lambda m: 'Звір' in m.card.get('sub', '')) if beast else (lambda m: True))
             return [m for m in p.board if not m.dead and pred(m)]
         if kind == 'any':
             return [m for pl in (p, o) for m in pl.board if not m.dead] + [o, p]

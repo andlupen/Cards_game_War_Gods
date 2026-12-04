@@ -381,8 +381,11 @@ def t_target_pick():
         m.mulligan(0, []); m.mulligan(1, [])
         s = m.active_seat(); p = m.P(s); o = m.P(1 - s)
         p.mana = p.max_mana = 10
-        e1 = m.g.summon(o, vanilla(1, 9, name='Великий')); e2 = m.g.summon(o, vanilla(1, 1, name='Малий'))
+        e1 = m.g.summon(o, vanilla(6, 9, name='Великий')); e2 = m.g.summon(o, vanilla(1, 1, name='Малий'))
+        e1.dmg = 3                                     # поранена — щоб і Зцілення було видно
         p.hand.append(c)
+        if e1 not in m.targets_for_card(p, c):         # ціль не дозволена текстом карти — гра її й не пропонує
+            continue
         before = (e1.dmg, e1.silenced, e1.frozen, e1.counters, e1.rot_on, e1.burn, e1.bleed)
         try:
             m.play(s, len(p.hand) - 1, {'kind': 'minion', 'uid': e1.uid})
@@ -393,6 +396,19 @@ def t_target_pick():
         if not hit and not m.g.pick_used:
             bad.append(f"{c['id']} {c['name']} — вибрана ціль проігнорована")
     check(f'Онлайн: закляття з ціллю б’ють вибрану ворожу істоту', not bad, '; '.join(bad[:12]))
+
+
+def t_target_rules():
+    """Цілі з обмеженням у тексті: пропонуються лише дозволені, вибрана ціль поважається."""
+    m = GC.Match(['A', 'B'], ['Аурелія', 'Ферон'], [GC.deck_cards(['А1', 'А2'])[:30], GC.deck_cards(['Ф1', 'Ф2'])[:30]], seed=1)
+    m.mulligan(0, []); m.mulligan(1, []); s = m.active_seat(); p = m.P(s); o = m.P(1 - s)
+    small = m.g.summon(o, vanilla(1, 3, name='Малий')); big = m.g.summon(o, vanilla(6, 6, name='Великий'))
+    beast = m.g.summon(p, vanilla(2, 2, name='Вовк', sub='Звір')); man = m.g.summon(p, vanilla(2, 2, name='Воїн'))
+    B2 = {c['id']: c for c in list(C.CARDS) + list(GC.REWARDS)}
+    ok1 = m.targets_for_card(p, B2['А1-10']) == [big]
+    ok2 = m.targets_for_card(p, B2['Ф2-09']) == [small]
+    ok3 = m.targets_for_card(p, B2['ФР-03']) == [beast]
+    check('Онлайн: Вирок Зорі / Терновий полон / «дружній Звір» пропонують лише дозволені цілі', ok1 and ok2 and ok3, f'{ok1} {ok2} {ok3}')
 
 
 def t_nine_mana():
