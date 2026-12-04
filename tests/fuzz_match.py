@@ -30,8 +30,8 @@ for n in range(N):
         if g1 != g2 and not set(p1) & set(p2):
             break
     if REW:
-        rw = lambda g: rng.sample([c['id'] for c in GC.REWARDS if c['god'] in (g, GC.NEU)], 26)   # нагороди бога + нейтральні
-        d1 = rw(g1) + rng.sample(GC.deck_cards(p1), 4); d2 = rw(g2) + rng.sample(GC.deck_cards(p2), 4)
+        rw = lambda g: (lambda pool: rng.sample(pool, min(26, len(pool))))([c['id'] for c in GC.REWARDS if c['god'] in (g, GC.NEU)])   # нагороди бога + нейтральні
+        d1 = rw(g1); d1 += rng.sample(GC.deck_cards(p1), 30 - len(d1)); d2 = rw(g2); d2 += rng.sample(GC.deck_cards(p2), 30 - len(d2))
     else:
         d1 = rng.sample(GC.deck_cards(p1), GC.DECK_SIZE); d2 = rng.sample(GC.deck_cards(p2), GC.DECK_SIZE)
     m = GC.Match(['A', 'B'], [g1, g2], [d1, d2], seed=n)

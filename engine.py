@@ -5,6 +5,7 @@ import random
 HERO_HP = 25
 BOARD_MAX = 6
 HAND_MAX = 9
+DEBT_MAX = 3        # Каліксар: стільки міток Боргу — і істота переходить до кредитора
 TRAP_MAX = 2
 MANA_MAX = 10
 FATIGUE_DMG = 2
@@ -45,6 +46,9 @@ class Minion:
         self.ward = 'Оберіг' in self.kws       # Оберіг: перше вороже закляття не діє
         self.reborn = False                     # Відродження вже використано
         self.ds_used = False                    # Подвійний удар: друга атака цього ходу
+        self.debt = 0          # Борг (Каліксар): на 3 мітках істота переходить до кредитора
+        self.hired = False     # Найм: наприкінці ходу повертається до власника
+        self.orig = None       # справжній власник, якщо істоту забрали (туди ж іде карта після смерті)
 
     @property
     def name(self):
@@ -311,6 +315,7 @@ class Game:
             return
         self.cleanse(m)
         m.armor_bonus = 0
+        m.debt = 0
         m.silenced = True
         m.shield = False
         m.frozen = False
@@ -324,7 +329,7 @@ class Game:
         if m in m.owner.board:
             m.owner.board.remove(m)
         if not m.token:
-            m.owner.hand.append(m.card)
+            (m.orig or m.owner).hand.append(m.card)
 
     def grow(self, m, n=1):
         if m and not m.dead:
@@ -345,6 +350,7 @@ class Game:
         idx = m.owner.board.index(m)
         nm = Minion(card, m.owner, token=token)
         nm.exhausted, nm.attacked = m.exhausted, m.attacked
+        nm.orig, nm.hired = m.orig, m.hired
         m.owner.board[idx] = nm
         m.dead = True
         self.events['transforms'] = self.events.get('transforms', 0) + 1
@@ -355,6 +361,59 @@ class Game:
         if m.has('Надмір'):
             return True
         return 'Звір' in m.card.get('sub', '') and any(o is not m and not o.dead and o.fx('aura_overkill') for o in m.owner.board)
+
+    # ---------------- Каліксар: Борг і Найм ----------------
+    def take_control(self, m, newp, hire=False, ward=True):
+        """Істота переходить до newp. hire=True — Найм: готова атакувати, наприкінці ходу повертається."""
+        if m is None or m.dead or m.hp <= 0 or m.owner is newp or m not in m.owner.board:
+            return None
+        if ward and self.warded(m):
+            return None
+        if len(newp.board) >= BOARD_MAX:
+            self.events['board_full_blocks'] += 1
+            return None
+        old = m.owner
+        old.board.remove(m)
+        newp.board.append(m)
+        if m.orig is None:
+            m.orig = old
+        if m.orig is newp:
+            m.orig = None
+        m.owner = newp
+        m.debt = 0
+        m.hired = bool(hire and m.orig is not None)
+        m.exhausted = not m.hired
+        m.attacked = False
+        m.ds_used = False
+        self.events['steals'] = self.events.get('steals', 0) + 1
+        self.log(f"  ⚖ {m.name} переходить до {newp.name}" + (' (Найм)' if m.hired else ''))
+        return m
+
+    def hire(self, p, m):
+        return self.take_control(m, p, hire=True)
+
+    def add_debt(self, p, m, n=1):
+        """p — кредитор. На DEBT_MAX мітках істота переходить до нього: одразу у його хід, інакше на початку його ходу."""
+        if m is None or not isinstance(m, Minion) or m.dead or m.owner is p or self.warded(m):
+            return
+        m.debt += n
+        self.log(f"  ⚖ {m.name}: Борг {m.debt}")
+        if m.debt >= DEBT_MAX and self.active is p:
+            self.take_control(m, p, ward=False)
+
+    def collect_debts(self, p):
+        for m in list(p.opp.board):
+            if not m.dead and m.debt >= DEBT_MAX:
+                self.take_control(m, p, ward=False)
+
+    def return_hired(self, p):
+        for m in list(p.board):
+            if m.hired and not m.dead:
+                back = m.orig
+                if self.take_control(m, back, ward=False) is None:
+                    m.dead = True      # повертатись нікуди (поле власника повне) — гине
+                else:
+                    m.exhausted = True
 
     # ---------------- смерть ----------------
     def cleanup(self):
@@ -379,7 +438,7 @@ class Game:
                     self.events['rebirths'] = self.events.get('rebirths', 0) + 1
                     self.log(f"  ✦ {m.name} відроджується з 1 здоров'ям")
                 elif not m.token:
-                    m.owner.grave.append(m.card)
+                    (m.orig or m.owner).grave.append(m.card)      # забрана істота — у Склеп справжнього власника
                 self.events['deaths'] += 1
                 self.log(f"  † {m.owner.name}: {m.name} гине")
             # тригери: активний гравець першим
@@ -610,6 +669,7 @@ class Game:
             if m.rot_on:
                 m.rot += 1
         self.cleanup()
+        self.collect_debts(p)
         for m in list(p.board):
             f = m.fx('sot')
             if f:
@@ -637,6 +697,7 @@ class Game:
                 m.frozen = False
         if p.hero_frozen:
             p.hero_frozen = False
+        self.return_hired(p)
         while len(p.hand) > HAND_MAX:
             c = min(p.hand, key=lambda c: c['cost'])
             p.hand.remove(c)
