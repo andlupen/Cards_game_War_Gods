@@ -420,7 +420,6 @@ function sfx(k) {
   if (MUTE || !AC || document.hidden) return;
   try {
     if (k === 'play') { noise(0, .18, .12, 2400); tone(520, .02, .16, 'triangle', .08, 780); }
-    else if (k === 'hit') { noise(0, .22, .35, 700); tone(140, 0, .2, 'sine', .25, 60); }
     else if (k === 'turn') { tone(660, 0, .25, 'sine', .12); tone(990, .12, .35, 'sine', .1); }
     else if (k === 'reveal') { tone(330, 0, .3, 'triangle', .07, 440); }
     else if (k === 'chest') { noise(0, .35, .2, 500); [523, 659, 784, 1047].forEach((f, i) => tone(f, .25 + i * .09, .5, 'triangle', .1)); }
@@ -524,7 +523,6 @@ function playHits(hits, done) {
   const wait = mineAtk ? 0 : 750;
   if (!mineAtk) a.classList.add('atkglow');
   setTimeout(() => {
-    setTimeout(() => sfx('hit'), 250);
     a.style.zIndex = 30;
     const an = a.animate([{transform: 'none'}, {transform: `translate(${dx * .78}px,${dy * .78}px) scale(1.1)`, offset: .45},
                           {transform: `translate(${dx * .78}px,${dy * .78}px) scale(1.1)`, offset: .55}, {transform: 'none'}],
