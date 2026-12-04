@@ -115,6 +115,8 @@ h2{color:var(--gold);font-size:16px;margin:10px 0 6px}
 .minfo .row .kwi{width:20px;height:20px}.minfo .row .kwi svg{width:13px;height:13px}
 .overlay img.big.lp{width:min(62vw,250px)}
 /* Правила */
+.missed{font-size:12px;line-height:1.45;max-height:52vh;overflow:auto;background:#0005;border-radius:8px;padding:6px 8px}
+.missed div{border-bottom:1px solid #ffffff12;padding:2px 0}
 .adm-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
 .adm-tiles div{background:#0006;border:1px solid #e6c76a44;border-radius:10px;padding:8px 4px;text-align:center;font-size:12px;color:#ccc}
 .adm-tiles b{display:block;font-size:22px;color:var(--gold)}
@@ -389,7 +391,7 @@ let CAT = null, CFG = {}, ws = null, S = null, L = null, me = null, prev = null;
 let sel = null;        // режим вибору цілі: {kind:'play'|'attack'|'hero'|'power', ...}
 let deck = {god: null, packs: [], aside: [], rewards: []};
 const DK = () => (CAT && CAT.deck) || {packs: 2, size: 30, leg: 1, other: 3, hp: 25};   // режим колоди з сервера
-let PROF = null, chestQ = [], chestDone = [], ADMIN = false;
+let PROF = null, chestQ = [], chestDone = [], ADMIN = false, RECON = false, everOpen = false;
 let mullSel = new Set();
 const $ = id => document.getElementById(id);
 const img = id => `/static/cards/${String(id).replace('GOD:', 'GOD_')}.webp`;
@@ -447,7 +449,7 @@ function connect() {
   if (qs.get('dev')) p.set('dev', qs.get('dev'));
   const rc = roomCode(); if (rc) p.set('room', rc);
   ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws?' + p);
-  ws.onopen = () => $('netbad').classList.remove('on');
+  ws.onopen = () => { $('netbad').classList.remove('on'); if (everOpen) RECON = true; everOpen = true; };
   ws.onmessage = e => { $('netbad').classList.remove('on'); onMsg(JSON.parse(e.data)); };
   ws.onclose = () => {
     if (fatal) return;      // не затирати повідомлення «кімнату не знайдено»
@@ -470,6 +472,7 @@ function onMsg(m) {
     fatal = true; closeOv(); $('loadmsg').innerHTML = esc(m.msg) + '<br><br><button onclick="newRoom()">Створити нову кімнату</button>'; show('s-load'); return;
   }
   if (m.t === 'error') { toast(m.msg); return; }
+  if (m.t === 'history') { showHistory(m.games); return; }
   const ovk = $('ov').dataset.kind;
   if (m.prof) PROF = m.prof;
   if (m.t === 'lobby') { L = m; S = null; if (ovk === 'over' || ovk === 'menu') closeOv(); renderLobby(); maybeChest(); return; }
@@ -487,9 +490,26 @@ function applyState(m) {
     if (pendingState) { const p = pendingState; pendingState = null; applyState(p); }
   });
 }
+// «Поки вас не було»: після перепідключення або повторного відкриття — коротко, що сталося в партії
+function missedSummary(m) {
+  const key = 'vb_seen_' + m.code, seen = +localStorage.getItem(key) || 0;
+  const fresh = !S || RECON; RECON = false;
+  if (m.log_n != null) localStorage.setItem(key, m.log_n);
+  if (!fresh || !seen || m.phase === 'mulligan' || m.log_n == null || m.log_n <= seen) return false;
+  const k = Math.min(m.log_n - seen, m.log.length);
+  const lines = m.log.slice(-k).filter(l => l.trim() && !/^\s*$/.test(l));
+  if (!lines.length) return false;
+  const ov = $('ov'); ov.dataset.kind = 'missed'; ov.classList.add('guideov');
+  ov.innerHTML = `<div class="guide"><h2>Поки вас не було</h2><div class="gbody"><p class="mute">Ваше здоров'я: ${m.me.hp} · суперника: ${m.opp.hp}${m.phase === 'over' ? ' · партію завершено' : m.active === m.me.seat ? ' · зараз ваш хід' : ''}</p>
+    <div class="missed">${lines.slice(-25).map(l => `<div>${esc(l)}</div>`).join('')}</div></div>
+    <button class="close" onclick="closeOv()">Зрозуміло</button></div>`;
+  ov.classList.add('on'); ov.onclick = e => { if (e.target === ov) closeOv(); };
+  return true;
+}
 function commitState(m) {
+  const missed = missedSummary(m);
   const ovk = $('ov').dataset.kind;
-  prev = S; S = m; if (m.phase !== 'over' && (ovk === 'over' || ovk === 'menu' || ovk === 'chest')) { chestQ = []; closeOv(); }
+  prev = missed ? null : S; S = m; if (m.phase !== 'over' && (ovk === 'over' || ovk === 'menu' || ovk === 'chest')) { chestQ = []; closeOv(); }
   renderGame(); maybeChest();
 }
 function fxEl(r) { return r && $(r.kind === 'hero' ? 'por' + r.seat : 'm' + r.uid); }
@@ -556,7 +576,24 @@ function profHtml() {
   const st = PROF.streak > 0 ? `серія +${PROF.streak}` : PROF.streak < 0 ? `серія ${PROF.streak}` : '';
   return `<div class="prof"><span>🏆 Перемог: ${PROF.wins}</span><span>До скрині: ${PROF.next}</span>${st ? `<span>${st}</span>` : ''}
     ${PROF.bot_wins ? `<span title="Перемоги над комп'ютером: скриня за кожну 5-ту">🤖 ${PROF.bot_wins} · до скрині ${PROF.bot_next}</span>` : ''}
+    <span onclick="sendm({t:'history'})" style="cursor:pointer">📖 Історія</span>
     <span onclick="collection()" style="cursor:pointer">📜 Скарбниця ${PROF.coll.length}/${CAT && CAT.rewards ? Object.values(CAT.rewards).flat().length : 132}</span></div>`;
+}
+function showHistory(games) {
+  const ov = $('ov'); ov.dataset.kind = 'hist'; ov.classList.add('guideov');
+  const R = {win: ['🏆', 'Перемога'], loss: ['✖', 'Поразка'], draw: ['＝', 'Нічия']};
+  let h = `<div class="guide"><h2>Історія партій</h2><div class="gbody">`;
+  if (!games.length) h += '<p class="mute">Ще жодної завершеної партії.</p>';
+  else {
+    const w = games.filter(g => g.res === 'win').length;
+    h += `<p class="mute">Останні ${games.length}: перемог ${w}, поразок ${games.filter(g => g.res === 'loss').length}.</p><div class="adm-tbl"><table>
+      <tr><th></th><th>Коли</th><th>Суперник</th><th>Ваш бог</th><th>Його бог</th><th>Ходів</th></tr>`;
+    games.forEach(g => h += `<tr title="${R[g.res][1]}"><td>${R[g.res][0]}</td><td>${new Date(g.ts * 1000).toLocaleString('uk-UA', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}</td>
+      <td>${g.bot ? '🤖 ' : ''}${esc(g.opp)}</td><td>${esc(g.god)}</td><td>${esc(g.opp_god)}</td><td>${g.turns}</td></tr>`);
+    h += '</table></div>';
+  }
+  ov.innerHTML = h + `</div><button class="ghost close" onclick="closeOv()">Закрити</button></div>`;
+  ov.classList.add('on'); ov.onclick = e => { if (e.target === ov) closeOv(); };
 }
 function collection() {
   const ov = $('ov'); ov.dataset.kind = 'coll'; ov.classList.add('guideov');

@@ -212,6 +212,22 @@ def mark_opened(uid, ids):
         con.executemany('UPDATE coll SET opened=1 WHERE uid=? AND rowid=?', [(uid, int(i)) for i in ids])
 
 
+def history(uid, limit=40):
+    """Останні партії гравця: дата, суперник, боги, результат, кількість ходів."""
+    with db() as con:
+        names = dict(con.execute('SELECT uid, name FROM players').fetchall())
+        rows = con.execute('SELECT ts, p0, p1, g0, g1, winner, turns FROM games WHERE p0=? OR p1=? ORDER BY ts DESC LIMIT ?',
+                           (uid, uid, limit)).fetchall()
+    out = []
+    for ts, p0, p1, g0, g1, w, turns in rows:
+        me = 0 if p0 == uid else 1
+        opp = (p1, p0)[me]
+        out.append({'ts': ts, 'opp': BOT_NAME if opp == BOT_UID else names.get(opp, 'Гравець'), 'bot': opp == BOT_UID,
+                    'god': (g0, g1)[me], 'opp_god': (g1, g0)[me], 'res': 'win' if w == me else 'draw' if w not in (0, 1) else 'loss',
+                    'turns': turns})
+    return out
+
+
 def record(room, m):
     try:
         with db() as con:
@@ -486,6 +502,9 @@ async def handle(room, uid, msg, ws):
             raise ValueError('Партія ще йде')
         room.seats = [s for s in room.seats if s['uid'] != BOT_UID]
         room.match = None
+    elif t == 'history':
+        await send(ws, {'t': 'history', 'games': history(uid)})
+        return
     elif t == 'ping':
         await send(ws, {'t': 'pong'})
         return

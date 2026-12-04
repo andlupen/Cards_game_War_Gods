@@ -1,0 +1,7 @@
+[Unit]
+Description=Viyna Bohiv: daily SQLite backup
+
+[Service]
+Type=oneshot
+Environment=PYTHONUTF8=1
+ExecStart=/root/viyna_bohiv/.venv/bin/python /root/viyna_bohiv/online/deploy/backup_db.py
