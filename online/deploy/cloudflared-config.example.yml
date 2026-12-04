@@ -1,0 +1,11 @@
+# /root/viyna_bohiv/cf/config.yml (chmod 600). cert.pem і tunnel.json лежать поруч, у git не кладемо.
+# Створення: cloudflared tunnel login → tunnel create --credentials-file cf/tunnel.json viyna-bohiv
+#            → tunnel route dns viyna-bohiv play.bannersofgods.com
+tunnel: <TUNNEL_ID>
+credentials-file: /root/viyna_bohiv/cf/tunnel.json
+origincert: /root/viyna_bohiv/cf/cert.pem
+metrics: 127.0.0.1:8301
+ingress:
+  - hostname: play.bannersofgods.com
+    service: http://127.0.0.1:8300
+  - service: http_status:404

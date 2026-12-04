@@ -1,9 +1,9 @@
 [Unit]
-Description=Viyna Bohiv Cloudflare quick tunnel -> 127.0.0.1:8300
+Description=Viyna Bohiv Cloudflare named tunnel play.bannersofgods.com -> 127.0.0.1:8300
 After=network-online.target viyna-bohiv.service
 
 [Service]
-ExecStart=/usr/local/bin/cloudflared tunnel --no-autoupdate --metrics 127.0.0.1:8301 --url http://127.0.0.1:8300
+ExecStart=/usr/local/bin/cloudflared --no-autoupdate --config /root/viyna_bohiv/cf/config.yml tunnel run viyna-bohiv
 Restart=always
 RestartSec=5
 

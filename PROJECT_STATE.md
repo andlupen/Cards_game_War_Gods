@@ -267,3 +267,5 @@
 - 2026-12-04 (вечір): виправлено вибір цілей (ENEMY_PRED Вирок Зорі/Терновий полон, «дружній Звір», pick завжди поважається; RULE_CAN порожній) — test_mech 69/69. Підтвердження шкоди своїй цілі. Гра з комп'ютером (t:'bot'/'nobot', Match.bot_step, скриня за кожну 5-ту перемогу над ботом, profile.bot_wins). Звуки Web Audio + вимикач у меню. Історія партій (t:'history'). «Поки вас не було» (localStorage vb_seen_<код>). Щоденна копія бази: deploy/backup_db.py + viyna-bohiv-backup.timer (04:30, 14 днів, /root/viyna_bohiv_backups).
 
 - 2026-12-04: гру перейменовано на «Знамена Богів» (англ. Banners of the Gods) — застосунок, бот, генератори друку; промти артів не чіпали. Папки/служби лишились viyna_bohiv. .gitattributes: eol=lf для тексту (Python на Windows писав CRLF).
+
+- 2026-12-04: постійна адреса https://play.bannersofgods.com (домен bannersofgods.com у Cloudflare користувача). Іменований тунель viyna-bohiv (id f92ba38d…), файли /root/viyna_bohiv/cf/{cert.pem,tunnel.json,config.yml} chmod 600; служба viyna-bohiv-tunnel тепер 'tunnel run'. viyna.env: WEBAPP_URL. Старий quick tunnel вимкнено; бекап юніта /root/viyna-bohiv-tunnel.service.bak_*.
