@@ -398,6 +398,36 @@ const art = id => `/static/art/${String(id).replace('GOD:', 'GOD_')}.webp`;
 const packFace = k => { const ids = CAT.packs[k].cards, cr = ids.filter(i => CAT.cards[i] && CAT.cards[i].type === 'creature');
   return (cr.length ? cr : ids).reduce((a, b) => (CAT.cards[b].cost > CAT.cards[a].cost ? b : a)); };
 const GODS = ['Аурелія', 'Мортесса', 'Ферон', 'Селестор'];
+// ---- звуки: синтезуємо Web Audio (без файлів); вимикач у меню ☰, стан у localStorage
+let AC = null, MUTE = localStorage.getItem('vb_mute') === '1';
+document.addEventListener('pointerdown', () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} }, {passive: true});
+function tone(f, t0, dur, type, vol, f2) {
+  const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + t0;
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || .15, t + .012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur + .02);
+}
+function noise(t0, dur, vol, hp) {
+  const n = AC.sampleRate * dur, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const src = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  f.type = 'lowpass'; f.frequency.value = hp || 900; g.gain.value = vol || .25; src.buffer = b;
+  src.connect(f).connect(g).connect(AC.destination); src.start(AC.currentTime + t0);
+}
+function sfx(k) {
+  if (MUTE || !AC || document.hidden) return;
+  try {
+    if (k === 'play') { noise(0, .18, .12, 2400); tone(520, .02, .16, 'triangle', .08, 780); }
+    else if (k === 'hit') { noise(0, .22, .35, 700); tone(140, 0, .2, 'sine', .25, 60); }
+    else if (k === 'turn') { tone(660, 0, .25, 'sine', .12); tone(990, .12, .35, 'sine', .1); }
+    else if (k === 'reveal') { tone(330, 0, .3, 'triangle', .07, 440); }
+    else if (k === 'chest') { noise(0, .35, .2, 500); [523, 659, 784, 1047].forEach((f, i) => tone(f, .25 + i * .09, .5, 'triangle', .1)); }
+    else if (k === 'legend') { [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * .07, .7, 'sine', .09)); }
+    else if (k === 'win') { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .14, i === 3 ? .9 : .3, 'triangle', .13)); }
+    else if (k === 'lose') { [392, 349, 311, 262].forEach((f, i) => tone(f, i * .2, .45, 'sine', .11)); }
+  } catch (e) {}
+}
+function toggleMute() { MUTE = !MUTE; localStorage.setItem('vb_mute', MUTE ? '1' : '0'); if (!MUTE) { sfx('turn'); } menu(); }
 function haptic(t) { try { tg && tg.HapticFeedback && (t === 'err' ? tg.HapticFeedback.notificationOccurred('error') : tg.HapticFeedback.impactOccurred(t || 'light')); } catch (e) {} }
 function toast(m) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 2600); haptic('err'); }
 function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
@@ -432,7 +462,7 @@ function sendm(m) {
   return false;
 }
 function mainMenu() { closeOv(); newRoom(); }
-function act(a, extra) { sendm(Object.assign({t: 'act', a}, extra || {})); haptic(); }
+function act(a, extra) { if (a === 'play') sfx('play'); sendm(Object.assign({t: 'act', a}, extra || {})); haptic(); }
 
 function onMsg(m) {
   if (m.t === 'hello') { localStorage.setItem('vb_room', m.code); ADMIN = !!m.admin; return; }
@@ -474,6 +504,7 @@ function playHits(hits, done) {
   const wait = mineAtk ? 0 : 750;
   if (!mineAtk) a.classList.add('atkglow');
   setTimeout(() => {
+    setTimeout(() => sfx('hit'), 250);
     a.style.zIndex = 30;
     const an = a.animate([{transform: 'none'}, {transform: `translate(${dx * .78}px,${dy * .78}px) scale(1.1)`, offset: .45},
                           {transform: `translate(${dx * .78}px,${dy * .78}px) scale(1.1)`, offset: .55}, {transform: 'none'}],
@@ -568,13 +599,13 @@ function nextChest() {
   // картинка скрині: торк — відкривається, з неї вилітає карта й перевертається
   $('chestbox').onclick = () => {
     const b = $('chestbox'); if (b.classList.contains('pop')) return;
-    b.classList.add('pop'); b.querySelector('img').src = '/static/ui/chest_open.webp'; haptic('heavy');
+    b.classList.add('pop'); b.querySelector('img').src = '/static/ui/chest_open.webp'; haptic('heavy'); sfx('chest');
     setTimeout(() => { b.remove(); $('chest').style.display = ''; $('chest').classList.add('rise'); setTimeout(() => $('chest').onclick(), 350); }, 750);
   };
   $('chest').onclick = () => {
     if ($('chest').classList.contains('open')) return;
     if (!c) { $('chestname').textContent = 'Скарбниця цього бога вже повна!'; $('chestbtns').style.visibility = 'visible'; return; }
-    $('chest').classList.add('open'); haptic('heavy');
+    $('chest').classList.add('open'); haptic('heavy'); if (c.rarity === 'Л') setTimeout(() => sfx('legend'), 500);
     setTimeout(() => { $('chestname').innerHTML = `${c.rarity === 'Л' ? '★★ ' : c.rarity === 'Р' ? '★ ' : ''}${esc(c.name)}`; $('chestbtns').style.visibility = 'visible'; }, 700);
   };
 }
@@ -1027,6 +1058,7 @@ function turnBanner(mine) {
   document.querySelectorAll('.turnban').forEach(e => e.remove());
   const d = document.createElement('div'); d.className = 'turnban' + (mine ? '' : ' opp');
   d.innerHTML = `<span>${mine ? 'Ваш хід' : 'Хід суперника'}</span>`; document.body.appendChild(d);
+  if (mine) sfx('turn');
   setTimeout(() => d.remove(), 1600);
   if (mine) haptic('heavy');
 }
@@ -1058,7 +1090,7 @@ function nextReveal() {
   const d = document.createElement('div'); d.className = 'reveal' + (r.dice ? ' dice' : '');
   d.innerHTML = (r.id ? `<img src="${img(r.id)}">` : '') + (r.dice ? `<div class="die">${r.dice}</div>` : '') +
                 `<b>${esc(r.cap)}</b>` + (r.sub ? `<i>${esc(r.sub)}</i>` : '');
-  document.body.appendChild(d);
+  document.body.appendChild(d); sfx('reveal');
   const ms = r.dice ? 3300 : 2700;   // +0,3 с, щоб встигнути роздивитися карту суперника
   d.style.animationDuration = ms / 1000 + 's';
   setTimeout(() => { d.remove(); revealBusy = false; nextReveal(); }, ms);
@@ -1210,7 +1242,7 @@ function doMull() { act('mulligan', {idx: [...mullSel]}); mullSel = new Set(); }
 function overOverlay() {
   const ov = $('ov'); if (ov.dataset.kind === 'over' || ov.dataset.kind === 'chest') return;
   const w = S.winner, txt = w === S.you ? '🏆 Перемога!' : w === -1 ? 'Нічия' : 'Поразка';
-  ov.dataset.kind = 'over';
+  ov.dataset.kind = 'over'; sfx(w === S.you ? 'win' : 'lose');
   ov.innerHTML = `<h1>${txt}</h1><div class="mute">Рахунок: ${S.score[0]} : ${S.score[1]}</div>${PROF ? `<div class="mute">🏆 Перемог: ${PROF.wins} · до скрині: ${PROF.next}</div>` : ''}
     <div class="btns"><button onclick="sendm({t:'rematch'})">Реванш</button><button class="ghost" onclick="sendm({t:'newdecks'})">Нові колоди</button></div>
     <div class="btns"><button class="ghost" onclick="closeOv()">Подивитись поле</button><button class="ghost" onclick="mainMenu()">Головне меню</button></div>`;
@@ -1220,6 +1252,7 @@ function menu() {
   const ov = $('ov'); ov.dataset.kind = 'menu';
   ov.innerHTML = `<h2>Меню</h2><div class="btns" style="flex-direction:column">
     <button class="ghost" onclick="guide()">Як грати · Правила</button>
+    <button class="ghost" onclick="toggleMute()">${MUTE ? '🔇 Звук вимкнено' : '🔊 Звук увімкнено'}</button>
     <button class="ghost" onclick="guide('Вміння')">Що означають значки й вміння</button>
     <button class="ghost" onclick="toggleLog();closeOv()">Хроніка партії</button>
     ${S.phase === 'play' ? `<button class="ghost" onclick="if(confirm('Здатися?')){act('concede');closeOv()}">Здатися</button>` : ''}
