@@ -70,7 +70,7 @@ def build():
     back = card_png('BACK')
     samples = {k: card_png(k) for k in ['А1-07', 'М2-05', 'А3-08', 'М1-07', 'Н4-12' if 'Н4-12' in byid else 'М1-07']}
     out = 'deliver/viyna_bohiv_znaiomstvo.pdf'
-    c = canvas.Canvas(out, pagesize=A4); c.setTitle('Війна Богів — знайомство з грою')
+    c = canvas.Canvas(out, pagesize=A4); c.setTitle('Знамена Богів — знайомство з грою')
 
     # 1. Обкладинка
     bg(c)

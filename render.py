@@ -282,7 +282,7 @@ def draw_card(c, x, y, card, token=False):
         stat_badge(c, x + CW - 8.2 * mm, y + 8.6 * mm, 4.2 * mm, DUR, card['hp'], 'shield')
     # Футер
     c.setFillColor(hexc(P['light'])); c.setFont('Sans', 5)
-    foot = 'Війна Богів · жетон' if token else f"{card['id']} · {god}"
+    foot = 'Знамена Богів · жетон' if token else f"{card['id']} · {god}"
     c.drawCentredString(x + CW / 2, y + 3.6 * mm, foot)
     if has_stats:
         emblem(c, god, x + CW / 2, y + 8.0 * mm, 2.4 * mm, hexc(P['light']), alpha=0.9)
@@ -362,8 +362,8 @@ def draw_back(c, x, y):
         emblem(c, g, x + CW / 2 + math.cos(a) * 22 * mm, y + CH / 2 + 6 * mm + math.sin(a) * 22 * mm, 3 * mm,
                hexc(PAL[g]['light']))
     c.setFillColor(hexc('#e8c766')); c.setFont('Serif-B', 20)
-    c.drawCentredString(x + CW / 2, y + 17 * mm, 'ВІЙНА БОГІВ')
-    c.setFont('Serif', 7.5); c.drawCentredString(x + CW / 2, y + 12.5 * mm, 'Війна Богів')
+    c.drawCentredString(x + CW / 2, y + 17 * mm, 'ЗНАМЕНА БОГІВ')
+    c.setFont('Serif', 7.5); c.drawCentredString(x + CW / 2, y + 12.5 * mm, 'Знамена Богів')
 
 
 def crop_marks(c):
@@ -410,21 +410,21 @@ def slots():
 
 def render_fronts(path, items):
     c = canvas.Canvas(path, pagesize=A4)
-    c.setTitle('Війна Богів — лиця карт')
+    c.setTitle('Знамена Богів — лиця карт')
     for p0 in range(0, len(items), 9):
         page_bg(c, '#0c0c10')
         for (x, y, col, r), it in zip(slots(), items[p0:p0 + 9]):
             draw_item(c, x, y, it)
         crop_marks(c)
         c.setFont('Sans', 6); c.setFillColor(black)
-        c.drawString(GX, 6 * mm, f"Війна Богів · лиця · аркуш {p0 // 9 + 1}/{math.ceil(len(items) / 9)} · друк 100%, без масштабування")
+        c.drawString(GX, 6 * mm, f"Знамена Богів · лиця · аркуш {p0 // 9 + 1}/{math.ceil(len(items) / 9)} · друк 100%, без масштабування")
         c.showPage()
     c.save()
 
 
 def render_backs(path, pages=1):
     c = canvas.Canvas(path, pagesize=A4)
-    c.setTitle('Війна Богів — сорочки')
+    c.setTitle('Знамена Богів — сорочки')
     for _ in range(pages):
         page_bg(c, '#070a18')
         for x, y, col, r in slots():
@@ -436,7 +436,7 @@ def render_backs(path, pages=1):
 
 def render_duplex(path, items):
     c = canvas.Canvas(path, pagesize=A4)
-    c.setTitle('Війна Богів — двосторонній друк')
+    c.setTitle('Знамена Богів — двосторонній друк')
     for p0 in range(0, len(items), 9):
         page_bg(c, '#0c0c10')
         for (x, y, col, r), it in zip(slots(), items[p0:p0 + 9]):
@@ -451,7 +451,7 @@ def render_duplex(path, items):
 
 def render_boards(path, with_boards=False):
     c = canvas.Canvas(path, pagesize=A4)
-    c.setTitle('Війна Богів — жетони')
+    c.setTitle('Знамена Богів — жетони')
     # Сторінка 1: два планшети
     for half, (who, god) in enumerate([('Гравець 1', 'Аурелія'), ('Гравець 2', 'Селестор')] if with_boards else []):
         oy = PH / 2 if half == 0 else 0
@@ -459,7 +459,7 @@ def render_boards(path, with_boards=False):
         c.setFillColor(hexc('#f3ead2')); c.setStrokeColor(hexc('#5b4a24')); c.setLineWidth(1.2)
         c.roundRect(x0, y0, w, h, 4 * mm, stroke=1, fill=1)
         c.setFillColor(hexc('#2b1f06')); c.setFont('Serif-B', 15)
-        c.drawString(x0 + 6 * mm, y0 + h - 11 * mm, f"Війна Богів · {who}")
+        c.drawString(x0 + 6 * mm, y0 + h - 11 * mm, f"Знамена Богів · {who}")
         c.setFont('Sans', 7.5)
         c.drawRightString(x0 + w - 6 * mm, y0 + h - 10 * mm, 'Ставте маркер (монетку) на поточне значення')
         # здоров'я 0–25

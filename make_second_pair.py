@@ -25,7 +25,7 @@ def build():
         r = PdfReader(f)
         for i in pages:
             w.add_page(r.pages[i])
-    w.add_metadata({'/Title': 'Війна Богів — комплект для другої пари'})
+    w.add_metadata({'/Title': 'Знамена Богів — комплект для другої пари'})
     with open(OUT, 'wb') as fh:
         w.write(fh)
     return OUT

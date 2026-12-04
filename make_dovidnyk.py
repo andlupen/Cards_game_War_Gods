@@ -43,12 +43,12 @@ def kw(name, what, ex=None, nb=None, card=None):
 def on_page(c, doc):
     page_frame(c)
     c.setFillColor(SOFT); c.setFont('Sans', 7)
-    c.drawCentredString(PW / 2, 13 * mm, f'Війна Богів · Довідник вмінь · сторінка {doc.page}')
+    c.drawCentredString(PW / 2, 13 * mm, f'Знамена Богів · Довідник вмінь · сторінка {doc.page}')
 
 
 def build():
     doc = BaseDocTemplate(OUT, pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=19 * mm, bottomMargin=19 * mm,
-                          title='Війна Богів — довідник вмінь')
+                          title='Знамена Богів — довідник вмінь')
     doc.addPageTemplates([PageTemplate('p', [Frame(20 * mm, 19 * mm, PW - 40 * mm, PH - 38 * mm, id='f')], onPage=on_page)])
     h2 = G.h2
     S = G.h1('Довідник вмінь', 'як працює кожне вміння — простими словами і з прикладами')

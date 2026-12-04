@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Війна Богів</title>
+<title>Знамена Богів</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 @font-face{font-family:'Philosopher';src:url('/static/fonts/Philosopher-Regular.woff') format('woff');font-weight:400;font-style:normal;font-display:swap}
@@ -344,11 +344,11 @@ img{-webkit-user-drag:none;-webkit-touch-callout:none}
 <div class="toast" id="toast"></div>
 
 <!-- Підключення -->
-<div class="screen on" id="s-load"><h1>ВІЙНА БОГІВ</h1><p class="mute" style="text-align:center" id="loadmsg">З'єднання…</p></div>
+<div class="screen on" id="s-load"><h1>ЗНАМЕНА БОГІВ</h1><p class="mute" style="text-align:center" id="loadmsg">З'єднання…</p></div>
 
 <!-- Лобі + вибір колоди -->
 <div class="screen" id="s-lobby">
-  <h1>ВІЙНА БОГІВ</h1>
+  <h1>ЗНАМЕНА БОГІВ</h1>
   <div class="scroll" id="lobbybody"></div>
   <div class="bar" id="lobbybar"></div>
 </div>
@@ -543,7 +543,7 @@ function inviteLink() {
 }
 function invite() {
   const url = inviteLink();
-  const text = 'Зіграймо у «Війну Богів»! ⚔️';
+  const text = 'Зіграймо у «Знамена Богів»! ⚔️';
   if (tg && CFG.bot) tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text));
   else { navigator.clipboard && navigator.clipboard.writeText(url); toast('Посилання скопійовано'); }
 }

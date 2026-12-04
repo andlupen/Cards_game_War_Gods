@@ -18,7 +18,7 @@ def line(c):
     cop = f" ×{c['n']}" if c.get('n', 1) > 1 else ''
     return Paragraph(f"<font color='{RC[c['rar']]}'>●</font> <b>{c['name']}</b>{cop} <font color='#777777'>({meta})</font> — {c['text'] or 'без особливостей'}", B)
 cs = E.all_cards()
-story = [Paragraph('Війна Богів — нові карти розширення (372)', H1),
+story = [Paragraph('Знамена Богів — нові карти розширення (372)', H1),
          Paragraph("Колір кружечка = рідкість: <font color='#5a5a5a'>●</font> звичайна, <font color='#1f5fbf'>●</font> незвичайна, "
                    "<font color='#7a2fb0'>●</font> рідкісна, <font color='#b8860b'>●</font> легендарна. ×2 — дві копії у знамені. "
                    "Чернетка: цифри ще балансуватимуться.", N)]
@@ -32,5 +32,5 @@ for gi, g in enumerate(E.GODS):
     story.append(Paragraph('Хвиля 3 · Скарбниця 2.0 (57 карт, лише нагороди)', H2))
     story += [line(c) for c in cs if c['god'] == g and c['pack'] == 'Скарбниця']
 SimpleDocTemplate('deliver/viyna_bohiv_rozshyrennia_spysok.pdf', pagesize=A4, leftMargin=14*mm, rightMargin=14*mm,
-                  topMargin=12*mm, bottomMargin=12*mm, title='Війна Богів — нові карти').build(story)
+                  topMargin=12*mm, bottomMargin=12*mm, title='Знамена Богів — нові карти').build(story)
 print('ok')

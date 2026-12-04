@@ -100,7 +100,7 @@ class TableLayout(Flowable):
 def on_page(c, doc):
     page_frame(c)
     c.setFillColor(SOFT); c.setFont('Sans', 7)
-    c.drawCentredString(PW / 2, 13 * mm, f'Війна Богів · Друкуємо й граємо · сторінка {doc.page}')
+    c.drawCentredString(PW / 2, 13 * mm, f'Знамена Богів · Друкуємо й граємо · сторінка {doc.page}')
 
 
 def card_img(key, w):
@@ -111,7 +111,7 @@ def card_img(key, w):
 
 def build():
     doc = BaseDocTemplate(OUT, pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=20 * mm, bottomMargin=20 * mm,
-                          title='Війна Богів — Друкуємо й граємо')
+                          title='Знамена Богів — Друкуємо й граємо')
     doc.addPageTemplates([PageTemplate('p', [Frame(20 * mm, 18 * mm, PW - 40 * mm, PH - 38 * mm, 0, 0, 0, 0)], onPage=on_page)])
     S = []
 

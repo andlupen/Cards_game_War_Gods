@@ -116,5 +116,5 @@ def draw_back(c, x, y):
         c.roundRect(x + 13 * mm, ty - 2.6 * mm, CW - 26 * mm, 8.2 * mm, 2 * mm, stroke=0, fill=1)
         c.setStrokeColor(gold2); c.setLineWidth(.4)
         c.roundRect(x + 13 * mm, ty - 2.6 * mm, CW - 26 * mm, 8.2 * mm, 2 * mm, stroke=1, fill=0)
-        outlined_text(c, x + CW / 2, ty, 'ВІЙНА БОГІВ', 'Ruslan', 13.5, gold, deep, 1.4)
+        outlined_text(c, x + CW / 2, ty, 'ЗНАМЕНА БОГІВ', 'Ruslan', 13.5, gold, deep, 1.4)
         c.restoreState()

@@ -125,7 +125,7 @@ def divider(c):
         pass
     medallion(c, W / 2, cy)
     c.setFillColor(GOLD)
-    for txt, y, rot in (('ВІЙНА БОГІВ', cy - 7.5 * mm, 0),):
+    for txt, y, rot in (('ЗНАМЕНА БОГІВ', cy - 7.5 * mm, 0),):
         pass
 
 
@@ -163,7 +163,7 @@ def player_board(c, who, bg):
         slot(c, rx + i * (SW + g3), 11 * mm, 0, t, sub)
     # праворуч зверху: треки
     top = PH - 13 * mm
-    c.setFillColor(GOLD); c.setFont('Ruslan', 15); c.drawString(rx, top - 3 * mm, f'Війна Богів · {who}')
+    c.setFillColor(GOLD); c.setFont('Ruslan', 15); c.drawString(rx, top - 3 * mm, f'Знамена Богів · {who}')
     c.setFillColor(Color(0.89, 0.8, 0.55, alpha=0.85)); c.setFont('Sans', 6.8)
     c.drawRightString(rx + rw, top - 2.5 * mm, 'ставте монетку на поточне значення')
     c.setFillColor(GOLD); c.setFont('Sans-B', 7.5); c.drawString(rx, top - 11 * mm, "ЗДОРОВ'Я БОГА")
@@ -192,7 +192,7 @@ def build_boards(out):
     PW, PH = landscape(A4)
     bg = 'art/planshet_bg.png' if os.path.exists('art/planshet_bg.png') else stone_bg('_tmp/planshet_bg.jpg', 1754, split=False)
     path = os.path.join(out, 'viyna_bohiv_7_planshety_A4.pdf')
-    c = canvas.Canvas(path, pagesize=(PW, PH)); c.setTitle('Війна Богів — планшети гравців (А4)')
+    c = canvas.Canvas(path, pagesize=(PW, PH)); c.setTitle('Знамена Богів — планшети гравців (А4)')
     for who in ('Гравець 1', 'Гравець 2'):
         player_board(c, who, bg); c.showPage()
     c.save()
@@ -217,7 +217,7 @@ def field_bg():
 def build(out):
     os.makedirs(out, exist_ok=True)
     path = os.path.join(out, 'viyna_bohiv_6_pole_A3.pdf')
-    c = canvas.Canvas(path, pagesize=(W, H)); c.setTitle('Війна Богів — поле бою (А3)')
+    c = canvas.Canvas(path, pagesize=(W, H)); c.setTitle('Знамена Богів — поле бою (А3)')
     draw_field(c, field_bg())
     c.showPage(); c.save()
     return path
@@ -229,7 +229,7 @@ def build_home(out):
     aw, ah = A4
     bg = field_bg()
     path = os.path.join(out, 'viyna_bohiv_6_pole_2xA4.pdf')
-    c = canvas.Canvas(path, pagesize=A4); c.setTitle('Війна Богів — поле бою (2×А4, вдома)')
+    c = canvas.Canvas(path, pagesize=A4); c.setTitle('Знамена Богів — поле бою (2×А4, вдома)')
     for x0, label in ((6 * mm, 'ЛІВА половина: обріжте по пунктиру праворуч і наклейте на праву половину'),
                       (W / 2 - 6 * mm, 'ПРАВА половина: ліва смужка 6 мм — під клей, на неї ляже ліва половина')):
         c.saveState(); c.translate(-x0, 0); draw_field(c, bg); c.restoreState()

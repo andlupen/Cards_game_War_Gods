@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Цільові тести механік «Війни Богів» (рушій + онлайн Match API).
+"""Цільові тести механік «Знамен Богів» (рушій + онлайн Match API).
 Запуск: python -I test_mech.py <шлях до viyna_bohiv>"""
 import sys, os, random, copy, traceback
 ROOT = os.path.abspath(sys.argv[1])

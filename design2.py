@@ -195,7 +195,7 @@ def draw_card(c, x, y, card, token=False):
     if token:
         gx, gy = P(x, y, *GEM)
         emblem(c, god, gx, gy, 3 * mm, white)
-        tl, right = f"Жетон — {card['sub']}", 'Війна Богів'
+        tl, right = f"Жетон — {card['sub']}", 'Знамена Богів'
     else:
         cost_on_gem(c, x, y, card['cost'])
         tl = TYPE_UA[t] + (f" — {card['sub']}" if t == 'creature' and card.get('sub') else '')
@@ -242,7 +242,7 @@ def draw_card(c, x, y, card, token=False):
         c.setFillColor(LIGHT); c.setFont('Phil-B', 4.4); c.drawCentredString(sx, sy - 4.4 * mm, 'міцність')
     else:
         atk_emblem(c, x, y, god); shield_icon(c, x, y, t)
-    foot(c, x, y, 'Війна Богів · жетон' if token else f"{card['id']} · {god}")
+    foot(c, x, y, 'Знамена Богів · жетон' if token else f"{card['id']} · {god}")
 
 
 def draw_god(c, x, y, god):
@@ -276,11 +276,11 @@ def draw_util(c, x, y, kind):
     base(c, x, y)
     name_on_banner(c, x, y, 'Іскра')
     gx, gy = P(x, y, *GEM); outlined_text(c, gx, gy - 17 * .35, '+1', 'Yeseva', 15, white, H('#06142e'), 2.2)
-    type_line(c, x, y, 'Службова карта', 'Війна Богів', None)
+    type_line(c, x, y, 'Службова карта', 'Знамена Богів', None)
     body_text(c, x, y, '<b>Бере гравець, що ходить другим.</b><br/><br/>Один раз за гру, у свій хід: скиньте цю карту — '
                        'отримайте <b>+1 ману</b> цього ходу.')
     atk_emblem(c, x, y, None); shield_icon(c, x, y, 'spell')
-    foot(c, x, y, 'Війна Богів')
+    foot(c, x, y, 'Знамена Богів')
 
 
 def rarity_mark(c, x, y, rarity, god):

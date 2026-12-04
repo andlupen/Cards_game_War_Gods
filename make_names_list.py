@@ -14,7 +14,7 @@ def tbl(rows):
         ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f3efe6')]),
         ('LINEBELOW', (0, 0), (-1, 0), 0.6, colors.black), ('TOPPADDING', (0, 0), (-1, -1), 1.6), ('BOTTOMPADDING', (0, 0), (-1, -1), 1.6)]))
     return t
-story = [Paragraph('Війна Богів — нові назви карт', ParagraphStyle('t', fontName='Serif-B', fontSize=18, leading=22, spaceAfter=6))]
+story = [Paragraph('Знамена Богів — нові назви карт', ParagraphStyle('t', fontName='Serif-B', fontSize=18, leading=22, spaceAfter=6))]
 for pk, (god, pname, _) in cards.PACKS.items():
     rows = [[c['id'], inv.get(c['name'], c['name']), c['name']] for c in cards.CARDS if c['pack'] == pk]
     story += [Paragraph(f'{pk} · {pname} ({god})', H), tbl(rows)]

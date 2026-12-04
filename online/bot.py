@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Бот «Війни Богів»: кнопка меню «Грати», /start і запрошення /start КОД.
+"""Бот «Знамен Богів»: кнопка меню «Грати», /start і запрошення /start КОД.
 
 Адреса гри:
   WEBAPP_URL=https://...        — постійна адреса (якщо є свій домен);
@@ -66,11 +66,11 @@ def main():
                 code = text[6:].strip().upper()
                 if re.fullmatch(r'[A-Z0-9]{4,8}', code):
                     call('sendMessage', chat_id=msg['chat']['id'],
-                         text=f'⚔️ Вас запрошено у «Війну Богів»!\nКімната {code}. Натисніть «Приєднатися».',
+                         text=f'⚔️ Вас запрошено у «Знамена Богів»!\nКімната {code}. Натисніть «Приєднатися».',
                          reply_markup={'inline_keyboard': [[{'text': '▶️ Приєднатися', 'web_app': {'url': f'{url}?room={code}'}}]]})
                 else:
                     call('sendMessage', chat_id=msg['chat']['id'],
-                         text='⚔️ Війна Богів\n\nНатисни «Грати», створи кімнату і надішли запрошення суперникові.',
+                         text='⚔️ Знамена Богів\n\nНатисни «Грати», створи кімнату і надішли запрошення суперникові.',
                          reply_markup={'inline_keyboard': [[{'text': '▶️ Грати', 'web_app': {'url': url}}]]})
         except Exception as e:
             print('bot error:', type(e).__name__, flush=True)   # без тексту: у ньому може бути адреса з токеном

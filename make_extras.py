@@ -38,7 +38,7 @@ def page_frame(c):
 
 # ---------------- 1. Літопис перемог ----------------
 def chronicle(path):
-    c = canvas.Canvas(path, pagesize=A4); c.setTitle('Війна Богів — Літопис перемог')
+    c = canvas.Canvas(path, pagesize=A4); c.setTitle('Знамена Богів — Літопис перемог')
     cols = [('№', 9), ('Дата', 18), ('Бог гравця 1', 30), ('Бог гравця 2', 30), ('Переміг', 22),
             ('Серія 1', 16), ('Серія 2', 16), ('Нагорода', 40)]
     x0 = 14 * mm
@@ -133,7 +133,7 @@ def dividers(path):
     items.append(('ЖЕТОНИ', 'Жетони', 'Вартові, Кістяки, Вовченята', '', ['', 'істоти, покликані ефектами', '']))
     items.append(('СЛУЖБОВІ', 'Службові', 'боги, Іскри, пам\'ятки', '', ['', 'карти богів і довідки', '']))
     while len(items) % 9: items.append(('', '', '', '', ['', 'вільний роздільник —', 'підпишіть самі']))
-    c = canvas.Canvas(path, pagesize=A4); c.setTitle('Війна Богів — роздільники')
+    c = canvas.Canvas(path, pagesize=A4); c.setTitle('Знамена Богів — роздільники')
     gx = (PW - 3 * DW) / 2; gy = (PH - 3 * DH) / 2
     for p0 in range(0, len(items), 9):
         c.setFillColor(HexColor('#0c0c10')); c.rect(0, 0, PW, PH, stroke=0, fill=1)
@@ -152,9 +152,9 @@ def dividers(path):
 
 # ---------------- 3. Пам'ятка на 1 аркуш ----------------
 def cheat(path):
-    c = canvas.Canvas(path, pagesize=A4); c.setTitle('Війна Богів — правила на 1 аркуші')
+    c = canvas.Canvas(path, pagesize=A4); c.setTitle('Знамена Богів — правила на 1 аркуші')
     page_frame(c)
-    title(c, PH - 24 * mm, 'Війна Богів · правила коротко')
+    title(c, PH - 24 * mm, 'Знамена Богів · правила коротко')
     H2 = ParagraphStyle('h2', fontName='Ruslan', fontSize=14.5, leading=17, textColor=HexColor('#7a5a14'), spaceBefore=6, spaceAfter=2)
     B = ParagraphStyle('b', fontName='Sans', fontSize=9.6, leading=12.4, textColor=INK, spaceAfter=2.2)
     L = ParagraphStyle('l', parent=B, leftIndent=7, bulletIndent=0)

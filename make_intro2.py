@@ -285,7 +285,7 @@ def start(c):
 
 
 def build(out='deliver/viyna_bohiv_znaiomstvo.pdf'):
-    c = canvas.Canvas(out, pagesize=A4); c.setTitle('Війна Богів — знайомство')
+    c = canvas.Canvas(out, pagesize=A4); c.setTitle('Знамена Богів — знайомство')
     cover(c); what(c); gods(c); flow(c); start(c)
     c.save(); return out
 

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Дизайн карт «Війна Богів»: фентезійна рамка, сцени-заглушки, різні вікна для типів карт."""
+"""Дизайн карт «Знамена Богів»: фентезійна рамка, сцени-заглушки, різні вікна для типів карт."""
 import math, os, random, re
 from reportlab.lib.units import mm
 from reportlab.lib.colors import HexColor, Color, white, black
@@ -563,7 +563,7 @@ def draw_card(c, x, y, card, token=False):
         tl = f"Жетон — {card['sub']}"
     else:
         tl = TYPE_UA[t] + (f" — {card['sub']}" if t == 'creature' and card.get('sub') else '')
-    right = 'Війна Богів' if token else f"{card['pack']} · {PACKS[card['pack']][1]}"
+    right = 'Знамена Богів' if token else f"{card['pack']} · {PACKS[card['pack']][1]}"
     type_plaque(c, x + 4.3 * mm, y + 39.2 * mm, CW - 8.6 * mm, 4.4 * mm, tl, right, T)
     # текст
     stats = t in ('creature', 'relic')
@@ -587,7 +587,7 @@ def draw_card(c, x, y, card, token=False):
     vy = y + (6.2 * mm if stats else 5.2 * mm)
     vyshyvanka_strip(c, x + (16 * mm if stats else 8 * mm), vy, CW - (32 * mm if stats else 16 * mm), 2.2 * mm)
     c.setFillColor(H(T['m'][0])); c.setFont('Phil', 4.8)
-    c.drawCentredString(x + CW / 2, y + 3.75 * mm, 'Війна Богів · жетон' if token else f"{card['id']} · {god}")
+    c.drawCentredString(x + CW / 2, y + 3.75 * mm, 'Знамена Богів · жетон' if token else f"{card['id']} · {god}")
     if t == 'spell':
         lab = 'ЗАКЛЯТТЯ'
     elif t == 'trap':
@@ -644,7 +644,7 @@ def draw_util(c, x, y, kind):
         art(c, 'spell', x + 4.6 * mm, y + 44.6 * mm, CW - 9.2 * mm, 30.4 * mm, 'Іскра', None, 'iskra')
         emblem(c, 'Селестор', x + CW / 2, y + 59.8 * mm, 9 * mm, H('#fff1b8'))
         ribbon(c, x + 13.2 * mm, y + CH - 12.6 * mm, CW - 19 * mm, 6.6 * mm, 'Іскра', T)
-        type_plaque(c, x + 4.3 * mm, y + 39.2 * mm, CW - 8.6 * mm, 4.4 * mm, 'Службова карта', 'Війна Богів', T)
+        type_plaque(c, x + 4.3 * mm, y + 39.2 * mm, CW - 8.6 * mm, 4.4 * mm, 'Службова карта', 'Знамена Богів', T)
         parchment(c, x + 4.8 * mm, y + 9.4 * mm, CW - 9.6 * mm, 28.8 * mm, T)
         text_box(c, '<b>Бере гравець, що ходить другим.</b><br/><br/>Один раз за гру, у свій хід: скиньте цю карту — '
                     'отримайте <b>+1 ману</b> цього ходу.', x + 7 * mm, y + 10.5 * mm, CW - 14 * mm, 26.6 * mm, 8.2)

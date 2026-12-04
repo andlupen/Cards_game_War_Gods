@@ -83,12 +83,12 @@ def turn(side, rnd, mana, draw, steps, state, cards=(), note=None):
 def on_page(c, doc):
     page_frame(c)
     c.setFillColor(SOFT); c.setFont('Sans', 7)
-    c.drawCentredString(PW / 2, 13 * mm, f'Війна Богів · Навчальна партія · сторінка {doc.page}')
+    c.drawCentredString(PW / 2, 13 * mm, f'Знамена Богів · Навчальна партія · сторінка {doc.page}')
 
 
 def build():
     doc = BaseDocTemplate(OUT, pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=19 * mm, bottomMargin=19 * mm,
-                          title='Війна Богів — навчальна партія')
+                          title='Знамена Богів — навчальна партія')
     doc.addPageTemplates([PageTemplate('p', [Frame(20 * mm, 19 * mm, PW - 40 * mm, PH - 38 * mm, id='f')], onPage=on_page)])
     p, li, num, h2 = G.p, G.li, G.num, G.h2
     S = G.h1('Навчальна партія', 'Аурелія проти Ферона · 7 раундів · колоди розкладені заздалегідь')
