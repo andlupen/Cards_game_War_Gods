@@ -74,7 +74,7 @@ def build():
 
     # 1. Обкладинка
     bg(c)
-    design.outlined_text(c, PW / 2, PH - 52 * mm, 'ВІЙНА', 'Ruslan', 54, GOLD, HexColor('#3a2a08'), 1.6)
+    design.outlined_text(c, PW / 2, PH - 52 * mm, 'ЗНАМЕНА', 'Ruslan', 44, GOLD, HexColor('#3a2a08'), 1.6)
     design.outlined_text(c, PW / 2, PH - 74 * mm, 'БОГІВ', 'Ruslan', 54, GOLD, HexColor('#3a2a08'), 1.6)
     para(c, 'настільна карткова дуель для нас двох', PW / 2 - 70 * mm, PH - 84 * mm, 140 * mm,
          ParagraphStyle('s', parent=PC, fontSize=13, textColor=SOFT))

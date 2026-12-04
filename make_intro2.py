@@ -128,7 +128,7 @@ def cover(c):
     for i in range(20, 0, -1):
         c.setFillColor(Color(1, .82, .4, alpha=.018)); c.circle(cx, cy + 8 * mm, 30 * mm + i * 2.2 * mm, stroke=0, fill=1)
     c.setFillColor(SOFT); c.setFont('Phil-I', 13); c.drawCentredString(cx, cy + 42 * mm, 'настільна карткова дуель для нас двох')
-    glow_text(c, cx, cy + 18 * mm, 'ВІЙНА', 'Ruslan', 58)
+    glow_text(c, cx, cy + 18 * mm, 'ЗНАМЕНА', 'Ruslan', 48)
     glow_text(c, cx, cy - 4 * mm, 'БОГІВ', 'Ruslan', 58)
     c.setStrokeColor(GOLD); c.setLineWidth(.8); c.line(cx - 45 * mm, cy - 13 * mm, cx + 45 * mm, cy - 13 * mm)
     for i, g in enumerate(['Аурелія', 'Мортесса', 'Ферон', 'Селестор']):

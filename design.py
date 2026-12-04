@@ -746,7 +746,7 @@ def draw_back(c, x, y):
         c.setFillColor(H('#0b1022')); c.circle(ex, ey, 3.6 * mm, stroke=0, fill=1)
         c.setStrokeColor(gold2); c.setLineWidth(.5); c.circle(ex, ey, 3.6 * mm, stroke=1, fill=0)
         emblem(c, g, ex, ey, 2.4 * mm, H(THEME[g]['acc']))
-    outlined_text(c, x + CW / 2, y + 17.5 * mm, 'ВІЙНА', 'Ruslan', 17, gold, H('#3a2a08'), 1.2)
+    outlined_text(c, x + CW / 2, y + 17.5 * mm, 'ЗНАМЕНА', 'Ruslan', 14, gold, H('#3a2a08'), 1.2)
     outlined_text(c, x + CW / 2, y + 11.6 * mm, 'БОГІВ', 'Ruslan', 17, gold, H('#3a2a08'), 1.2)
 
 
