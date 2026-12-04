@@ -3,7 +3,7 @@
 Для 4 богів і нейтральних (bronze). Координати зон — у системі рамки 1728×2420 (frames/*.json)."""
 import json, numpy as np
 from PIL import Image, ImageDraw, ImageFilter
-NAMES = ['yasna', 'morana', 'vovkun', 'zoryan', 'bronze']
+NAMES = ['yasna', 'morana', 'vovkun', 'zoryan', 'bronze', 'kaliksar']
 
 
 def mask_for(z, size):
@@ -30,7 +30,8 @@ SILVER = [(0, (12, 15, 24)), (.3, (52, 62, 82)), (.6, (150, 164, 190)), (.85, (2
 GOLD = [(0, (20, 10, 2)), (.3, (92, 50, 8)), (.58, (200, 140, 34)), (.82, (250, 214, 110)), (1, (255, 248, 214))]
 
 if __name__ == '__main__':
-    for g in NAMES:
+    import sys
+    for g in (sys.argv[1:] or NAMES):
         z = json.load(open(f'frames/{g}.json')); im = Image.open(f'frames/{g}.png').convert('RGBA')
         a = np.asarray(im).astype(float); rgb = a[..., :3] / 255
         lum = np.clip((rgb @ [.299, .587, .114] - .06) / .86, 0, 1) ** .95
