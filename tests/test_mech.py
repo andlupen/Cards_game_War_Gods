@@ -395,6 +395,32 @@ def t_target_pick():
     check(f'Онлайн: закляття з ціллю б’ють вибрану ворожу істоту', not bad, '; '.join(bad[:12]))
 
 
+def t_nine_mana():
+    """Легендарні нагороди за 9 мани."""
+    RB = {c['id']: c for c in GC.REWARDS}
+    # Сонце в зеніті
+    g, a, b = game(); a.hp = 10; c = RB['АЛ-06']; a.hand = [c]
+    g.play(a, c, None); m = a.board[-1]
+    check('9 мани: Сонце в зеніті — Зцілення 8, Щит, Охоронець, Вампіризм',
+          a.hp == 18 and m.shield and m.has('Охоронець') and m.has('Вампіризм'), f'hp={a.hp}')
+    # Жниця Світів
+    g, a, b = game(); put(g, a, vanilla(2, 2)); [put(g, b, vanilla(3, 3)) for _ in range(3)]
+    c = RB['МЛ-06']; a.hand = [c]; g.play(a, c, None)
+    names = sorted(x.name for x in a.board)
+    check('9 мани: Жниця Світів — знищує всіх інших, 3 Кістяки за 3 ворогів',
+          not b.board and names.count('Кістяк') == 3 and len(a.board) == 4, f'a={names} b={len(b.board)}')
+    # Прадавній Звір
+    g, a, b = game(); c = RB['ФЛ-06']; a.hand = [c]; g.play(a, c, None)
+    big = [x for x in a.board if x.name == 'Прадавній Звір'][0]
+    check('9 мани: Прадавній Звір — 9/9 з Ривком, два Вовченята',
+          big.can_attack() and sum(x.name == 'Вовченя' for x in a.board) == 2 and big.atk(g) == 9)
+    # Зорепад
+    g, a, b = game(); e1 = put(g, b, vanilla(2, 5)); e2 = put(g, b, vanilla(1, 3)); hand0 = 0
+    c = RB['СЛ-06']; a.hand = [c]; hp0 = b.hp; g.play(a, c, None)
+    check('9 мани: Зорепад — 4 усім ворожим істотам, 4 богові, 2 карти',
+          e1.dmg == 4 and e2 not in b.board and b.hp == hp0 - 4 and len(a.hand) == 2, f'e1={e1.dmg} hp={b.hp} hand={len(a.hand)}')
+
+
 def t_target_text():
     """Тип цілі в онлайні проти тексту карти."""
     odd = []

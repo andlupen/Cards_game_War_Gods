@@ -247,10 +247,15 @@ def draw_god(c, x, y, god):
     # здоров'я бога
     hx, hy = x + CW - 10.4 * mm, y + CH - 11.6 * mm
     if HP_STYLE == 'green':
-        _hp_green(c, hx, hy, 6.0 * mm, 25, T)
+        _hp_green(c, hx, hy, 6.0 * mm, _d2().GOD_HP, T)
     elif HP_STYLE == 'medallion':
-        _hp(c, hx, hy, 5.0 * mm, 25, T)
+        _hp(c, hx, hy, 5.0 * mm, _d2().GOD_HP, T)
     elif HP_STYLE == 'shield':
-        _hp_shield(c, hx, hy - .6 * mm, 25, T)
+        _hp_shield(c, hx, hy - .6 * mm, _d2().GOD_HP, T)
     else:
-        _hp_big_heart(c, hx - .3 * mm, hy - .4 * mm, 25, T)
+        _hp_big_heart(c, hx - .3 * mm, hy - .4 * mm, _d2().GOD_HP, T)
+
+
+def _d2():
+    import design2
+    return design2

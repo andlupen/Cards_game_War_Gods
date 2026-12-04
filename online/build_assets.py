@@ -10,6 +10,9 @@ OUT = os.path.join(ROOT, 'online', 'static')
 def one(key):
     import make_intro as m, cards, design2
     design2.ONLINE = True
+    sys.path.insert(0, os.path.join(ROOT, 'online'))
+    import game_core
+    design2.GOD_HP = game_core.DECK['hp']          # здоров'я бога на карті — за режимом колоди
     from PIL import Image
     import rares
     for t in list(cards.TOKENS.values()) + rares.RARES:

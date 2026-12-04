@@ -261,8 +261,8 @@ def draw_god(c, x, y, god):
             '<br/><font name="Phil-I" size="6.4" color="#6b4a1c">Божественна сила (вартість — у кристалі) · 1 раз за хід</font>')
     body_text(c, x, y, html, size=9.2)
     atk_emblem(c, x, y, god)
-    heart_num(c, x, y, 25)
-    foot(c, x, y, 'Карта бога · здоров\'я бога 25')
+    heart_num(c, x, y, GOD_HP)
+    foot(c, x, y, f"Карта бога · здоров'я бога {GOD_HP}")
 
 
 def draw_util(c, x, y, kind):
@@ -381,6 +381,7 @@ def reminder_band(c, x, y, lines):
     c.restoreState()
 
 
+GOD_HP = 25         # здоров'я на карті бога; build_assets ставить значення режиму колоди
 ONLINE = False      # True — рендер для Mini App (build_assets): без «Власник», з поясненнями вмінь
 
 REMIND_LONG = [

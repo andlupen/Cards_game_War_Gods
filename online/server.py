@@ -25,6 +25,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BOT_TOKEN = os.environ.get('BOT_TOKEN', '')
 ALLOW_DEV = os.environ.get('ALLOW_DEV', '') == '1'
 DB = os.environ.get('VB_DB', os.path.join(HERE, 'viyna.sqlite'))
+# адміни: Telegram id через кому (VB_ADMINS=123,456); локально з ALLOW_DEV адмін — будь-який dev-гравець
+ADMINS = {'tg' + x.strip().removeprefix('tg') for x in os.environ.get('VB_ADMINS', '').split(',') if x.strip()}
 
 app = FastAPI()
 app.mount('/static', StaticFiles(directory=os.path.join(HERE, 'static')), name='static')
@@ -77,7 +79,24 @@ def db():
     con.execute('CREATE TABLE IF NOT EXISTS games(ts REAL, room TEXT, p0 TEXT, p1 TEXT, g0 TEXT, g1 TEXT, winner INTEGER, turns INTEGER)')
     con.execute('CREATE TABLE IF NOT EXISTS profile(uid TEXT PRIMARY KEY, wins INTEGER NOT NULL DEFAULT 0, streak INTEGER NOT NULL DEFAULT 0)')
     con.execute('CREATE TABLE IF NOT EXISTS coll(uid TEXT, card TEXT, why TEXT, ts REAL, opened INTEGER NOT NULL DEFAULT 0)')
+    con.execute('CREATE TABLE IF NOT EXISTS players(uid TEXT PRIMARY KEY, name TEXT, first_seen REAL, last_seen REAL, visits INTEGER NOT NULL DEFAULT 0)')
     return con
+
+
+def seen(uid, name):
+    """Запам'ятати гравця: ім'я, перший і останній вхід."""
+    try:
+        now = time.time()
+        with db() as con:
+            con.execute('INSERT INTO players(uid, name, first_seen, last_seen, visits) VALUES (?,?,?,?,1) '
+                        'ON CONFLICT(uid) DO UPDATE SET name=excluded.name, last_seen=excluded.last_seen, visits=visits+1',
+                        (uid, name, now, now))
+    except Exception:
+        pass
+
+
+def is_admin(uid):
+    return uid in ADMINS or (ALLOW_DEV and uid.startswith('dev_'))
 
 
 # ------------------------------------------------------------------ нагороди: скрині за перемоги
@@ -355,6 +374,54 @@ async def handle(room, uid, msg, ws):
     await push(room)
 
 
+# ------------------------------------------------------------------ адмін-панель
+@app.post('/admin/stats')
+async def admin_stats(body: dict):
+    who = verify_init(body.get('init', ''))
+    if who is None and ALLOW_DEV and body.get('dev'):
+        who = ('dev_' + str(body['dev']), str(body['dev']))
+    if who is None or not is_admin(who[0]):
+        return JSONResponse({'error': 'Немає доступу'}, status_code=403)
+    now = time.time()
+    day0 = now - now % 86400
+    with db() as con:
+        games = con.execute('SELECT ts, p0, p1, g0, g1, winner, turns FROM games ORDER BY ts').fetchall()
+        names = {u: n for u, n in con.execute('SELECT uid, name FROM players')}
+        pl = {u: {'first': f, 'last': l, 'visits': v} for u, f, l, v in con.execute('SELECT uid, first_seen, last_seen, visits FROM players')}
+        cards = dict(con.execute('SELECT uid, COUNT(card) FROM coll WHERE card IS NOT NULL GROUP BY uid').fetchall())
+        prof = {u: (w, st) for u, w, st in con.execute('SELECT uid, wins, streak FROM profile')}
+    P = {}
+    def rec(u):
+        return P.setdefault(u, {'uid': u, 'name': names.get(u) or ('…' + u[-4:]), 'games': 0, 'wins': 0, 'turns': 0,
+                                'gods': {}, 'last_game': None})
+    gods = {}
+    for ts, p0, p1, g0, g1, w, turns in games:
+        for i, (u, g) in enumerate(((p0, g0), (p1, g1))):
+            r = rec(u); r['games'] += 1; r['turns'] += turns or 0; r['last_game'] = ts
+            r['gods'][g] = r['gods'].get(g, 0) + 1
+            gs = gods.setdefault(g, {'god': g, 'picks': 0, 'wins': 0})
+            gs['picks'] += 1
+            if w == i:
+                r['wins'] += 1; gs['wins'] += 1
+    for u in list(pl) + list(prof):
+        rec(u)
+    out = []
+    for u, r in P.items():
+        info = pl.get(u, {})
+        out.append({'name': r['name'], 'games': r['games'], 'wins': r['wins'], 'losses': r['games'] - r['wins'],
+                    'fav': max(r['gods'], key=r['gods'].get) if r['gods'] else '', 'last_game': r['last_game'],
+                    'first_seen': info.get('first'), 'last_seen': info.get('last'), 'visits': info.get('visits', 0),
+                    'cards': cards.get(u, 0), 'streak': prof.get(u, (0, 0))[1],
+                    'online': any(s for room in ROOMS.values() for uu, s in room.socks.items() if uu == u)})
+    out.sort(key=lambda r: (-r['games'], -(r['last_seen'] or 0)))
+    days = [{'day': day0 - k * 86400, 'n': sum(1 for g in games if day0 - k * 86400 <= g[0] < day0 - (k - 1) * 86400)} for k in range(6, -1, -1)]
+    return {'players': out, 'gods': sorted(gods.values(), key=lambda g: -g['picks']), 'days': days,
+            'total': {'players': len(out), 'games': len(games), 'today': days[-1]['n'],
+                      'avg_turns': round(sum(g[6] or 0 for g in games) / len(games), 1) if games else 0,
+                      'rooms': len(ROOMS), 'playing': sum(1 for r in ROOMS.values() if r.match and r.match.phase != 'over'),
+                      'online': sum(1 for r in ROOMS.values() for s in r.socks.values() if s)}}
+
+
 @app.websocket('/ws')
 async def ws_endpoint(ws: WebSocket):
     await ws.accept()
@@ -367,6 +434,7 @@ async def ws_endpoint(ws: WebSocket):
         await ws.close()
         return
     uid, name = who
+    seen(uid, name)
     code = (q.get('room') or '').strip().upper()
     async with LOCK:
         if code and code in ROOMS:
@@ -385,7 +453,7 @@ async def ws_endpoint(ws: WebSocket):
                 return
             room.seats.append({'uid': uid, 'name': name, 'deck': None})
         room.socks.setdefault(uid, set()).add(ws)
-    await send(ws, {'t': 'hello', 'code': room.code, 'name': name})
+    await send(ws, {'t': 'hello', 'code': room.code, 'name': name, 'admin': is_admin(uid)})
     await push(room)
     try:
         while True:

@@ -115,6 +115,14 @@ h2{color:var(--gold);font-size:16px;margin:10px 0 6px}
 .minfo .row .kwi{width:20px;height:20px}.minfo .row .kwi svg{width:13px;height:13px}
 .overlay img.big.lp{width:min(62vw,250px)}
 /* Правила */
+.adm-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
+.adm-tiles div{background:#0006;border:1px solid #e6c76a44;border-radius:10px;padding:8px 4px;text-align:center;font-size:12px;color:#ccc}
+.adm-tiles b{display:block;font-size:22px;color:var(--gold)}
+.adm-days{display:flex;gap:6px;align-items:flex-end;height:96px;margin:4px 0 8px}
+.adm-days div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:11px;color:#ccc}
+.adm-days i{display:block;width:70%;min-height:2px;background:var(--gold);border-radius:4px 4px 0 0}
+.adm-tbl{overflow-x:auto}.adm-tbl table{width:100%;border-collapse:collapse;font-size:12px}
+.adm-tbl th,.adm-tbl td{padding:5px 6px;border-bottom:1px solid #ffffff1a;text-align:left;white-space:nowrap}.adm-tbl th{color:var(--gold);font-weight:600}
 .overlay.guideov{justify-content:flex-start;padding:10px 10px 12px}
 .guide{width:min(94vw,460px);flex:1;min-height:0;display:flex;flex-direction:column;background:#0b0e1cf5;border:1px solid #c9a24a99;border-radius:12px;padding:10px 12px}
 .guide h2{margin:0 0 6px;text-align:center}
@@ -381,7 +389,7 @@ let CAT = null, CFG = {}, ws = null, S = null, L = null, me = null, prev = null;
 let sel = null;        // режим вибору цілі: {kind:'play'|'attack'|'hero'|'power', ...}
 let deck = {god: null, packs: [], aside: [], rewards: []};
 const DK = () => (CAT && CAT.deck) || {packs: 2, size: 30, leg: 1, other: 3, hp: 25};   // режим колоди з сервера
-let PROF = null, chestQ = [], chestDone = [];
+let PROF = null, chestQ = [], chestDone = [], ADMIN = false;
 let mullSel = new Set();
 const $ = id => document.getElementById(id);
 const img = id => `/static/cards/${String(id).replace('GOD:', 'GOD_')}.webp`;
@@ -427,7 +435,7 @@ function mainMenu() { closeOv(); newRoom(); }
 function act(a, extra) { sendm(Object.assign({t: 'act', a}, extra || {})); haptic(); }
 
 function onMsg(m) {
-  if (m.t === 'hello') { localStorage.setItem('vb_room', m.code); return; }
+  if (m.t === 'hello') { localStorage.setItem('vb_room', m.code); ADMIN = !!m.admin; return; }
   if (m.t === 'fatal') {
     fatal = true; closeOv(); $('loadmsg').innerHTML = esc(m.msg) + '<br><br><button onclick="newRoom()">Створити нову кімнату</button>'; show('s-load'); return;
   }
@@ -495,6 +503,7 @@ function renderLobby() {
   h += `<div class="mute" style="text-align:center">Код кімнати</div><div class="code">${L.code}</div>`;
   h += `<button class="ghost rulesbtn" onclick="guide()">Як грати · Правила</button>`;
   h += profHtml();
+  if (ADMIN) h += `<button class="ghost rulesbtn" onclick="adminPanel()">📊 Адмін-панель</button>`;
   if (L.seats.length === 2) h += `<div class="mute" style="text-align:center">Рахунок: ${esc(L.seats[0].name)} ${L.score[0]} : ${L.score[1]} ${esc(L.seats[1].name)}</div>`;
   L.seats.forEach((s, i) => h += `<div class="seat"><span>${i === you ? '🫵 ' : ''}${esc(s.name)} ${s.online ? '' : '<span class="mute">(не в мережі)</span>'}</span>
      <span>${s.ready ? '✅ ' + esc(s.god) : '<span class="mute">збирає колоду…</span>'}</span></div>`);
@@ -809,6 +818,33 @@ function guideHtml(tab) {
       <li><b>Хроніка</b> — запис усього, що сталося в партії.</li><li><b>☰</b> — меню: правила, хроніка, здатися.</li>
       <li><b>«Кінець ходу»</b> починає світитися, коли ходів більше не лишилось.</li></ul>`;
 }
+// ---- Адмін-панель: гравці й партії (лише для адмінів, сервер перевіряє підпис Telegram)
+async function adminPanel() {
+  const ov = $('ov'); ov.dataset.kind = 'admin'; ov.classList.add('guideov');
+  ov.innerHTML = `<div class="guide"><h2>Адмін-панель</h2><div class="gbody"><p class="mute">Завантаження…</p></div><button class="ghost close" onclick="closeOv()">Закрити</button></div>`;
+  ov.classList.add('on'); ov.onclick = e => { if (e.target === ov) closeOv(); };
+  let d;
+  try {
+    const r = await fetch('/admin/stats', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({init: (tg && tg.initData) || '', dev: qs.get('dev') || ''})});
+    d = await r.json(); if (!r.ok) throw new Error(d.error || r.status);
+  } catch (e) { ov.querySelector('.gbody').innerHTML = `<p>Не вдалося: ${esc(String(e.message || e))}</p>`; return; }
+  const T = d.total, ago = ts => {
+    if (!ts) return '—'; const s = Date.now() / 1000 - ts;
+    return s < 120 ? 'щойно' : s < 3600 ? Math.round(s / 60) + ' хв тому' : s < 86400 ? Math.round(s / 3600) + ' год тому' : Math.round(s / 86400) + ' дн тому';
+  };
+  const pct = (a, b) => b ? Math.round(100 * a / b) + '%' : '—';
+  let h = `<div class="adm-tiles">
+    <div><b>${T.players}</b>гравців</div><div><b>${T.games}</b>партій усього</div><div><b>${T.today}</b>сьогодні</div>
+    <div><b>${T.online}</b>зараз онлайн</div><div><b>${T.playing}</b>партій триває</div><div><b>${T.avg_turns}</b>ходів у партії</div></div>`;
+  const mx = Math.max(1, ...d.days.map(x => x.n));
+  h += `<h3>Партії за 7 днів</h3><div class="adm-days">${d.days.map(x => `<div><i style="height:${Math.round(56 * x.n / mx)}px"></i><b>${x.n}</b><span>${new Date(x.day * 1000).toLocaleDateString('uk-UA', {weekday: 'short'})}</span></div>`).join('')}</div>`;
+  h += `<h3>Гравці</h3><div class="adm-tbl"><table><tr><th>Гравець</th><th>Партій</th><th>Перемог</th><th>Улюблений бог</th><th>Карт</th><th>Остання гра</th><th>Заходив</th></tr>`;
+  d.players.forEach(p => h += `<tr><td>${p.online ? '🟢 ' : ''}${esc(p.name)}</td><td>${p.games}</td><td>${p.wins} (${pct(p.wins, p.games)})</td><td>${esc(p.fav || '—')}</td><td>${p.cards}</td><td>${ago(p.last_game)}</td><td>${ago(p.last_seen)}</td></tr>`);
+  h += `</table></div><h3>Боги</h3><div class="adm-tbl"><table><tr><th>Бог</th><th>Обирали</th><th>Перемог</th></tr>`;
+  d.gods.forEach(g => h += `<tr><td>${esc(g.god)}</td><td>${g.picks}</td><td>${g.wins} (${pct(g.wins, g.picks)})</td></tr>`);
+  ov.querySelector('.gbody').innerHTML = h + `</table></div><p class="mute">Кімнат у пам'яті: ${T.rooms}. Імена з'являються після першого входу в гру з цією версією.</p>`;
+}
 function guide(tab) {
   tab = tab || 'Основи';
   const ov = $('ov'); ov.dataset.kind = 'guide'; ov.classList.add('guideov');
@@ -1021,7 +1057,7 @@ function nextReveal() {
   d.innerHTML = (r.id ? `<img src="${img(r.id)}">` : '') + (r.dice ? `<div class="die">${r.dice}</div>` : '') +
                 `<b>${esc(r.cap)}</b>` + (r.sub ? `<i>${esc(r.sub)}</i>` : '');
   document.body.appendChild(d);
-  const ms = r.dice ? 3000 : 2400;
+  const ms = r.dice ? 3300 : 2700;   // +0,3 с, щоб встигнути роздивитися карту суперника
   d.style.animationDuration = ms / 1000 + 's';
   setTimeout(() => { d.remove(); revealBusy = false; nextReveal(); }, ms);
 }
