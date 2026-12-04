@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Війна Богів</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+@font-face{font-family:'Philosopher';src:url('/static/fonts/Philosopher-Regular.woff') format('woff');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Philosopher';src:url('/static/fonts/Philosopher-Bold.woff') format('woff');font-weight:600 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Philosopher';src:url('/static/fonts/Philosopher-Italic.woff') format('woff');font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:'Cormorant SC';src:url('/static/fonts/CormorantSC-Bold.woff') format('woff');font-weight:400 900;font-display:swap}
+:root{--f-text:'Philosopher',Georgia,serif;--f-title:'Cormorant SC','Philosopher',Georgia,serif}
+button,input,select,textarea{font-family:inherit}
+:root{--bg:#0b0e1c;--bg2:#141a33;--gold:#e6c76a;--gold2:#a8853a;--txt:#efe6cf;--mute:#9a93a8;--red:#d9534f;--green:#4caf50;--blue:#3d7bd9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;background:#06080e url('/static/ui/board_crack.webp') center/cover no-repeat;color:var(--txt);
+  font-family:var(--f-text);overflow:hidden}
+button{font:inherit;border:0;border-radius:6px;padding:11px 16px;background:url('/static/ui/btn_gold.webp') center/100% 100% no-repeat;color:#2a1a02;font-weight:800;
+  text-shadow:0 1px 0 #f7e3a1;letter-spacing:.02em;filter:drop-shadow(0 3px 6px #000a)}
+button:active{transform:translateY(1px);filter:brightness(.92)}
+button:disabled{opacity:.4}
+button.ghost{background:url('/static/ui/btn_dark.webp') center/100% 100% no-repeat;color:var(--gold);text-shadow:0 1px 2px #000}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
+#s-lobby,#s-load{background:linear-gradient(#070a16e6,#0b1022d9 40%,#070a16f0)}
+.screen.on{display:flex}
+h1{font-family:var(--f-title);color:var(--gold);text-align:center;margin:6px 0 4px;font-size:26px;letter-spacing:.06em;text-shadow:0 0 14px #e6c76a66}
+h2{color:var(--gold);font-size:16px;margin:10px 0 6px}
+.mute{color:var(--mute);font-size:13px}
+.scroll{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
+.row{display:flex;gap:8px;align-items:center}
+.grid{display:grid;gap:8px}
+.gods{grid-template-columns:repeat(4,1fr)}
+.gods img{width:100%;border-radius:8px;border:2px solid transparent;transition:transform .2s}
+.gods .sel img{border-color:var(--gold);box-shadow:0 0 18px 4px #f3d27acc;transform:translateY(-4px) scale(1.04)}
+.gods .off{opacity:.3}
+.pack{padding:10px 12px 10px 54px;margin-bottom:8px;position:relative;border:12px solid transparent;
+  border-image:url('/static/ui/panel.webp') 48 fill / 12px stretch;min-height:58px}
+.pack .pk{position:absolute;left:-4px;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:50% 25%;
+  border:2px solid var(--gold2);box-shadow:0 0 0 2px #0b0e1c,0 0 8px #000;background:#121a33}
+.pack.sel .pk{border-color:var(--gold);box-shadow:0 0 0 2px #0b0e1c,0 0 10px #f3d27a99}
+.pack.sel{filter:drop-shadow(0 0 8px #f3d27a)}
+.pack.sel::after{content:"✓";position:absolute;right:4px;top:50%;transform:translateY(-50%);color:var(--gold);font-size:22px;font-weight:900}
+.pack.off{opacity:.35}
+.pack b{color:var(--gold)}
+.cardgrid{grid-template-columns:repeat(4,1fr)}
+.cardgrid img{width:100%;border-radius:5px}
+.cardgrid .aside{opacity:.25;filter:grayscale(1)}
+.bar{display:flex;gap:8px;padding-top:8px}
+.bar button{flex:1}
+.code{font-size:30px;letter-spacing:.2em;color:var(--gold);text-align:center;font-weight:800}
+.seat{padding:8px 12px;margin:6px 0;display:flex;justify-content:space-between;border:10px solid transparent;border-image:url('/static/ui/panel.webp') 48 fill / 10px stretch}
+/* --- гра --- */
+#game{padding:6px 6px calc(8px + env(safe-area-inset-bottom))}
+#game .board{flex:1 1 0;min-height:0}
+#game .mn{width:min(calc((100vw - 20px - var(--n,6) * 7px) / var(--n,6)),var(--bw,13vh));max-width:104px}
+#game .hand{margin-top:auto}
+.hero{display:flex;align-items:center;gap:8px;padding:0 6px 0 0;position:relative;border:7px solid transparent;margin-left:4px;
+  border-image:url('/static/ui/panel.webp') 48 fill / 7px stretch}
+.hero .por{width:56px;height:56px;margin:-9px 0 -9px -10px;border-radius:50%;background-size:cover;background-position:50% 22%;flex:none;position:relative;
+  border:3px solid #d9b45a;box-shadow:0 0 0 2px #5a4214,0 0 12px #000,inset 0 0 8px #000}
+.hero .por.tgt{border-color:#ff5a4f;box-shadow:0 0 14px #ff5a4f}
+.hero .por.can{border-color:#8fcf9c;box-shadow:0 0 0 2px #2f5a3a,0 0 8px #6fb88380}
+.hero .hp{position:absolute;right:-10px;bottom:-8px;background:url('/static/ui/hp_gem.webp') center/contain no-repeat;color:#fff;font-weight:900;width:30px;height:30px;
+  display:flex;align-items:center;justify-content:center;font-size:13px;text-shadow:0 0 3px #000,0 0 3px #000}
+.hero .relb{position:absolute;left:-9px;top:-9px;width:28px;height:28px;border-radius:50%;background-size:cover;background-position:50% 40%;
+  border:2px solid #d9b45a;box-shadow:0 0 0 1px #5a4214,0 0 8px #000;z-index:2;cursor:pointer;animation:pop .35s ease-out}
+.hero .relb b{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);font-size:9.5px;line-height:1;padding:1px 3px;border-radius:5px;
+  background:#0b1022e6;border:1px solid #a8853a;color:#f3d27a;white-space:nowrap}
+.hero .info{flex:1;min-width:0;font-size:12px;line-height:1.25;display:flex;flex-direction:column;gap:2px;padding:1px 0}
+.hero .name{font-weight:700;color:var(--gold);font-size:14px;font-family:var(--f-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero .manarow{display:flex;align-items:center;gap:5px}.hero .manarow b{color:#8fc3ff;font-size:12.5px}
+.hero .chips{flex-wrap:nowrap;overflow:hidden}.hero .chip{font-size:10.5px;padding:1px 6px;white-space:nowrap}
+.gems{display:flex;gap:1px;flex-wrap:nowrap}
+.gem{width:14px;height:16px;background:url('/static/ui/mana_empty.webp') center/contain no-repeat}
+.gem.f{background-image:url('/static/ui/mana_full.webp')}
+.chips{display:flex;gap:4px;flex-wrap:wrap}
+.chip{font-size:11px;padding:2px 7px;border-radius:8px;background:#0b1022cc;border:1px solid #a8853a88;color:#e9dcb8}
+.board{display:flex;justify-content:center;gap:6px;min-height:92px;align-items:center;padding:4px 0}
+.mn{width:calc((100vw - 64px)/6);max-width:72px;aspect-ratio:.78;border-radius:10px;background-size:cover;background-position:center;position:relative;
+  border:3px solid #c9a24a;box-shadow:0 0 0 1px #3a2a08,0 4px 10px #000c;transition:transform .15s}
+.mn.taunt{border-color:#c9c9d4;border-width:3px;border-radius:9px 9px 18px 18px}
+.mn.stealth{opacity:.55;border-style:dashed}
+.mn.can{border-color:#8fcf9c;box-shadow:0 0 0 1px #2f5a3a,0 0 7px #6fb88370}
+.mn.sel{transform:translateY(-6px);border-color:#f3d27a;box-shadow:0 0 0 1px #6b4a10,0 0 12px #f3d27a99}
+.mn.tgt{border-color:#ff5a4f;box-shadow:0 0 12px #ff5a4f}
+.mn.new{animation:pop .35s}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.mn .a,.mn .h,.mn .ar{position:absolute;bottom:-9px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#fff;
+  text-shadow:0 0 3px #000,0 0 3px #000}
+.mn .a{left:-3px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe7a0,#d4a33c 55%,#7a5512);border:2px solid #5a3e0c;color:#2a1600;text-shadow:0 1px 0 #ffe9a8}
+.mn .h{right:-3px;background:url('/static/ui/hp_gem.webp') center/contain no-repeat}
+.mn .h.hurt{filter:hue-rotate(-100deg) saturate(1.6)}
+.mn .ar{left:-4px;bottom:28px;width:24px;height:26px;background:url('/static/ui/armor.webp') center/contain no-repeat;font-size:11px}
+.mn .st{position:absolute;bottom:20px;left:1px;display:flex;flex-direction:column-reverse;gap:1px;pointer-events:none;z-index:2}
+.mn .st.up{bottom:56px}
+.mn .st i{width:18px;height:18px;flex:none;border-radius:50%;background:var(--ic) center/80% no-repeat,radial-gradient(circle,#0b0e1ccc 50%,#0b0e1c00 71%);filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 3px #000)}
+.mn{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+/* стрічка з назвою над монетою й самоцвітом */
+.mn .nm{position:absolute;left:-2px;right:-2px;bottom:13px;padding:1px 1px;font-size:8px;line-height:8.6px;font-weight:700;color:#f6e2a6;text-align:center;letter-spacing:-.2px;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;hyphens:auto;background:linear-gradient(90deg,#0000,#0b0e1ce6 18%,#0b0e1ce6 82%,#0000);
+  border-top:1px solid #c9a24a99;border-bottom:1px solid #c9a24a99;text-shadow:0 1px 2px #000;pointer-events:none}
+/* рядок постійних вмінь: золоті значки в темних медальйонах */
+.mn .kw{position:absolute;left:1px;right:1px;top:-8px;display:flex;justify-content:center;gap:1px;pointer-events:none}
+.kwi{width:17px;height:17px;flex:none;border-radius:50%;background:radial-gradient(circle at 40% 35%,#26324f,#0b0e1c 70%);border:1.5px solid #d9b25a;
+  box-shadow:0 1px 3px #000;display:flex;align-items:center;justify-content:center}
+.kwi svg{width:11px;height:11px;fill:#f3d37a}
+/* картка-довідка (довге натискання) */
+.minfo{width:min(86vw,340px);margin-top:10px;background:#0b0e1cf2;border:1px solid #c9a24a99;border-radius:10px;padding:8px 10px;max-height:34vh;overflow:auto}
+.minfo .stats{display:flex;justify-content:center;gap:14px;font-weight:800;font-size:15px;margin-bottom:6px}
+.minfo .stats .up{color:#7fe07a}.minfo .stats .down{color:#ff6b5f}
+.minfo .row{display:flex;gap:8px;align-items:flex-start;padding:4px 0;border-top:1px solid #ffffff14;font-size:12.5px;line-height:1.3;color:#e9dcb8}
+.minfo .row b{color:var(--gold)}
+.minfo .row .ic{width:20px;height:20px;flex:none;background-size:contain;background-repeat:no-repeat;background-position:center}
+.minfo .row .kwi{width:20px;height:20px}.minfo .row .kwi svg{width:13px;height:13px}
+.overlay img.big.lp{width:min(62vw,250px)}
+/* Правила */
+.overlay.guideov{justify-content:flex-start;padding:10px 10px 12px}
+.guide{width:min(94vw,460px);flex:1;min-height:0;display:flex;flex-direction:column;background:#0b0e1cf5;border:1px solid #c9a24a99;border-radius:12px;padding:10px 12px}
+.guide h2{margin:0 0 6px;text-align:center}
+.guide .tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:6px;flex:none;scrollbar-width:none}
+.guide .tabs button{flex:none;padding:6px 10px;font-size:12.5px}
+.guide .gbody{overflow-y:auto;flex:1;min-height:0;font-size:13.5px;line-height:1.45;color:#e9dcb8;padding-right:10px}
+.guide .row>div{min-width:0;overflow-wrap:anywhere}
+.guide .gbody h3{color:var(--gold);font-size:14.5px;margin:12px 0 4px}
+.guide .gbody p{margin:4px 0}.guide .gbody ul{margin:4px 0;padding-left:18px}.guide .gbody li{margin:2px 0}
+.guide .gbody b{color:#f3d37a}
+.guide .row{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-top:1px solid #ffffff14}
+.guide .row .kwi{width:22px;height:22px}.guide .row .kwi svg{width:14px;height:14px}
+.guide .row .ic{width:22px;height:22px;flex:none;background-size:contain;background-repeat:no-repeat;background-position:center}
+.guide .tip{background:#1b2440;border-left:3px solid #c9a24a;padding:6px 8px;border-radius:4px;margin:6px 0;font-size:12.5px}
+.guide .close{flex:none;margin-top:8px}
+.rulesbtn{display:block;margin:8px auto 2px;padding:7px 16px;font-size:13px}
+.mn .st b{font-size:9px;background:#000b;border-radius:4px;padding:0 3px;line-height:14px;font-weight:700}
+.mid{display:flex;justify-content:space-between;align-items:center;padding:8px 4px;font-size:12px;color:var(--mute);
+  background:url('/static/ui/divider.webp') center/92% auto no-repeat}
+.turn{color:var(--gold);font-weight:700}
+.hand{display:flex;gap:0;overflow-x:auto;padding:12px 6px 2px;align-items:flex-end;scrollbar-width:none}
+.hc{flex:none;width:min(46vw,200px);position:relative;margin-left:-14px;transition:transform .15s}
+.hc:first-child{margin-left:0}
+.hc.ok{transform:translateY(-8px);z-index:2}
+.hc img{filter:drop-shadow(0 4px 8px #000c)}
+.hc img{width:100%;aspect-ratio:420/587;border-radius:6px;display:block}
+.hc.ok img{outline:2px solid #8fcf9c;outline-offset:-1px}
+.hc .cst{position:absolute;top:-4px;left:-4px;background:radial-gradient(#8fc3ff,#2f6fd6);color:#fff;font-weight:800;border-radius:50%;width:22px;height:22px;
+  display:flex;align-items:center;justify-content:center;font-size:12px;border:1.5px solid #fff}
+.hc .ech{position:absolute;bottom:2px;left:2px;right:2px;font-size:10px;text-align:center;background:#5b2c8acc;border-radius:4px}
+.hero .ctl{display:flex;gap:6px;align-items:center;flex:none;margin:-4px -2px -4px 0}
+.hero .chip.iskra{font:inherit;font-size:10.5px;padding:1px 7px;border-radius:8px;border:1px solid #8fcf9c;color:#d6f0da;background:#1a3324cc;
+  box-shadow:0 0 5px #6fb88355;min-height:0;cursor:pointer}
+.hero .chip.iskra:disabled{border-color:#a8853a88;color:#e9dcb8;background:#0b1022cc;box-shadow:none}
+#me .gems{min-width:0;overflow:hidden}#me .gem{width:11px;height:13px;flex:none}
+.ctl .pw{flex:none;width:46px;height:46px;padding:0;background:url('/static/ui/power.webp') center/contain no-repeat;position:relative;color:transparent;text-shadow:none}
+.ctl .pw span{position:absolute;right:-4px;top:-4px;width:22px;height:24px;background:url('/static/ui/mana_full.webp') center/contain no-repeat;color:#fff;
+  font-size:12px;display:flex;align-items:center;justify-content:center;text-shadow:0 0 3px #000}
+.ctl .pw:disabled{filter:grayscale(1) brightness(.6);opacity:1}
+/* Кінець ходу: золота пластина з аркуша елементів, кути не розтягуються (border-image, 420×112 → висота 56) */
+#endbtn{flex:none;width:108px;height:50px;padding:0 2px;border-radius:0;box-sizing:border-box;
+  background:none;border-style:solid;border-width:9px 26px;border-image:url('/static/ui/end_gold.webp') 22 82 fill / 9px 26px stretch;
+  color:#3a2405;font-family:var(--f-text);font-size:14px;font-weight:800;letter-spacing:.2px;line-height:1.05;white-space:nowrap;
+  text-shadow:0 1px 0 #ffeeb0aa,0 -1px 0 #6b450c55;filter:drop-shadow(0 3px 4px #000a);transition:transform .08s,filter .2s}
+#endbtn:active:not(:disabled){transform:translateY(1px) scale(.98);filter:drop-shadow(0 1px 2px #000a) brightness(.95)}
+#endbtn:disabled{border-image:url('/static/ui/end_dark.webp') 22 30 fill / 9px 12px stretch;border-width:9px 12px;
+  color:#c9a85a;font-size:12px;font-weight:700;text-shadow:0 1px 2px #000;opacity:1;filter:drop-shadow(0 3px 4px #000a)}
+#endbtn.pulse{animation:endpulse 1.4s ease-in-out infinite}
+@keyframes endpulse{50%{filter:drop-shadow(0 0 10px #ffd36a) drop-shadow(0 0 3px #fff3c0) brightness(1.08)}}
+.overlay{position:absolute;inset:0;background:#000c;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:20;padding:16px}
+.overlay.on{display:flex}
+.overlay img.big{width:min(78vw,330px);border-radius:12px;box-shadow:0 0 30px #000}
+/* скриня нагороди: сорочка → переворот → карта */
+.chest{perspective:1200px;width:min(72vw,300px);aspect-ratio:420/587;margin:8px auto 4px;cursor:pointer}
+.chest .flip{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.chest.open .flip{transform:rotateY(180deg)}
+.chest .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;overflow:hidden}
+.chest .face img{width:100%;height:100%;display:block}
+.chest .back{animation:chestGlow 1.6s ease-in-out infinite}
+.chest .front{transform:rotateY(180deg)}
+.chest.r-Р .front{box-shadow:0 0 26px 4px #8fb4e8}
+.chest.r-Л .front{box-shadow:0 0 34px 8px #f0a020}
+@keyframes chestGlow{0%,100%{box-shadow:0 0 14px 2px #e6c76a66}50%{box-shadow:0 0 30px 8px #f3d27acc}}
+.chestbox{width:min(78vw,330px);aspect-ratio:1;margin:4px auto;cursor:pointer;animation:chestGlow 1.6s ease-in-out infinite;border-radius:16px;overflow:hidden}
+.chestbox img{width:100%;height:100%;object-fit:cover;display:block}
+.chestbox.pop{animation:chestPop .75s ease-out}
+@keyframes chestPop{0%{transform:scale(1)}20%{transform:scale(1.06) rotate(-2deg)}40%{transform:scale(1.04) rotate(2deg)}100%{transform:scale(1.12);opacity:.2;filter:brightness(1.8)}}
+.chest.rise{animation:chestRise .45s ease-out}
+@keyframes chestRise{0%{transform:translateY(40px) scale(.6);opacity:0}100%{transform:none;opacity:1}}
+.chestwhy{color:var(--gold);font:700 15px var(--f-text);text-align:center}
+.chestname{text-align:center;font:700 18px var(--f-title);color:#f3d27a;min-height:24px}
+.prof{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:4px 0 8px}
+.prof span{background:#0b0e1ccc;border:1px solid #c9a24a66;border-radius:12px;padding:3px 10px;font-size:13px}
+.cardgrid img.rw{outline:2px solid #c9a24a55;border-radius:6px}
+.cardgrid img.rw.on{outline:3px solid #f3d27a;filter:drop-shadow(0 0 8px #f3d27a)}
+.cardgrid img.locked{filter:grayscale(1) brightness(.35)}
+.collgod{margin:10px 0 4px;color:var(--gold);font-weight:700}
+.overlay .btns{display:flex;gap:8px;margin-top:12px;width:min(78vw,330px)}
+.overlay .btns button{flex:1}
+.banner{position:absolute;left:0;right:0;top:46%;text-align:center;z-index:15;pointer-events:none;display:none}
+.banner span{background:#000c;border:1px solid var(--gold2);padding:8px 14px;border-radius:12px;color:var(--gold);font-weight:700}
+.banner.on{display:block}
+.cancel{position:absolute;right:10px;top:calc(46% + 40px);z-index:16;display:none}
+.cancel.on{display:block}
+.toast{position:absolute;left:50%;transform:translateX(-50%);top:10px;background:#a8221aee;color:#fff;padding:8px 14px;border-radius:10px;z-index:30;display:none;font-size:14px;max-width:90%}
+.float{position:absolute;font-weight:900;font-size:20px;color:#ff5a4f;text-shadow:0 0 4px #000;pointer-events:none;animation:up 1s forwards;z-index:12}
+.float.heal{color:#6ad35c}
+@keyframes up{to{transform:translateY(-34px);opacity:0}}
+#log{position:absolute;left:0;right:0;bottom:0;max-height:60%;background:#0b0e1cf2;border-top:1px solid var(--gold2);z-index:25;display:none;flex-direction:column;padding:10px}
+#log.on{display:flex}
+#log .lines{overflow-y:auto;font-size:12px;line-height:1.45;color:#d8d0bc;white-space:pre-wrap}
+/* ===== мобільна зручність (03.12) ===== */
+/* безпечні зони Telegram (повноекранний режим, «чубчик») і стабільна висота вікна */
+.screen{bottom:auto;height:var(--tg-viewport-stable-height,100%);
+  padding-top:calc(10px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));
+  padding-bottom:calc(10px + max(env(safe-area-inset-bottom),var(--tg-safe-area-inset-bottom,0px)))}
+#game{padding-top:calc(6px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));
+  padding-bottom:calc(8px + max(env(safe-area-inset-bottom),var(--tg-safe-area-inset-bottom,0px)))}
+.toast{top:calc(10px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px))}
+img{-webkit-user-drag:none;-webkit-touch-callout:none}
+/* зелене = «можна зараз»: карта, на яку вистачає мани; істота, що ще не била; бог із реліквією; сила бога */
+.hc.ok img{filter:brightness(1.08) contrast(1.06) saturate(1.12) drop-shadow(0 0 7px #6fb883cc) drop-shadow(0 4px 8px #000c)}
+.hc img{filter:brightness(1.06) contrast(1.06) saturate(1.1) drop-shadow(0 4px 8px #000c)}
+.hand.myturn .hc:not(.ok) img{filter:brightness(.86) saturate(.9) drop-shadow(0 4px 8px #000c)}
+.ctl .pw.ok{filter:drop-shadow(0 0 5px #6fb883cc)}
+/* більші зони дотику для дрібних кнопок */
+.mid button{min-height:36px;min-width:40px;padding:6px 12px!important}
+/* перетягування карти з руки на поле */
+.hand{touch-action:pan-x}
+.hc.dragging{opacity:.25}
+.dragghost{position:fixed;z-index:40;pointer-events:none;width:min(34vw,140px);transform:translate(-50%,-62%) rotate(-3deg);transition:filter .12s}
+.dragghost img{width:100%;border-radius:8px;display:block;box-shadow:0 10px 26px #000}
+.dragghost.drop{filter:drop-shadow(0 0 8px #8fcf9c)}
+#game.dropzone #myboard{outline:2px dashed #8fcf9c88;outline-offset:-2px;border-radius:12px;background:#6fb88312}
+/* стрілка атаки */
+#arrow{position:fixed;inset:0;z-index:14;pointer-events:none;display:none}
+#arrow.on{display:block}
+/* «Ваш хід» */
+.turnban{position:fixed;left:0;right:0;top:40%;z-index:35;text-align:center;pointer-events:none;animation:tb 1.5s ease forwards}
+.turnban span{display:inline-block;padding:10px 34px;font:800 28px var(--f-title);color:#2a1600;letter-spacing:.04em;
+  border:11px solid transparent;border-image:url('/static/ui/end_gold.webp') 22 82 fill / 11px 41px stretch;filter:drop-shadow(0 6px 14px #000)}
+.turnban.opp span{border-image:url('/static/ui/end_dark.webp') 22 30 fill / 11px 15px stretch;color:#e6c76a;font-size:20px}
+@keyframes tb{0%{opacity:0;transform:scale(.7)}15%{opacity:1;transform:scale(1.05)}25%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+/* показ карти, яку зіграв суперник / пастки, що спрацювала */
+.reveal{position:fixed;left:50%;top:36%;z-index:34;width:min(46vw,190px);pointer-events:none;transform:translate(-50%,-50%);animation:rv 1.9s ease forwards}
+.reveal img{width:100%;border-radius:10px;box-shadow:0 0 26px #000,0 0 14px #e6c76a88}
+.reveal b{display:block;text-align:center;margin-top:4px;color:var(--gold);font-size:12px;text-shadow:0 1px 3px #000}
+.reveal i{display:block;text-align:center;margin-top:3px;font-style:normal;font-size:12px;color:#fff;background:#000a;border-radius:8px;padding:4px 6px}
+.reveal .die{position:absolute;right:-12px;top:-12px;width:46px;height:46px;border-radius:10px;background:linear-gradient(#fff8e6,#e6d3a4);color:#5a1d10;
+  font:900 30px/46px var(--f-title);text-align:center;box-shadow:0 2px 10px #000,inset 0 0 0 2px #b8913f;animation:dieroll .6s ease-out}
+@keyframes dieroll{0%{transform:rotate(-260deg) scale(.3)}100%{transform:none}}
+.hc.emp img{box-shadow:0 0 0 2px #ffd36a,0 0 14px 3px #ffb52e}
+.atkglow{box-shadow:0 0 0 3px #ff5a3c,0 0 22px 6px #ff3c1eaa!important;transition:box-shadow .2s}
+@keyframes rv{0%{opacity:0;transform:translate(-50%,-70%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(.85)}}
+/* поштовх від удару */
+.hit{animation:hit .38s}
+@keyframes hit{20%{transform:translateX(-4px) rotate(-2deg)}40%{transform:translateX(4px) rotate(2deg)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+/* немає зв'язку */
+.netbad{position:fixed;left:50%;transform:translateX(-50%);top:calc(6px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));
+  z-index:45;background:#3a1010ee;border:1px solid #ff6b5f;color:#ffd7d2;padding:5px 12px;border-radius:14px;font-size:12.5px;display:none}
+.netbad.on{display:block}
+.mull{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
+.mull .hc{width:min(30vw,150px)}
+.mull .hc.x img{opacity:.35;filter:grayscale(1)}
+.mull .hc.x::after{content:"↺";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:42px;color:#fff}
+
+/* центральна панель (як на початку): текст статусу, орнаментальний роздільник, квадратні кнопки-іконки */
+.mid{padding:2px 4px;gap:6px;background:none}
+#turninfo{font:700 13px var(--f-text);color:var(--gold);text-shadow:0 1px 3px #000,0 0 6px #000;padding:3px 10px;border-radius:12px;background:radial-gradient(ellipse at center,#06080ee6 40%,#06080e00 100%);white-space:nowrap}
+#turninfo.mine{color:#f3d27a;text-shadow:0 1px 3px #000,0 0 8px #000}
+.midline{flex:1;min-width:24px;height:42px}  /* роздільник — золота лінія тріщина на самому столі (board_crack.webp) */
+.midline svg{display:none}
+.midbtns{display:flex;gap:6px}
+.mid .mbtn{width:34px;min-width:34px;height:34px;min-height:34px;padding:0!important;display:flex;align-items:center;justify-content:center;font-size:16px;
+  border:4px solid transparent;border-image:url('/static/ui/btn_dark.webp') 24 fill / 4px stretch;background:none;border-radius:0;color:#e6c76a;
+  filter:drop-shadow(0 3px 5px #000c)}
+.mid .mbtn svg{width:18px;height:18px;fill:#e6c76a;filter:drop-shadow(0 1px 1px #000)}
+.mn{container-type:inline-size}
+.mn .a,.mn .h{width:clamp(22px,30cqw,30px);height:clamp(22px,30cqw,30px);font-size:clamp(13px,17cqw,16px)}
+/* ===== Планшети й широкі екрани (від 700px) — на телефонах нічого не змінюється ===== */
+@media (min-width:700px){
+  #game{padding:10px 18px calc(12px + env(safe-area-inset-bottom))}
+  #game .hero{width:100%;max-width:980px;margin:0 auto;gap:12px;border-width:9px}
+  #game .board{width:calc(100% - 8px);max-width:980px;margin:5px auto}
+  .hero .por{width:76px;height:76px;margin:-12px 0 -12px -12px;border-width:4px}
+  .hero .hp{width:40px;height:40px;font-size:17px;right:-12px;bottom:-10px}
+  .hero .name{font-size:19px}
+  .hero .info{gap:4px}
+  .hero .manarow b{font-size:16px}
+  .gem,#me .gem{width:19px;height:22px}
+  .hero .chip,.hero .chip.iskra{font-size:13.5px;padding:2px 10px}
+  .hero .ctl{gap:10px}
+  .ctl .pw{width:64px;height:64px}
+  .ctl .pw span{width:28px;height:30px;font-size:15px}
+  #endbtn{width:150px;height:66px;border-width:12px 36px;border-image-width:12px 36px;font-size:18px}
+  #endbtn:disabled{border-width:12px 16px;border-image-width:12px 16px;font-size:16px}
+  /* поле: міні-карти більші, але не вищі за 13% висоти екрана (щоб влазило в альбомному) */
+  .board{gap:14px;min-height:130px}
+  #game .mn{width:min(calc((100vw - 60px - var(--n,6) * 14px) / var(--n,6)),150px,var(--bw,14vh));max-width:none;border-width:4px;border-radius:13px}
+  .mn .a,.mn .h,.mn .ar{width:32px;height:32px;font-size:17px;bottom:-12px}
+  .mn .a{left:-6px}.mn .h{right:-6px}
+  .mn .ar{left:-6px;bottom:36px;width:32px;height:34px;font-size:14px}
+  .mn .kw{top:-11px;gap:2px}.kwi{width:23px;height:23px}.kwi svg{width:15px;height:15px}
+  .mn .st{bottom:22px;left:-2px}.mn .st.up{bottom:72px}.mn .st i{width:25px;height:25px}.mn .st b{font-size:12px;line-height:18px}
+  .mid{font-size:15px;max-width:980px;width:100%;margin:0 auto}
+  .mid .mbtn{width:42px!important;height:42px!important;font-size:18px}.mid .mbtn svg{width:22px;height:22px}#turninfo{font-size:16px!important}.midline{height:40px}
+  /* рука: ширші карти, обмежені й за висотою (альбомна орієнтація) */
+  .hand{padding:18px 10px 4px;justify-content:safe center}
+  .hc{width:min(30vw,280px,26vh);margin-left:-20px}
+  .hc .cst{width:30px;height:30px;font-size:16px}
+  .hc .ech{font-size:13px}
+  .dragghost{width:min(24vw,220px)}
+  .mull .hc{width:min(22vw,210px)}
+  .overlay img.big{width:min(60vw,420px)}
+  .overlay .btns{width:min(60vw,420px)}
+  .minfo{width:min(70vw,460px)}
+  .turnban span{font-size:34px}
+  .reveal{width:min(34vw,280px)}.reveal b{font-size:16px}.reveal i{font-size:15px}.reveal .die{width:62px;height:62px;font-size:40px;line-height:62px}
+}
+/* планшет в альбомній орієнтації: висоти мало — все трохи компактніше */
+@media (min-width:700px) and (orientation:landscape){
+  #game{padding-top:6px}
+  .hero .por{width:62px;height:62px;margin:-10px 0 -10px -10px}
+  .hero .info{gap:2px}
+  .ctl .pw{width:54px;height:54px}
+  #endbtn{height:56px;border-width:10px 32px;border-image-width:10px 32px}
+  #endbtn:disabled{border-width:10px 14px;border-image-width:10px 14px}
+  .mid{padding:4px}
+  .board{min-height:0;gap:12px;padding:12px 0}
+  #game .mn{width:min(calc((100vw - 60px - var(--n,6) * 14px) / var(--n,6)),150px,var(--bw,11vh))}
+  .hand{padding-top:14px}
+  .hc{width:min(20vw,260px,20vh)}
+}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<!-- Підключення -->
+<div class="screen on" id="s-load"><h1>ВІЙНА БОГІВ</h1><p class="mute" style="text-align:center" id="loadmsg">З'єднання…</p></div>
+
+<!-- Лобі + вибір колоди -->
+<div class="screen" id="s-lobby">
+  <h1>ВІЙНА БОГІВ</h1>
+  <div class="scroll" id="lobbybody"></div>
+  <div class="bar" id="lobbybar"></div>
+</div>
+
+<!-- Гра -->
+<div class="screen" id="game">
+  <div class="hero" id="opp"></div>
+  <div class="board" id="oppboard"></div>
+  <div class="mid"><span id="turninfo" class="turn"></span>
+    <span class="midline"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".5" stop-color="#d9b25a"/><stop offset="1" stop-color="#8a6420"/></linearGradient></defs>
+      <path fill="url(#sg)" d="M20 1l3.2 13.3L36 8l-6.3 12.8L39 20l-9.3 3.2L36 32l-12.8-6.3L20 39l-3.2-13.3L4 32l6.3-8.8L1 20l9.3-3.2L4 8l12.8 6.3z"/><circle cx="20" cy="20" r="4.2" fill="#3a2a0c" stroke="#f3d27a" stroke-width="1.4"/></svg></span>
+    <span class="midbtns"><button class="mbtn ico" onclick="toggleLog()" aria-label="Хроніка" title="Хроніка"><svg viewBox="0 0 24 24"><path d="M6 3h11a3 3 0 0 1 3 3v1h-3v11a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-1h3V6a3 3 0 0 1 1-3zm1.5 1.6A1.6 1.6 0 0 0 7 6v12h7.5V6c0-.6.2-1 .4-1.4zM17 4.6c-.6 0-1 .5-1 1.4v.4h2.4V6c0-.8-.6-1.4-1.4-1.4zM8.5 8h5v1.4h-5zm0 3h5v1.4h-5zm0 3h4v1.4h-4z"/></svg></button><button class="mbtn" onclick="menu()" aria-label="Меню">☰</button></span></div>
+  <div class="board" id="myboard"></div>
+  <div class="hero" id="me"></div>
+  <div class="hand" id="hand"></div>
+</div>
+
+<div class="banner" id="banner"><span id="bannertxt">Виберіть ціль</span></div>
+<button class="ghost cancel" id="cancelbtn" onclick="cancelTarget()">Скасувати</button>
+<div class="overlay" id="ov"></div>
+<svg id="arrow"><defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+  <path d="M0 0 10 5 0 10z" fill="#ff6a4f"/></marker></defs>
+  <path id="arrowp" d="" fill="none" stroke="#ff6a4f" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 13" marker-end="url(#ah)" opacity=".95"/></svg>
+<div class="netbad" id="netbad">Немає зв'язку · перепідключення…</div>
+<div id="log"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Хроніка</h2><button class="ghost" onclick="toggleLog()">✕</button></div><div class="lines" id="loglines"></div></div>
+
+<script>
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) {
+  tg.ready(); tg.expand();
+  try { tg.setHeaderColor('#0b0e1c'); tg.setBackgroundColor('#0b0e1c'); } catch (e) {}
+  try { tg.setBottomBarColor && tg.setBottomBarColor('#0b0e1c'); } catch (e) {}
+  // свайп униз не повинен закривати гру посеред перетягування карти
+  try { tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {}
+  // портретна орієнтація, як у мобільних карткових іграх
+  try { tg.lockOrientation && tg.lockOrientation(); } catch (e) {}
+}
+const qs = new URLSearchParams(location.search);
+let CAT = null, CFG = {}, ws = null, S = null, L = null, me = null, prev = null;
+let sel = null;        // режим вибору цілі: {kind:'play'|'attack'|'hero'|'power', ...}
+let deck = {god: null, packs: [], aside: [], rewards: []};
+const DK = () => (CAT && CAT.deck) || {packs: 2, size: 30, leg: 1, other: 3, hp: 25};   // режим колоди з сервера
+let PROF = null, chestQ = [], chestDone = [];
+let mullSel = new Set();
+const $ = id => document.getElementById(id);
+const img = id => `/static/cards/${String(id).replace('GOD:', 'GOD_')}.webp`;
+const art = id => `/static/art/${String(id).replace('GOD:', 'GOD_')}.webp`;
+// «обличчя» колоди: найдорожча істота знамена
+const packFace = k => { const ids = CAT.packs[k].cards, cr = ids.filter(i => CAT.cards[i] && CAT.cards[i].type === 'creature');
+  return (cr.length ? cr : ids).reduce((a, b) => (CAT.cards[b].cost > CAT.cards[a].cost ? b : a)); };
+const GODS = ['Аурелія', 'Мортесса', 'Ферон', 'Селестор'];
+function haptic(t) { try { tg && tg.HapticFeedback && (t === 'err' ? tg.HapticFeedback.notificationOccurred('error') : tg.HapticFeedback.impactOccurred(t || 'light')); } catch (e) {} }
+function toast(m) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 2600); haptic('err'); }
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
+function esc(s) { return String(s ?? '').replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c])); }
+
+async function boot() {
+  CAT = await (await fetch('/catalog.json')).json();
+  CFG = await (await fetch('/config.json')).json();
+  connect();
+}
+function roomCode() {
+  return (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || qs.get('room') || localStorage.getItem('vb_room') || '';
+}
+function connect() {
+  const p = new URLSearchParams();
+  if (tg && tg.initData) p.set('init', tg.initData);
+  if (qs.get('dev')) p.set('dev', qs.get('dev'));
+  const rc = roomCode(); if (rc) p.set('room', rc);
+  ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws?' + p);
+  ws.onopen = () => $('netbad').classList.remove('on');
+  ws.onmessage = e => { $('netbad').classList.remove('on'); onMsg(JSON.parse(e.data)); };
+  ws.onclose = () => {
+    if (fatal) return;      // не затирати повідомлення «кімнату не знайдено»
+    $('loadmsg').textContent = 'Зв\'язок втрачено. Перепідключення…';
+    if (!fatal) { if (S || L) $('netbad').classList.add('on'); setTimeout(connect, 1500); }
+  };
+}
+let fatal = false;
+function sendm(m) {
+  if (ws && ws.readyState === 1) { ws.send(JSON.stringify(m)); return true; }
+  if (m.t !== 'ping') toast('Немає зв’язку з сервером. Перепідключення…');
+  return false;
+}
+function mainMenu() { closeOv(); newRoom(); }
+function act(a, extra) { sendm(Object.assign({t: 'act', a}, extra || {})); haptic(); }
+
+function onMsg(m) {
+  if (m.t === 'hello') { localStorage.setItem('vb_room', m.code); return; }
+  if (m.t === 'fatal') {
+    fatal = true; closeOv(); $('loadmsg').innerHTML = esc(m.msg) + '<br><br><button onclick="newRoom()">Створити нову кімнату</button>'; show('s-load'); return;
+  }
+  if (m.t === 'error') { toast(m.msg); return; }
+  const ovk = $('ov').dataset.kind;
+  if (m.prof) PROF = m.prof;
+  if (m.t === 'lobby') { L = m; S = null; if (ovk === 'over' || ovk === 'menu') closeOv(); renderLobby(); maybeChest(); return; }
+  if (m.t === 'state') { if (animBusy) { pendingState = m; return; } applyState(m); }
+}
+// стан гри: спершу показуємо удари (на старому полі), потім малюємо новий стан
+let animBusy = false, pendingState = null;
+function fxMax(st) { return st && st.fx && st.fx.length ? st.fx[st.fx.length - 1].n : 0; }
+function applyState(m) {
+  const hits = S && S.phase === 'play' && m.fx ? m.fx.filter(f => f.n > fxMax(S)).slice(-3) : [];
+  if (!hits.length) return commitState(m);
+  animBusy = true;
+  playHits(hits, () => {
+    animBusy = false; commitState(m);
+    if (pendingState) { const p = pendingState; pendingState = null; applyState(p); }
+  });
+}
+function commitState(m) {
+  const ovk = $('ov').dataset.kind;
+  prev = S; S = m; if (m.phase !== 'over' && (ovk === 'over' || ovk === 'menu' || ovk === 'chest')) { chestQ = []; closeOv(); }
+  renderGame(); maybeChest();
+}
+function fxEl(r) { return r && $(r.kind === 'hero' ? 'por' + r.seat : 'm' + r.uid); }
+// удар: карта суперника спершу підсвічується 0.75 с, далі летить до цілі й повертається
+function playHits(hits, done) {
+  const h = hits.shift(); if (!h) return done();
+  const a = fxEl(h.a), t = fxEl(h.t);
+  if (!a || !t || !a.animate || document.hidden) return playHits(hits, done);
+  const mineAtk = h.a.kind === 'hero' ? h.a.seat === S.me.seat : !!S.me.board.find(x => x.uid === h.a.uid);
+  const ra = a.getBoundingClientRect(), rt = t.getBoundingClientRect();
+  const dx = (rt.left + rt.width / 2) - (ra.left + ra.width / 2), dy = (rt.top + rt.height / 2) - (ra.top + ra.height / 2);
+  const wait = mineAtk ? 0 : 750;
+  if (!mineAtk) a.classList.add('atkglow');
+  setTimeout(() => {
+    a.style.zIndex = 30;
+    const an = a.animate([{transform: 'none'}, {transform: `translate(${dx * .78}px,${dy * .78}px) scale(1.1)`, offset: .45},
+                          {transform: `translate(${dx * .78}px,${dy * .78}px) scale(1.1)`, offset: .55}, {transform: 'none'}],
+                         {duration: 560, easing: 'ease-in-out', composite: 'add'});
+    setTimeout(() => { t.classList.add('hit'); haptic('medium'); }, 250);
+    setTimeout(() => { an.cancel(); a.classList.remove('atkglow'); a.style.zIndex = ''; playHits(hits, done); }, 580);   // не onfinish: у фоні анімації стоять
+  }, wait);
+}
+function newRoom() { localStorage.removeItem('vb_room'); location.href = location.pathname + (qs.get('dev') ? '?dev=' + qs.get('dev') : ''); }
+
+// ------------------------------------------------------------- лобі
+function inviteLink() {
+  if (CFG.bot && CFG.app) return `https://t.me/${CFG.bot}/${CFG.app}?startapp=${L.code}`;   // Mini App з BotFather /newapp
+  if (CFG.bot) return `https://t.me/${CFG.bot}?start=${L.code}`;                              // через бота (адреса тунелю може мінятись)
+  return location.origin + location.pathname + '?room=' + L.code + '&dev=Гість';
+}
+function invite() {
+  const url = inviteLink();
+  const text = 'Зіграймо у «Війну Богів»! ⚔️';
+  if (tg && CFG.bot) tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text));
+  else { navigator.clipboard && navigator.clipboard.writeText(url); toast('Посилання скопійовано'); }
+}
+function renderLobby() {
+  show('s-lobby');
+  const you = L.you, mine = L.seats[you], other = L.seats[1 - you];
+  let h = '';
+  h += `<div class="mute" style="text-align:center">Код кімнати</div><div class="code">${L.code}</div>`;
+  h += `<button class="ghost rulesbtn" onclick="guide()">Як грати · Правила</button>`;
+  h += profHtml();
+  if (L.seats.length === 2) h += `<div class="mute" style="text-align:center">Рахунок: ${esc(L.seats[0].name)} ${L.score[0]} : ${L.score[1]} ${esc(L.seats[1].name)}</div>`;
+  L.seats.forEach((s, i) => h += `<div class="seat"><span>${i === you ? '🫵 ' : ''}${esc(s.name)} ${s.online ? '' : '<span class="mute">(не в мережі)</span>'}</span>
+     <span>${s.ready ? '✅ ' + esc(s.god) : '<span class="mute">збирає колоду…</span>'}</span></div>`);
+  if (L.seats.length < 2) h += `<div class="seat"><span class="mute">Очікуємо суперника…</span><span>⏳</span></div>`;
+  if (mine && mine.ready) {
+    h += `<h2>Ваша колода</h2><div class="mute">${esc(mine.god)}: ${mine.packs.map(p => esc(CAT.packs[p].name)).join(' + ')}</div>
+          <p class="mute">Чекаємо, поки суперник збере колоду. Партія почнеться автоматично.</p>`;
+  } else h += deckBuilder();
+  $('lobbybody').innerHTML = h;
+  let b = '';
+  if (L.seats.length < 2) b += `<button onclick="invite()">Запросити суперника</button>`;
+  if (mine && mine.ready) b += `<button class="ghost" onclick="sendm({t:'undeck'})">Змінити колоду</button>`;
+  else b += `<button id="readybtn" onclick="ready()" ${deck.god && deck.packs.length === DK().packs ? '' : 'disabled'}>Готово</button>`;
+  $('lobbybar').innerHTML = b;
+}
+function profHtml() {
+  if (!PROF) return '';
+  const st = PROF.streak > 0 ? `серія +${PROF.streak}` : PROF.streak < 0 ? `серія ${PROF.streak}` : '';
+  return `<div class="prof"><span>🏆 Перемог: ${PROF.wins}</span><span>До скрині: ${PROF.next}</span>${st ? `<span>${st}</span>` : ''}
+    <span onclick="collection()" style="cursor:pointer">📜 Скарбниця ${PROF.coll.length}/${CAT && CAT.rewards ? Object.values(CAT.rewards).flat().length : 132}</span></div>`;
+}
+function collection() {
+  const ov = $('ov'); ov.dataset.kind = 'coll'; ov.classList.add('guideov');
+  const have = new Set((PROF && PROF.coll) || []);
+  let h = `<div class="guide"><h2>Скарбниця богів</h2><p class="mute">Скриня — за кожну 3-тю перемогу, ще одна — за 3 перемоги поспіль, утішна — за 3 поразки поспіль. Карта випадає того бога, яким ви грали, або нейтральна (її може взяти будь-який бог). ★ — рідкісна, ★★ — легендарна.</p><div class="gbody">`;
+  GODS.concat(['Нейтральні']).forEach(g => {
+    const ids = CAT.rewards[g] || [];
+    h += `<div class="collgod">${esc(g)} · ${ids.filter(i => have.has(i)).length}/${ids.length}</div><div class="grid cardgrid">`;
+    ids.forEach(id => h += have.has(id) ? `<img src="${img(id)}" loading="lazy" onclick="zoom('${id}')">` : `<img src="/static/cards/BACK.webp" class="locked" loading="lazy">`);
+    h += '</div>';
+  });
+  ov.innerHTML = h + `</div><button class="ghost close" onclick="closeOv()">Закрити</button></div>`;
+  ov.classList.add('on'); ov.onclick = e => { if (e.target === ov) closeOv(); };
+}
+// ---- скриня: показ нових нагород по одній
+function maybeChest() {
+  if (!PROF || !PROF.new.length || $('ov').dataset.kind === 'chest') return;
+  if (S && S.phase !== 'over') return;                // посеред партії не відволікаємо
+  chestQ = PROF.new.slice(); chestDone = []; nextChest();
+}
+function chestNoImg() { const b = $('chestbox'); if (b) b.remove(); const c = $('chest'); if (c) c.style.display = ''; }
+function nextChest() {
+  const ov = $('ov');
+  if (!chestQ.length) {
+    sendm({t: 'opened', ids: chestDone}); ov.dataset.kind = ''; closeOv();
+    if (S && S.phase === 'over') overOverlay();
+    return;
+  }
+  const it = chestQ.shift(); chestDone.push(it.id);
+  const c = it.card && CAT.cards[it.card];
+  ov.dataset.kind = 'chest'; ov.classList.remove('guideov');
+  ov.innerHTML = `<h1>Скриня!</h1><div class="chestwhy">${esc(it.why)}</div>
+    <div class="chestbox" id="chestbox"><img src="/static/ui/chest_closed.webp" onerror="chestNoImg()"></div>
+    <div class="chest ${c ? 'r-' + c.rarity : ''}" id="chest" style="display:none"><div class="flip">
+      <div class="face back"><img src="/static/cards/BACK.webp"></div>
+      <div class="face front">${c ? `<img src="${img(it.card)}">` : ''}</div></div></div>
+    <div class="chestname" id="chestname">Торкніться, щоб відкрити</div>
+    <div class="btns" id="chestbtns" style="visibility:hidden"><button onclick="nextChest()">${chestQ.length ? 'Наступна скриня' : 'Забрати'}</button></div>`;
+  ov.classList.add('on'); ov.onclick = null;
+  // картинка скрині: торк — відкривається, з неї вилітає карта й перевертається
+  $('chestbox').onclick = () => {
+    const b = $('chestbox'); if (b.classList.contains('pop')) return;
+    b.classList.add('pop'); b.querySelector('img').src = '/static/ui/chest_open.webp'; haptic('heavy');
+    setTimeout(() => { b.remove(); $('chest').style.display = ''; $('chest').classList.add('rise'); setTimeout(() => $('chest').onclick(), 350); }, 750);
+  };
+  $('chest').onclick = () => {
+    if ($('chest').classList.contains('open')) return;
+    if (!c) { $('chestname').textContent = 'Скарбниця цього бога вже повна!'; $('chestbtns').style.visibility = 'visible'; return; }
+    $('chest').classList.add('open'); haptic('heavy');
+    setTimeout(() => { $('chestname').innerHTML = `${c.rarity === 'Л' ? '★★ ' : c.rarity === 'Р' ? '★ ' : ''}${esc(c.name)}`; $('chestbtns').style.visibility = 'visible'; }, 700);
+  };
+}
+function deckBuilder() {
+  let h = '<h2>1. Оберіть бога</h2><div class="grid gods">';
+  GODS.forEach(g => {
+    const off = L.taken_gods.includes(g) && !(L.seats[L.you].god === g);
+    h += `<div class="${deck.god === g ? 'sel' : ''} ${off ? 'off' : ''}" onclick="${off ? '' : `pickGod('${g}')`}"><img src="${img('GOD:' + g)}"></div>`;
+  });
+  h += '</div>';
+  if (deck.god) {
+    const gp = CAT.gods[deck.god];
+    h += `<p class="mute">Сила: <b>${esc(gp.power)}</b> (${gp.power_cost}) — ${esc(gp.power_text)}</p>`;
+    h += DK().packs === 3 ? `<h2>2. Три знамена</h2><div class="mute" style="margin-bottom:6px">Усі три свого бога або два свого + одне нейтральне — ${DK().size} карт.</div>`
+      : '<h2>2. Два знамена</h2><div class="mute" style="margin-bottom:6px">Обидва свого бога або одне свого + одне нейтральне.</div>';
+    Object.entries(CAT.packs).forEach(([k, p]) => {
+      if (p.god !== deck.god && p.god !== 'Нейтральні') return;
+      const s = deck.packs.includes(k);
+      let off = L.taken_packs.includes(k);
+      const neuSel = deck.packs.some(x => CAT.packs[x].god === 'Нейтральні');
+      if (!s && deck.packs.length >= DK().packs) off = true;
+      if (!s && p.god === 'Нейтральні' && neuSel) off = true;
+      h += `<div class="pack ${s ? 'sel' : ''} ${off ? 'off' : ''}" onclick="${off ? '' : `pickPack('${k}')`}"><img class="pk" src="${art(packFace(k))}" alt=""><b>${esc(p.name)}</b>
+            <span class="mute">· ${p.god === 'Нейтральні' ? 'нейтральне' : esc(p.god)}</span><br><span class="mute">${esc(p.theme)}</span></div>`;
+    });
+  }
+  if (deck.god && deck.packs.length === DK().packs) {
+    const mine = ((PROF && PROF.coll) || []).filter(id => CAT.cards[id] && (CAT.cards[id].god === deck.god || CAT.cards[id].god === 'Нейтральні'));
+    deck.rewards = deck.rewards.filter(id => mine.includes(id));
+    if (mine.length) {
+      h += `<h2>3. Нагороди зі Скарбниці</h2><div class="mute" style="margin-bottom:6px">Додайте до ${DK().other} нагород і ${DK().leg} легендарн${DK().leg > 1 ? 'і' : 'у'} (★★) — замість кожної відкладете одну карту знамен (${deck.rewards.length} вибрано).</div><div class="grid cardgrid">`;
+      mine.forEach(id => h += `<img src="${img(id)}" class="rw ${deck.rewards.includes(id) ? 'on' : ''}" onclick="toggleReward('${id}')" loading="lazy">`);
+      h += '</div>';
+    }
+    const cards = deck.packs.flatMap(k => CAT.packs[k].cards);
+    const need = cards.length + deck.rewards.length - DK().size;
+    if (need > 0) h += `<h2>${mine.length ? 4 : 3}. Відкладіть ${need} карт${need >= 2 && need <= 4 ? 'и' : need === 1 ? 'у' : ''}</h2><div class="mute" style="margin-bottom:6px">Торкніться карт, які не братимете (${deck.aside.length}/${need}). Можна не вибирати — тоді навмання.</div><div class="grid cardgrid">`;
+    if (need > 0) { cards.forEach((id, i) => h += `<img src="${img(id)}" class="${deck.aside.includes(i) ? 'aside' : ''}" onclick="toggleAside(${i},${need})" loading="lazy">`);
+    h += '</div>'; }
+  }
+  return h;
+}
+function pickGod(g) { if (deck.god !== g) deck = {god: g, packs: [], aside: [], rewards: []}; renderLobby(); haptic(); }
+function pickPack(k) { const i = deck.packs.indexOf(k); if (i >= 0) deck.packs.splice(i, 1); else deck.packs.push(k); deck.aside = []; renderLobby(); haptic(); }
+function toggleAside(i, need) { const j = deck.aside.indexOf(i); if (j >= 0) deck.aside.splice(j, 1); else if (deck.aside.length < need) deck.aside.push(i); renderLobby(); }
+function ready() { sendm({t: 'deck', god: deck.god, packs: deck.packs, aside: deck.aside, rewards: deck.rewards}); haptic('medium'); }
+function toggleReward(id) {
+  const j = deck.rewards.indexOf(id);
+  if (j >= 0) deck.rewards.splice(j, 1);
+  else {
+    const leg = deck.rewards.filter(x => CAT.cards[x].rarity === 'Л').length, oth = deck.rewards.length - leg;
+    if (CAT.cards[id].rarity === 'Л' ? leg >= DK().leg : oth >= DK().other) { toast(`У колоді: до ${DK().other} нагород і ${DK().leg} легендарн${DK().leg > 1 ? 'і' : 'а'} (★★)`); return; }
+    deck.rewards.push(id);
+  }
+  deck.aside = []; renderLobby(); haptic();
+}
+
+// ------------------------------------------------------------- гра
+function heroHtml(p, own) {
+  const rel = p.relic ? `<span class="relb" style="background-image:url('${art(p.relic.id)}')" title="${esc(p.relic.name)}" onclick="event.stopPropagation();clickRelic(${p.seat})"><b>${p.relic.atk}/${p.relic.dur}</b></span>` : '';
+  let gems = ''; for (let i = 0; i < p.max_mana; i++) gems += `<span class="gem ${i < p.mana ? 'f' : ''}"></span>`;
+  return `<div class="por" id="por${p.seat}" style="background-image:url('${art('GOD:' + p.god)}')" onclick="clickHero(${p.seat})"><span class="hp">${p.hp}</span>${rel}</div>
+    <div class="info"><div class="name">${esc(p.name)} · ${esc(p.god)}</div>
+      <div class="manarow"><span class="gems">${gems}</span><b>${p.mana}/${p.max_mana}</b></div>
+      <div class="chips">${own ? '' : `<span class="chip">🂠 ${p.hand_n}</span>`}<span class="chip">Колода ${p.deck}</span>${p.traps ? `<span class="chip">⚠ ${p.traps}</span>` : ''}${p.iskra ? (own ? `<button class="chip iskra" ${myTurn() ? '' : 'disabled'} onclick="act('iskra')">✦ Іскра +1</button>` : '<span class="chip">✦ Іскра</span>') : ''}</div></div>`;
+}
+function mnHtml(m, own) {
+  const cls = ['mn'];
+  if (m.status.includes('Охоронець')) cls.push('taunt');
+  if (m.status.includes('Тінь')) cls.push('stealth');
+  if (m.can_attack) cls.push('can');
+  if (prev && !findMinion(prev, m.uid)) cls.push('new');
+  const IC = {'Щит': 'st_shield', 'Сон': 'st_sleep', 'Прокляття': 'st_curse', 'Тінь': 'st_shadow', 'Оберіг': 'st_ward', 'Гниль': 'st_poison', 'Кровотеча': 'st_poison'};
+  let armor = 0;
+  const st = m.status.filter(x => x !== 'Охоронець').map(x => {
+    if (x.startsWith('Броня')) { armor = x.split(' ')[1]; return ''; }
+    if (x.startsWith('Опік')) return `<i style="--ic:url('/static/ui/st_burn.webp')" title="${esc(x)}"></i>`;
+    if (IC[x]) return `<i style="--ic:url('/static/ui/${IC[x]}.webp')" title="${esc(x)}"></i>`;
+    return `<b>${esc(x)}</b>`;
+  }).join('');
+  const kw = (m.kw || []).map(k => kwIcon(k)).join('');
+  return `<div class="${cls.join(' ')}" id="m${m.uid}" data-uid="${m.uid}" style="background-image:url('${art(m.id)}')" onclick="clickMinion(${m.uid},${own})">
+     ${kw ? `<div class="kw">${kw}</div>` : ''}<div class="st${armor ? ' up' : ''}">${st}</div>
+     ${armor ? `<span class="ar">${armor}</span>` : ''}<span class="a">${m.atk}</span><span class="h ${m.hp < m.maxhp ? 'hurt' : ''}">${m.hp}</span></div>`;
+}
+
+// ---- вміння: значки й пояснення
+const KW_SVG = {
+  'Охоронець': '<path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/>',
+  'Ривок': '<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>',
+  'Наскок': '<path d="M3 5l7 7-7 7V5zm9 0 7 7-7 7V5z"/>',
+  'Отрута': '<path d="M12 2s-7 8-7 13a7 7 0 0 0 14 0c0-5-7-13-7-13z"/>',
+  'Вампіризм': '<path d="M12 21 3 12a5 5 0 0 1 9-6 5 5 0 0 1 9 6zM9 9l1 5 1-5zm4 0 1 5 1-5z"/>',
+  'Лють': '<path d="M5 3l4 9-4 9 3-1 4-8-4-9zm6 0 4 9-4 9 3-1 4-8-4-9z"/>',
+  'Подвійний удар': '<path d="M4 3l9 9-2 2L2 5zm9 1 8-1-1 8-3-3-6 6-2-2 6-6z"/>',
+  'Шипи': '<path d="M2 20 6 6l3 8 3-12 3 12 3-8 4 14z"/>',
+  'Регенерація': '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
+  'Відродження': '<path d="M12 4a8 8 0 1 1-7.4 5H2l4-5 4 5H7.3A5.5 5.5 0 1 0 12 6.5z"/>',
+  'Надмір': '<path d="M2 11h12V6l8 6-8 6v-5H2z"/>',
+  "Сум'яття": '<path d="M12 3a9 9 0 1 0 9 9h-3a6 6 0 1 1-6-6 3 3 0 1 1-3 3H6a6 6 0 1 0 6-6z"/>',
+};
+const ST_IMG = {'Щит': 'st_shield', 'Сон': 'st_sleep', 'Прокляття': 'st_curse', 'Тінь': 'st_shadow', 'Оберіг': 'st_ward',
+  'Гниль': 'st_poison', 'Кровотеча': 'st_poison', 'Опік': 'st_burn', 'Броня': 'armor'};
+const HELP = {
+  'Охоронець': 'Поки він на полі, вороги атакують тільки його.',
+  'Ривок': 'Може атакувати вже в тому ході, коли її зіграли.',
+  'Наскок': 'Може атакувати одразу, але лише істот, не бога.',
+  'Отрута': 'Будь-яке пошкодження від неї знищує істоту.',
+  'Вампіризм': 'Скільки пошкоджень завдала, стільки здоров\'я отримує ваш бог.',
+  'Лють': '+2 Атаки, поки вона поранена.',
+  'Подвійний удар': 'Може атакувати двічі за хід.',
+  'Шипи': 'Хто атакує цю істоту, отримує ще стільки пошкоджень.',
+  'Регенерація': 'У кінці ходу власника лікує стільки здоров\'я.',
+  'Відродження': 'Загинувши вперше, повертається на поле з 1 здоров\'ям.',
+  'Надмір': 'Якщо її удар убиває істоту, зайві пошкодження йдуть у ворожого бога.',
+  "Сум'яття": 'Атакує випадкову ціль із тих, кого можна атакувати (Охоронці все одно першочергові).',
+  'Щит': 'Перше пошкодження поглинається повністю.',
+  'Броня': 'Шкоди завдає лише удар з Атакою, більшою за Броню; рівний або слабший удар не проходить. Закляття її ігнорують.',
+  'Тінь': 'Її не можна атакувати, доки вона сама не вдарить.',
+  'Оберіг': 'Перше вороже закляття на неї не діє.',
+  'Сон': 'Пропускає свою наступну атаку.',
+  'Прокляття': 'Втратила всі вміння й стани.',
+  'Опік': 'На початку ходу власника отримує 1 пошкодження (вказано, скільки ходів лишилось).',
+  'Гниль': '−1 Атаки на початку кожного ходу власника. Зцілення знімає.',
+  'Кровотеча': 'Після кожної своєї атаки отримує 1 пошкодження. Зцілення знімає.',
+  'Відроджено': 'Відродження вже використано.',
+};
+const kwBase = k => k.replace(/\s*\d+$/, '');
+// пояснення слів із тексту карти (для карти в руці)
+const TERMS = [
+  ['Клич', /Клич/, 'Спрацьовує, коли ви кладете цю карту з руки.'],
+  ['Передсмертний хрип', /Передсмертн/, 'Спрацьовує, коли істота гине.'],
+  ['Зростання N', /Зростанн/, 'Істота назавжди отримує +N Атаки і +N здоров\'я.'],
+  ['Зцілення N', /Зцілен/, 'Відновлює до N здоров\'я (не вище максимуму) і знімає Опік, Гниль, Кровотечу.'],
+  ['Приспати', /Присп/, 'Істота пропускає свою наступну атаку.'],
+  ['Прокляти', /Проклят/, 'Істота втрачає всі вміння й стани (Щит, Броню, Тінь, Оберіг…).'],
+  ['Передбачення N', /Передбачен/, 'Подивіться N верхніх карт колоди: одну візьміть у руку, решту — під низ колоди.'],
+  ['Відлуння', /Відлунн/, 'Після розіграшу закляття можна зіграти ще раз (за ману) — потім воно йде в Склеп.'],
+  ['Чари +N', /Чари/, 'Ваші закляття завдають на N пошкоджень більше.'],
+  ['Зграя', /Зграя/, 'Бонус діє, поки поруч є інший ваш Звір.'],
+  ['Склеп', /Склеп/, 'Скид: туди йдуть загиблі істоти та зіграні закляття.'],
+  ['Пастка', /Пастк/, 'Кладеться закритою й спрацьовує сама, коли суперник виконає умову з тексту.'],
+  ['Міцність', /Міцн/, 'Скільки разів реліквія діє; на 0 вона ламається.'],
+  ['Кубик', /кубик/i, 'Кидається звичайний кубик 1–6, результат — за таблицею на карті.'],
+  ['Посилення N', /Посиленн/, 'Бонус спрацює, якщо цього ходу ви вже витратили щонайменше N мани на інші карти чи силу бога. Карта в руці світиться, коли Посилення готове.'],
+  ['Перетворення', /Перетвор/, 'Істота стає іншою: усі її вміння, стани й посилення зникають, Передсмертний хрип не спрацьовує, у Склеп вона не йде.'],
+];
+const ST_RX = {'Щит': /Щит/, 'Броня': /Брон/, 'Тінь': /Тін[ьі]/, 'Оберіг': /Оберіг|Оберег/, 'Опік': /Опік/, 'Гниль': /Гнил/, 'Кровотеча': /Кровотеч/, 'Отрута': /Отрут/};
+function cardHelpRows(id) {
+  const c = CAT && CAT.cards[id]; if (!c) return '';
+  const t = c.text || '', rows = [], seen = new Set();
+  const add = (ic, k, h) => { if (!seen.has(k) && h) { seen.add(k); rows.push(`<div class="row">${ic}<div><b>${esc(k)}</b> — ${h}</div></div>`); } };
+  ['Охоронець', 'Ривок', 'Наскок', 'Вампіризм', 'Лють', 'Подвійний удар', 'Шипи', 'Регенерація', 'Відродження', 'Надмір', "Сум'яття"].forEach(k => {
+    if (new RegExp(k).test(t)) add(kwIcon(k), k, HELP[k]); });
+  Object.entries(ST_RX).forEach(([k, rx]) => { if (rx.test(t)) {
+    const ic = ST_IMG[k] ? `<span class="ic" style="background-image:url('/static/ui/${ST_IMG[k]}.webp')"></span>` : kwIcon(k);
+    add(ic, k, HELP[k]); } });
+  TERMS.forEach(([k, rx, h]) => { if (rx.test(t)) add('<span class="ic"></span>', k, h); });
+  if (c.type === 'relic') add('<span class="ic"></span>', 'Реліквія', 'Кладеться біля бога й діє, поки є Міцність.');
+  return rows.join('');
+}
+function kwIcon(k) { return `<span class="kwi" title="${esc(k)}"><svg viewBox="0 0 24 24">${KW_SVG[kwBase(k)] || ''}</svg></span>`; }
+
+// ---- Правила й довідка (стартове меню і ☰ у грі)
+const GUIDE_TABS = ['Основи', 'Хід', 'Бій', 'Вміння', 'Боги', 'Керування'];
+function guideHtml(tab) {
+  const R = (ic, t, d) => `<div class="row">${ic}<div><b>${t}</b> — ${d}</div></div>`;
+  const stIc = n => `<span class="ic" style="background-image:url('/static/ui/${n}.webp')"></span>`;
+  if (tab === 'Основи') return `
+    <h3>Мета</h3><p>Ви — один із чотирьох богів. Здоров'я кожного бога — <b>${DK().hp || 25}</b>. Хто першим доведе здоров'я суперника до 0, той переміг.</p>
+    <h3>Колода</h3><ul>${DK().packs === 3 ? `<li>Оберіть <b>одного бога</b> і <b>три знамена</b>: усі три свого бога або два свого + одне нейтральне (Найманці, Механізми, Мандрівні Маги, Чудовиська).</li>
+      <li>Три знамена — це <b>${DK().size}</b> карт. Можна додати до ${DK().other} нагород і ${DK().leg} легендарні (★★) — за кожну відкладаєте одну карту знамен.</li>`
+      : `<li>Оберіть <b>одного бога</b> і <b>два знамена</b>: обидва свого бога або одне своє + одне нейтральне (Найманці, Механізми, Мандрівні Маги, Чудовиська).</li>
+      <li>Два знамена — це 32 карти. Відкладіть <b>2 карти</b> на вибір (або навмання) — у колоді лишиться <b>30</b>.</li>`}
+      <li>Бог і знамена в суперників не повторюються.</li></ul>
+    <h3>Початок партії</h3><ul><li>Хто ходить першим, визначається навмання. Перший гравець бере <b>3 карти</b>, другий — <b>5 карт</b> та отримує <b>Іскру</b>.</li>
+      <li><b>Перездача</b> (один раз): торкніться карт, які хочете замінити, — вони повернуться в колоду, а ви візьмете нові.</li></ul>
+    <h3>Типи карт</h3><ul><li><b>Істота</b> — виходить на поле, має Атаку (золота монета) і здоров'я (зелений самоцвіт).</li>
+      <li><b>Закляття</b> — спрацьовує одразу і йде в Склеп.</li>
+      <li><b>Пастка</b> — лежить закритою (до 2 одночасно) і спрацьовує сама в хід суперника, коли виконано її умову. Суперник бачить лише кількість пасток.</li>
+      <li><b>Реліквія</b> — зброя вашого бога: його Атака і запас міцності (скільки разів ще можна вдарити). Нова реліквія замінює стару.</li>
+      <li><b>Карти долі</b> — кидають кубик D6; на 1 — невдача.</li></ul>`;
+  if (tab === 'Хід') return `
+    <h3>Що відбувається на початку ходу</h3><ul><li>Ви отримуєте <b>+1 кристал мани</b> (максимум 10) і всі кристали наповнюються.</li>
+      <li>Спрацьовують ефекти «на початку ходу», Опік і Гниль.</li><li>Ви берете <b>1 карту</b>.</li></ul>
+    <h3>Що можна робити (у будь-якому порядку)</h3><ul>
+      <li>Розігрувати карти, поки вистачає мани (вартість — синій кристал у лівому куті карти).</li>
+      <li>Атакувати своїми істотами (кожна — раз за хід).</li><li>Атакувати богом, якщо в нього є реліквія.</li>
+      <li>Використати <b>силу бога</b> — один раз за хід, за ману.</li>
+      <li><b>Іскра</b> (лише в того, хто ходить другим): один раз за партію дає +1 ману в цьому ході.</li></ul>
+    <p>Будь-що можна пропустити. Коли закінчите — натисніть <b>«Кінець ходу»</b>.</p>
+    <h3>Кінець ходу</h3><ul><li>Спрацьовують ефекти «у кінці ходу» і Регенерація.</li><li>Якщо в руці більше <b>9</b> карт, найдешевші скидаються.</li></ul>
+    <h3>Обмеження</h3><ul><li>На полі — до <b>6</b> істот у кожного гравця.</li><li>Пасток — до <b>2</b>.</li>
+      <li><b>Виснаження:</b> якщо колода закінчилась, а треба брати карту, ваш бог отримує 2 пошкодження, наступного разу 3, потім 4…</li></ul>`;
+  if (tab === 'Бій') return `
+    <h3>Атака істот</h3><ul><li>Щойно зіграна істота цього ходу ще <b>не атакує</b> (крім Ривку й Наскоку).</li>
+      <li>Атакувати можна ворожу істоту або ворожого бога.</li>
+      <li>Коли істоти б'ються, <b>обидві</b> завдають одна одній пошкоджень, рівних своїй Атаці. Здоров'я 0 — істота гине і йде в Склеп.</li>
+      <li>Пошкодження лишаються до кінця партії (якщо їх не зцілити).</li></ul>
+    <h3>Обмеження цілей</h3><ul><li>Якщо в суперника є <b>Охоронець</b>, атакувати можна тільки Охоронця.</li>
+      <li>Істоту в <b>Тіні</b> атакувати не можна.</li><li>Закляття можуть цілити будь-кого, кого дозволяє текст карти.</li></ul>
+    <h3>Бог із реліквією</h3><ul><li>Бог б'є з Атакою реліквії; кожен удар забирає 1 міцність.</li>
+      <li>Якщо бог атакує істоту, вона б'є у відповідь — пошкодження отримує бог.</li></ul>
+    <div class="tip">Зелена рамка навколо вашої істоти означає: вона може атакувати зараз.</div>`;
+  if (tab === 'Вміння') {
+    const kws = ['Охоронець', 'Ривок', 'Наскок', 'Отрута', 'Вампіризм', 'Лють', 'Подвійний удар', 'Шипи', 'Регенерація', 'Відродження', 'Надмір', "Сум'яття"];
+    const sts = [['Щит', 'st_shield'], ['Броня', 'armor'], ['Тінь', 'st_shadow'], ['Оберіг', 'st_ward'], ['Сон', 'st_sleep'], ['Прокляття', 'st_curse'],
+      ['Опік', 'st_burn'], ['Гниль', 'st_poison'], ['Кровотеча', 'st_poison']];
+    return `<p>Значки над міні-картою на полі — постійні вміння, значки в куті — стани. Затисніть істоту, щоб побачити, що саме діє на неї зараз.</p>
+      <h3>Вміння істот</h3>${kws.map(k => R(kwIcon(k), k + (k === 'Шипи' || k === 'Регенерація' ? ' N' : ''), HELP[k])).join('')}
+      <h3>Стани</h3>${sts.map(([k, i]) => R(stIc(i), k + (k === 'Броня' || k === 'Опік' ? ' N' : ''), HELP[k])).join('')}
+      ${R('<span class="ic"></span>', 'Зростання N (+N/+N)', 'Істота назавжди отримує +N Атаки і +N здоров\'я.')}
+      <h3>Слова в текстах карт</h3>
+      ${R('<span class="ic"></span>', 'Клич', 'Спрацьовує, коли ви кладете цю карту з руки.')}
+      ${R('<span class="ic"></span>', 'Передсмертний хрип', 'Спрацьовує, коли істота гине.')}
+      ${R('<span class="ic"></span>', 'Зцілення N', 'Відновлює до N здоров\'я (не вище максимуму) і знімає Опік, Гниль, Кровотечу.')}
+      ${R('<span class="ic"></span>', 'Прокляти', 'Істота втрачає всі вміння й стани (Щит, Броню, Тінь, Оберіг…).')}
+      ${R('<span class="ic"></span>', 'Приспати', 'Істота пропускає свою наступну атаку.')}
+      ${R('<span class="ic"></span>', 'Передбачення N', 'Подивіться N верхніх карт колоди: одну візьміть у руку, решту — під низ колоди.')}
+      ${R('<span class="ic"></span>', 'Відлуння', 'Після розіграшу закляття можна зіграти ще раз (за ману) — потім воно йде в Склеп.')}
+      ${R('<span class="ic"></span>', 'Чари +N', 'Ваші закляття завдають на N пошкоджень більше.')}
+      ${R('<span class="ic"></span>', 'Зграя', 'Бонус діє, поки поруч є інший ваш Звір.')}
+      ${R('<span class="ic"></span>', 'Склеп', 'Скид: туди йдуть загиблі істоти та зіграні закляття.')}`;
+  }
+  if (tab === 'Боги') {
+    const D = {'Аурелія': 'світло і захист: Охоронці, Щити, лікування', 'Мортесса': 'смерть: Кістяки, Передсмертні хрипи, Отрута, Вампіризм, жертви',
+      'Ферон': 'звірі: Зграя, Зростання, швидкі атаки й великі звірі', 'Селестор': 'магія і контроль: закляття, Чари, Сон, пастки'};
+    return GODS.map(g => { const p = (CAT && CAT.gods[g]) || {};
+      return `<h3>${g}</h3><p>${D[g]}.</p><p>Сила бога: <b>${esc(p.power || '')}</b> (${p.power_cost ?? '?'} мани) — ${esc(p.power_text || '')}</p>`; }).join('') +
+      `<div class="tip">Сила бога — круглий медальйон унизу ліворуч; число на ньому — вартість. Використовується раз за хід.</div>`;
+  }
+  return `
+    <h3>Карти в руці</h3><ul><li><b>Зелена рамка</b> — на карту вистачає мани, її можна зіграти. Решта карт у ваш хід притемнені.</li>
+      <li><b>Потягніть карту вгору</b> на поле й відпустіть — карту зіграно. Або <b>торкніться чи затисніть</b> карту — вона відкриється великою з поясненням усіх слів у її тексті; натисніть «Зіграти».</li>
+      <li>Якщо карті потрібна ціль — можливі цілі підсвітяться червоним, торкніться потрібної. «Скасувати» або дотик у порожнє місце — передумали.</li></ul>
+    <h3>Істоти на полі</h3><ul><li><b>Зелена рамка</b> — істота ще може атакувати цього ходу.</li>
+      <li><b>Потягніть</b> свою істоту до ворога — з'явиться стрілка, відпустіть на цілі. Або торкніться істоти, потім — цілі.</li>
+      <li><b>Затисніть</b> будь-яку істоту (свою чи ворожу) — відкриється велика карта, поточні Атака й здоров'я та пояснення всіх її вмінь і станів.</li></ul>
+    <h3>Ваш бог</h3><ul><li><b>Портрет бога</b> — торкніться, щоб переглянути карту бога. Якщо в бога є реліквія і він може бити (зелена рамка) — потягніть портрет до цілі.</li>
+      <li><b>Медальйон</b> поруч із «Кінець ходу» — сила бога (число — її ціна). <b>Затисніть</b> медальйон, щоб прочитати, що він робить.</li>
+      <li><b>«Іскра +1»</b> у блоці бога — додаткова мана, один раз за партію (є лише в того, хто ходить другим).</li></ul>
+    <h3>Інше</h3><ul><li>На початку ходу з'являється плашка <b>«Ваш хід»</b>; карта, яку зіграв суперник, на мить показується великою.</li>
+      <li><b>Хроніка</b> — запис усього, що сталося в партії.</li><li><b>☰</b> — меню: правила, хроніка, здатися.</li>
+      <li><b>«Кінець ходу»</b> починає світитися, коли ходів більше не лишилось.</li></ul>`;
+}
+function guide(tab) {
+  tab = tab || 'Основи';
+  const ov = $('ov'); ov.dataset.kind = 'guide'; ov.classList.add('guideov');
+  ov.innerHTML = `<div class="guide"><h2>Як грати</h2>
+    <div class="tabs">${GUIDE_TABS.map(t => `<button class="${t === tab ? '' : 'ghost'}" onclick="guide('${t}')">${t}</button>`).join('')}</div>
+    <div class="gbody">${guideHtml(tab)}</div>
+    <button class="ghost close" onclick="closeOv()">Закрити</button></div>`;
+  ov.classList.add('on'); ov.onclick = e => { if (e.target === ov) closeOv(); };
+}
+
+// ---- довге натискання на істоту: велика карта + поточні показники + пояснення
+function minionInfo(uid) {
+  const m = findMinion(S, uid); if (!m) return;
+  if (sel) cancelTarget();
+  const cmp = (v, b) => v > b ? 'up' : v < b ? 'down' : '';
+  let rows = (m.kw || []).map(k => `<div class="row">${kwIcon(k)}<div><b>${esc(k)}</b> — ${HELP[kwBase(k)] || ''}</div></div>`).join('');
+  rows += m.status.filter(x => x !== 'Охоронець').map(x => {
+    const base = kwBase(x);
+    if (x.startsWith('+')) return `<div class="row"><span class="ic"></span><div><b>${esc(x)}</b> — Зростання: постійні +Атака/+здоров'я.</div></div>`;
+    const ic = ST_IMG[base] ? `<span class="ic" style="background-image:url('/static/ui/${ST_IMG[base]}.webp')"></span>` : '<span class="ic"></span>';
+    return `<div class="row">${ic}<div><b>${esc(x)}</b> — ${HELP[base] || ''}</div></div>`;
+  }).join('');
+  const own = S.me.board.some(x => x.uid === uid);
+  const btn = own && m.can_attack && m.targets.length ? `<button onclick="closeOv();clickMinion(${uid},true)">Атакувати</button>` : '';
+  zoom(m.id, btn);
+  const ov = $('ov'); ov.querySelector('img.big').classList.add('lp');
+  ov.querySelector('.btns').insertAdjacentHTML('beforebegin', `<div class="minfo"><div class="stats">
+    <span class="${cmp(m.atk, m.base_atk)}">⚔ Атака ${m.atk}</span><span class="${m.hp < m.maxhp ? 'down' : cmp(m.maxhp, m.base_hp)}">♥ Здоров'я ${m.hp}/${m.maxhp}</span></div>
+    ${rows || '<div class="row" style="justify-content:center;border:0;color:#a99a78">Без особливих вмінь і станів</div>'}</div>`);
+  haptic('medium');
+}
+(function longPress() {
+  let t = null, x0 = 0, y0 = 0;
+  const stop = () => { clearTimeout(t); t = null; };
+  document.addEventListener('pointerdown', e => {
+    const el = e.target.closest && e.target.closest('.mn, #hand .hc'); if (!el) return;
+    x0 = e.clientX; y0 = e.clientY; stop();
+    t = setTimeout(() => { t = null; window.__lpDone = Date.now();
+      if (el.classList.contains('hc')) { clickCard(+el.dataset.i, el.dataset.echo === '1'); haptic('medium'); }
+      else minionInfo(+el.dataset.uid); }, 450);
+  });
+  document.addEventListener('pointermove', e => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) stop(); });
+  ['pointerup', 'pointercancel', 'scroll'].forEach(ev => document.addEventListener(ev, stop, true));
+  document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.mn, #hand .hc')) e.preventDefault(); });
+})();
+function findMinion(st, uid) { if (!st) return null; for (const s of [st.me, st.opp]) for (const m of s.board) if (m.uid === uid) return m; return null; }
+function myTurn() { return S && S.phase === 'play' && S.active === S.you; }
+
+// міні-карта не вища за зону поля (місце під монети знизу й значки зверху)
+function fitBoard() {
+  const h = $('myboard').clientHeight; if (!h) return;
+  // фон-стіл: золотий компас (51% висоти зображення) — точно на центральній панелі, плита сягає до низу блоку бога
+  const mid = document.querySelector('.mid').getBoundingClientRect(), cy = mid.top + mid.height / 2;
+  const meB = $('me').getBoundingClientRect().bottom, K = 0.4976, AR = 832 / 1248;
+  const ih = Math.max(innerWidth / AR, cy / K, (meB - cy) / (1 - K) + 40), iw = ih * AR;
+  const bs = document.body.style;
+  const top = cy - K * ih, bot = top + ih;   // нижче плити — плавний перехід у темряву за рукою
+  bs.backgroundImage = `linear-gradient(#06080e00 ${bot - 120}px, #06080e ${bot - 10}px), url('/static/ui/board_crack.webp')`;
+  bs.backgroundSize = `100% 100%, ${iw}px ${ih}px`; bs.backgroundPosition = `0 0, ${(innerWidth - iw) / 2}px ${top}px`;
+  bs.backgroundRepeat = 'no-repeat';
+  $('game').style.setProperty('--bw', Math.max(38, Math.floor((h - (innerWidth >= 700 ? 36 : 22)) * 0.78)) + 'px');
+}
+if (window.ResizeObserver) new ResizeObserver(() => fitBoard()).observe($('myboard'));
+addEventListener('resize', fitBoard);
+function renderGame() {
+  if (S.phase === 'mulligan') return renderMull();
+  show('game');
+  $('opp').innerHTML = heroHtml(S.opp, false);
+  $('me').innerHTML = heroHtml(S.me, true);
+  // розмір міні-карт: однаковий на обох полях, більший, коли істот мало (мінімум під 4)
+  fitBoard();
+  $('game').style.setProperty('--n', Math.max(4, S.opp.board.length, S.me.board.length));
+  $('oppboard').innerHTML = S.opp.board.map(m => mnHtml(m, false)).join('') ;
+  $('myboard').innerHTML = S.me.board.map(m => mnHtml(m, true)).join('') ;
+  const cards = S.me.hand.map(c => cardHtml(c, false)).concat(S.me.echo.map(c => cardHtml(c, true)));
+  $('hand').innerHTML = cards.join('') || '<span class="mute" style="padding:30px">рука порожня</span>';
+  $('hand').classList.toggle('myturn', myTurn()); $('myboard').classList.toggle('myturn', myTurn());
+  $('turninfo').classList.toggle('mine', myTurn());
+  $('turninfo').textContent = S.phase === 'over' ? 'Партію завершено' : (myTurn() ? `Ваш хід · ${Math.ceil(S.turn / 2)}` : 'Хід суперника…');
+  if (S.me.hero_can_attack) $('por' + S.me.seat).classList.add('can');
+  const pw = S.me.power;
+  let a = `<button class="pw ${myTurn() && pw.ok ? 'ok' : ''}" title="${esc(pw.name)}" ${myTurn() && pw.ok ? '' : 'disabled'} onclick="clickPower()">.<span>${pw.cost}</span></button>`;
+  const anyMove = myTurn() && (S.me.hand.some(c => c.playable) || S.me.board.some(m => m.can_attack) || pw.ok || S.me.hero_can_attack);
+  a += `<button id="endbtn" class="${myTurn() && !anyMove ? 'pulse' : ''}" ${myTurn() ? '' : 'disabled'} onclick="endTurn()">${S.phase === 'over' ? 'Кінець<br>партії' : myTurn() ? 'Кінець<br>ходу' : 'Хід<br>суперника'}</button>`;
+  $('me').insertAdjacentHTML('beforeend', `<div class="ctl">${a}</div>`);
+  $('loglines').textContent = S.log.join('\n');
+  requestAnimationFrame(fitBoard);
+  floats();
+  revealOpp();
+  if (prev && prev.phase === 'play' && S.phase === 'play' && prev.active !== S.active) turnBanner(myTurn());
+  else if ((!prev || prev.phase === 'mulligan') && S.phase === 'play') turnBanner(myTurn());
+  if (tg) { try { S.phase === 'play' ? tg.enableClosingConfirmation() : tg.disableClosingConfirmation(); } catch (e) {} }
+  if (S.phase === 'over') overOverlay(); else if ($('ov').dataset.kind === 'over') closeOv();
+  if (sel) applyTargets();
+}
+function cardHtml(c, echo) {
+  return `<div class="hc ${c.playable ? 'ok' : ''}${c.emp ? ' emp' : ''}" data-i="${c.i}" data-echo="${echo ? 1 : 0}" onclick="clickCard(${c.i},${echo})"><img src="${img(c.id)}">
+    ${c.cost !== c.base_cost ? `<span class="cst">${c.cost}</span>` : ''}${echo ? '<span class="ech">Відлуння</span>' : ''}</div>`;
+}
+function floats() {
+  if (!prev || prev.phase !== 'play' && prev.phase !== 'over') return;
+  const pairs = [];
+  for (const side of ['me', 'opp']) {
+    pairs.push(['por' + S[side].seat, prev[side].hp, S[side].hp]);
+    for (const m of S[side].board) { const o = findMinion(prev, m.uid); if (o) pairs.push(['m' + m.uid, o.hp, m.hp]); }
+  }
+  for (const [id, a, b] of pairs) if (a !== b) {
+    const el = $(id); if (!el) continue; const r = el.getBoundingClientRect();
+    const f = document.createElement('div'); f.className = 'float' + (b > a ? ' heal' : ''); f.textContent = (b > a ? '+' : '') + (b - a);
+    f.style.left = (r.left + r.width / 2 - 10) + 'px'; f.style.top = (r.top + 4) + 'px'; document.body.appendChild(f); setTimeout(() => f.remove(), 1000);
+    if (b < a) { el.classList.add('hit'); if (id === 'por' + S.me.seat) haptic('medium'); }
+  }
+}
+// ---- взаємодія
+function zoom(id, btns) {
+  const ov = $('ov'); ov.dataset.kind = 'zoom';
+  ov.innerHTML = `<img class="big" src="${img(id)}"><div class="btns">${btns || ''}<button class="ghost" onclick="closeOv()">Закрити</button></div>`;
+  ov.classList.add('on'); ov.onclick = e => { if (e.target === ov) closeOv(); };
+}
+function closeOv() { $('ov').classList.remove('on', 'guideov'); $('ov').dataset.kind = ''; }
+function clickCard(i, echo) {
+  if (sel) cancelTarget();
+  const c = (echo ? S.me.echo : S.me.hand)[i];
+  const can = c.playable;
+  zoom(c.id, can ? `<button onclick="closeOv();playCard(${i},${echo})">Зіграти (${c.cost})</button>` : '');
+  const rows = cardHelpRows(c.id);
+  if (rows) { const ov = $('ov'); ov.querySelector('img.big').classList.add('lp');
+    ov.querySelector('.btns').insertAdjacentHTML('beforebegin', `<div class="minfo">${rows}</div>`); }
+}
+function playCard(i, echo) {
+  const c = (echo ? S.me.echo : S.me.hand)[i];
+  if (c.target && c.targets.length) {
+    startTarget({kind: 'play', i, echo, targets: c.targets},
+      c.target === 'friend' ? 'Виберіть свою істоту' : c.target === 'enemy' ? 'Виберіть ворожу істоту' : 'Виберіть ціль');
+  } else act('play', {i, echo});
+}
+function clickMinion(uid, own) {
+  if (window.__lpDone && Date.now() - window.__lpDone < 700) return;   // це було довге натискання — клік ігноруємо
+  if (sel) { const t = {kind: 'minion', uid}; if (isTarget(t)) return fire(t); if (!(own && sel.kind === 'attack')) return; }
+  const m = findMinion(S, uid);
+  if (own && m.can_attack && m.targets.length) {
+    if (sel && sel.uid === uid) return cancelTarget();
+    if ((m.kw || []).includes("Сум'яття")) { toast("Сум'яття: б'є випадкову ціль"); return act('attack', {uid, target: m.targets[0]}); }
+    startTarget({kind: 'attack', uid, targets: m.targets}, m.rushing ? 'Атака: лише істоти (Наскок)' : 'Кого атакуємо?');
+    document.getElementById('m' + uid).classList.add('sel');
+    return;
+  }
+  minionInfo(uid);
+}
+function clickHero(seat) {
+  if (sel) { const t = {kind: 'hero', seat}; if (isTarget(t)) return fire(t); return; }
+  if (seat === S.me.seat && S.me.hero_can_attack) return startTarget({kind: 'hero', targets: S.me.hero_targets}, 'Ваш бог атакує реліквією');
+  const p = seat === S.me.seat ? S.me : S.opp;
+  zoom('GOD:' + p.god, p.relic ? '' : '');
+}
+function clickRelic(seat) {
+  if (sel) return clickHero(seat);      // під час вибору цілі кружечок працює як портрет
+  const p = seat === S.me.seat ? S.me : S.opp; if (!p.relic) return;
+  zoom(p.relic.id);
+  const ov = $('ov'), rows = cardHelpRows(p.relic.id);
+  ov.querySelector('.btns').insertAdjacentHTML('beforebegin', `<div class="minfo"><div class="stats"><span>Атака ${p.relic.atk}</span><span>Міцність ${p.relic.dur}</span></div>${rows || ''}</div>`);
+  if (rows) ov.querySelector('img.big').classList.add('lp');
+}
+function clickPower() {
+  const pw = S.me.power;
+  if (pw.target && S.me.power_targets.length) startTarget({kind: 'power', targets: S.me.power_targets}, pw.target === 'friend' ? 'Кому дати Зростання?' : 'Куди 1 пошкодження?');
+  else act('power');
+}
+function endTurn() {
+  if (sel) cancelTarget();
+  const b = $('endbtn'); if (b) b.disabled = true;      // захист від подвійного натискання
+  act('end');
+}
+
+// ===================== мобільні жести й підказки =====================
+// «Ваш хід» / «Хід суперника» — велика плашка на початку ходу
+function turnBanner(mine) {
+  document.querySelectorAll('.turnban').forEach(e => e.remove());
+  const d = document.createElement('div'); d.className = 'turnban' + (mine ? '' : ' opp');
+  d.innerHTML = `<span>${mine ? 'Ваш хід' : 'Хід суперника'}</span>`; document.body.appendChild(d);
+  setTimeout(() => d.remove(), 1600);
+  if (mine) haptic('heavy');
+}
+// показуємо карту, яку щойно зіграв суперник, і пастки, що спрацювали
+const BYNAME = {};
+function cardIdByName(n) {
+  if (!Object.keys(BYNAME).length && CAT) for (const [id, c] of Object.entries(CAT.cards)) if (!(c.name in BYNAME)) BYNAME[c.name] = id;
+  return BYNAME[n];
+}
+let revealQ = [], revealBusy = false;
+function revealOpp() {
+  if (!prev || prev.log_n == null || S.log_n == null) return;
+  const k = Math.min(S.log_n - prev.log_n, S.log.length); if (k <= 0) return;
+  for (const line of S.log.slice(-k)) {
+    let m = line.match(/^\s*(.+?) грає «(.+?)»/);
+    if (m && m[1] === S.opp.name) { revealQ.push({id: cardIdByName(m[2]), cap: `${S.opp.name} грає`}); continue; }
+    m = line.match(/⚑ Пастка (.+?): (.+)$/);
+    if (m) { revealQ.push({id: cardIdByName(m[2].trim()), cap: 'Спрацювала пастка!'}); continue; }
+    m = line.match(/🎲 (.+?): випало (\d)/);
+    if (m) { const id = cardIdByName(m[1]), r = +m[2];
+      revealQ.push({id, dice: r, cap: `🎲 Випало ${r}`, sub: diceOutcome(id && CAT.cards[id] ? CAT.cards[id].text : '', r)}); }
+  }
+  nextReveal();
+}
+function nextReveal() {
+  if (revealBusy) return; const r = revealQ.shift(); if (!r) return;
+  if (!r.id && !r.dice) return nextReveal();
+  revealBusy = true;
+  const d = document.createElement('div'); d.className = 'reveal' + (r.dice ? ' dice' : '');
+  d.innerHTML = (r.id ? `<img src="${img(r.id)}">` : '') + (r.dice ? `<div class="die">${r.dice}</div>` : '') +
+                `<b>${esc(r.cap)}</b>` + (r.sub ? `<i>${esc(r.sub)}</i>` : '');
+  document.body.appendChild(d);
+  const ms = r.dice ? 3000 : 2400;
+  d.style.animationDuration = ms / 1000 + 's';
+  setTimeout(() => { d.remove(); revealBusy = false; nextReveal(); }, ms);
+}
+// який рядок тексту карти спрацював: «2–3 — Зцілення 3 богові»
+function diceOutcome(t, r) {
+  const ms = [...(t || '').matchAll(/(\d)(?:–(\d))? — /g)];
+  for (let i = 0; i < ms.length; i++) {
+    const a = +ms[i][1], b = +(ms[i][2] || ms[i][1]);
+    if (r >= a && r <= b) return t.slice(ms[i].index + ms[i][0].length, i + 1 < ms.length ? ms[i + 1].index : t.length).trim().replace(/\.$/, '').replace(/^./, x => x.toUpperCase());
+  }
+  return '';
+}
+
+// довге натискання на медальйон сили — опис сили бога
+(function powerHelp() {
+  let t = null;
+  document.addEventListener('pointerdown', e => {
+    const b = e.target.closest && e.target.closest('.ctl .pw'); if (!b || !S) return;
+    clearTimeout(t);
+    t = setTimeout(() => {
+      t = null; window.__dragDone = Date.now() + 400;
+      const pw = S.me.power, g = CAT.gods[S.me.god] || {};
+      const ov = $('ov'); ov.dataset.kind = 'power';
+      ov.innerHTML = `<div class="minfo"><div class="stats">✦ ${esc(pw.name)} · ${pw.cost} мани</div>
+        <div class="row"><div>${esc(pw.text || g.power_text || '')}<br><span class="mute">Раз за хід. Натисніть медальйон, щоб використати.</span></div></div></div>
+        <div class="btns"><button class="ghost" onclick="closeOv()">Закрити</button></div>`;
+      ov.classList.add('on'); ov.onclick = e => { if (e.target === ov) closeOv(); };
+      haptic('light');
+    }, 450);
+  });
+  const stop = () => { clearTimeout(t); t = null; };
+  document.addEventListener('pointerup', stop); document.addEventListener('pointercancel', stop);
+  document.addEventListener('pointermove', e => { if (t && e.target.closest && !e.target.closest('.ctl .pw')) stop(); }, {passive: true});
+})();
+
+// перетягування: карта з руки вгору → зіграти; своя істота / бог → стрілка до цілі
+(function drag() {
+  let st = null;          // {kind:'card'|'attack'|'hero', x0,y0, el, i, echo, active}
+  const handTop = () => $('hand').getBoundingClientRect().top;
+  const centerOf = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  function arrowTo(x, y) {
+    const [sx, sy] = centerOf(st.el);
+    const mx = (sx + x) / 2, my = Math.min(sy, y) - Math.abs(x - sx) * .25 - 30;
+    $('arrowp').setAttribute('d', `M${sx},${sy} Q${mx},${my} ${x},${y}`);
+  }
+  function targetAt(x, y) {
+    const el = document.elementFromPoint(x, y); if (!el) return null;
+    const mn = el.closest('.mn'); if (mn) return {kind: 'minion', uid: +mn.dataset.uid};
+    const por = el.closest('.por'); if (por) return {kind: 'hero', seat: +por.id.replace('por', '')};
+    return null;
+  }
+  document.addEventListener('pointerdown', e => {
+    if (!S || S.phase !== 'play' || !myTurn() || $('ov').classList.contains('on')) return;
+    const hc = e.target.closest && e.target.closest('#hand .hc');
+    const mn = e.target.closest && e.target.closest('#myboard .mn');
+    const por = e.target.closest && e.target.closest('#por' + S.me.seat);
+    if (hc && hc.classList.contains('ok')) {
+      const i = +hc.dataset.i, echo = hc.dataset.echo === '1';
+      st = {kind: 'card', x0: e.clientX, y0: e.clientY, el: hc, i, echo};
+    } else if (mn) {
+      const m = findMinion(S, +mn.dataset.uid);
+      if (m && m.can_attack && m.targets.length) st = {kind: 'attack', x0: e.clientX, y0: e.clientY, el: mn, uid: m.uid, m};
+    } else if (por && S.me.hero_can_attack) st = {kind: 'hero', x0: e.clientX, y0: e.clientY, el: por};
+  });
+  document.addEventListener('pointermove', e => {
+    if (!st) return;
+    const dx = e.clientX - st.x0, dy = e.clientY - st.y0;
+    if (!st.active) {
+      if (st.kind === 'card') { if (!(dy < -14 && Math.abs(dy) > Math.abs(dx) * 1.1)) { if (Math.abs(dx) > 14) st = null; return; } }
+      else if (Math.hypot(dx, dy) < 14) return;
+      st.active = true; window.__dragDone = Date.now() + 1e9;
+      if (st.kind === 'card') {
+        const g = document.createElement('div'); g.className = 'dragghost'; g.innerHTML = st.el.querySelector('img').outerHTML;
+        document.body.appendChild(g); st.ghost = g; st.el.classList.add('dragging'); $('game').classList.add('dropzone'); haptic('light');
+      } else {
+        if (st.kind === 'attack') startTarget({kind: 'attack', uid: st.uid, targets: st.m.targets}, st.m.rushing ? 'Атака: лише істоти (Наскок)' : 'Тягніть до цілі');
+        else startTarget({kind: 'hero', targets: S.me.hero_targets}, 'Тягніть до цілі');
+        st.el.classList.add('sel'); $('arrow').classList.add('on');
+      }
+    }
+    if (st.kind === 'card') {
+      st.ghost.style.left = e.clientX + 'px'; st.ghost.style.top = e.clientY + 'px';
+      st.ghost.classList.toggle('drop', e.clientY < handTop() - 10);
+    } else arrowTo(e.clientX, e.clientY);
+  }, {passive: true});
+  function end(e) {
+    if (!st) return; const s = st; st = null;
+    if (!s.active) return;
+    window.__dragDone = Date.now();
+    if (s.kind === 'card') {
+      s.ghost.remove(); s.el.classList.remove('dragging'); $('game').classList.remove('dropzone');
+      if (e.type === 'pointerup' && e.clientY < handTop() - 10) playCard(s.i, s.echo);
+    } else {
+      $('arrow').classList.remove('on');
+      const t = e.type === 'pointerup' ? targetAt(e.clientX, e.clientY) : null;
+      if (t && isTarget(t)) fire(t); else { cancelTarget(); if (t) toast('Цю ціль атакувати не можна'); }
+    }
+  }
+  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+})();
+// після перетягування браузер ще надсилає click — гасимо його
+document.addEventListener('click', e => {
+  if (window.__dragDone && Date.now() - window.__dragDone < 350) { e.stopPropagation(); e.preventDefault(); }
+}, true);
+// дотик у порожнє місце поля скасовує вибір цілі
+document.addEventListener('click', e => {
+  if (!sel || !$('game').classList.contains('on')) return;
+  if (e.target.closest('.mn,.por,.hc,button,#ov,#log')) return;
+  cancelTarget();
+});
+function startTarget(s, txt) { sel = s; $('bannertxt').textContent = txt; $('banner').classList.add('on'); $('cancelbtn').classList.add('on'); applyTargets(); haptic(); }
+function applyTargets() {
+  document.querySelectorAll('.tgt').forEach(e => e.classList.remove('tgt'));
+  for (const t of sel.targets) { const el = t.kind === 'hero' ? $('por' + t.seat) : $('m' + t.uid); if (el) el.classList.add('tgt'); }
+}
+function isTarget(t) { return sel && sel.targets.some(x => x.kind === t.kind && (t.kind === 'hero' ? x.seat === t.seat : x.uid === t.uid)); }
+function cancelTarget() { sel = null; $('banner').classList.remove('on'); $('cancelbtn').classList.remove('on'); document.querySelectorAll('.tgt,.sel').forEach(e => e.classList.remove('tgt', 'sel')); }
+function fire(t) {
+  const s = sel; cancelTarget();
+  if (s.kind === 'play') act('play', {i: s.i, echo: s.echo, target: t});
+  else if (s.kind === 'attack') act('attack', {uid: s.uid, target: t});
+  else if (s.kind === 'hero') act('hero', {target: t});
+  else if (s.kind === 'power') act('power', {target: t});
+}
+// ---- перездача, кінець
+function renderMull() {
+  show('s-lobby');
+  const done = S.mull_done;
+  let h = `<h2 style="text-align:center">${S.me.iskra ? 'Ви ходите другим: 5 карт та Іскра' : 'Ви ходите першим: 3 карти'}</h2>`;
+  if (done) h += `<p class="mute" style="text-align:center">Чекаємо на суперника…</p>`;
+  else h += `<p class="mute" style="text-align:center">Торкніться карт, які хочете замінити. Їх буде перемішано в колоду.</p>`;
+  h += '<div class="mull">' + S.me.hand.map((c, i) => `<div class="hc ${mullSel.has(i) ? 'x' : ''}" onclick="${done ? '' : `tgMull(${i})`}"><img src="${img(c.id)}"></div>`).join('') + '</div>';
+  $('lobbybody').innerHTML = `<div class="mute" style="text-align:center">${esc(S.me.name)} (${esc(S.me.god)}) проти ${esc(S.opp.name)} (${esc(S.opp.god)})</div>` + h;
+  $('lobbybar').innerHTML = done ? '' : `<button onclick="doMull()">${mullSel.size ? 'Замінити ' + mullSel.size : 'Залишити всі'}</button>`;
+}
+function tgMull(i) { mullSel.has(i) ? mullSel.delete(i) : mullSel.add(i); renderMull(); haptic(); }
+function doMull() { act('mulligan', {idx: [...mullSel]}); mullSel = new Set(); }
+function overOverlay() {
+  const ov = $('ov'); if (ov.dataset.kind === 'over' || ov.dataset.kind === 'chest') return;
+  const w = S.winner, txt = w === S.you ? '🏆 Перемога!' : w === -1 ? 'Нічия' : 'Поразка';
+  ov.dataset.kind = 'over';
+  ov.innerHTML = `<h1>${txt}</h1><div class="mute">Рахунок: ${S.score[0]} : ${S.score[1]}</div>${PROF ? `<div class="mute">🏆 Перемог: ${PROF.wins} · до скрині: ${PROF.next}</div>` : ''}
+    <div class="btns"><button onclick="sendm({t:'rematch'})">Реванш</button><button class="ghost" onclick="sendm({t:'newdecks'})">Нові колоди</button></div>
+    <div class="btns"><button class="ghost" onclick="closeOv()">Подивитись поле</button><button class="ghost" onclick="mainMenu()">Головне меню</button></div>`;
+  ov.classList.add('on'); ov.onclick = null; haptic('heavy');
+}
+function menu() {
+  const ov = $('ov'); ov.dataset.kind = 'menu';
+  ov.innerHTML = `<h2>Меню</h2><div class="btns" style="flex-direction:column">
+    <button class="ghost" onclick="guide()">Як грати · Правила</button>
+    <button class="ghost" onclick="guide('Вміння')">Що означають значки й вміння</button>
+    <button class="ghost" onclick="toggleLog();closeOv()">Хроніка партії</button>
+    ${S.phase === 'play' ? `<button class="ghost" onclick="if(confirm('Здатися?')){act('concede');closeOv()}">Здатися</button>` : ''}
+    ${S.phase === 'over' ? `<button onclick="sendm({t:'rematch'});closeOv()">Реванш</button><button class="ghost" onclick="sendm({t:'newdecks'});closeOv()">Нові колоди</button>` : ''}
+    <button class="ghost" onclick="if(${S.phase === 'over'}||confirm('Вийти в головне меню? Поточна партія залишиться без вас.'))mainMenu()">Головне меню · нова кімната</button>
+    <button class="ghost" onclick="closeOv()">Закрити</button></div>`;
+  ov.classList.add('on'); ov.onclick = e => { if (e.target === ov) closeOv(); };
+}
+function toggleLog() { $('log').classList.toggle('on'); const l = $('loglines'); l.scrollTop = l.scrollHeight; }
+setInterval(() => sendm({t: 'ping'}), 25000);
+boot();
+</script>
+</body>
+</html>

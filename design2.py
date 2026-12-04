@@ -1,0 +1,505 @@
+# -*- coding: utf-8 -*-
+"""Дизайн на основі рамки, згенерованої в Gemini (frames/frame.png)."""
+import os
+import math
+from reportlab.lib.units import mm
+from reportlab.lib.colors import HexColor, white
+from reportlab.lib.enums import TA_CENTER
+import design as D
+from design import H, THEME, rich, fit, outlined_text, emblem, text_box, scene, silhouette, CW, CH, TYPE_UA, FLAVOR
+from cards import PACKS, GODS
+
+import json
+FDIR = os.path.join(os.path.dirname(__file__), 'frames')
+GOD_FRAME = {'Аурелія': 'yasna', 'Мортесса': 'morana', 'Ферон': 'vovkun', 'Селестор': 'zoryan'}
+CFG = {}
+for _n in set(GOD_FRAME.values()) | {'bronze'}:
+    CFG[_n] = json.load(open(os.path.join(FDIR, _n + '.json')))
+SW, SH = 1728.0, 2420.0
+Z = CFG['bronze']
+FRAME = os.path.join(FDIR, 'bronze.png')
+
+
+def use(god, rarity=None):
+    global Z, FRAME, ART, GEM, BANNER, TYPEBAR, TEXT, ATK, SHIELD
+    global CUR
+    n = GOD_FRAME.get(god, 'bronze'); CUR = n
+    if os.path.exists(os.path.join(FDIR, n + '.png')):
+        Z = CFG[n]; FRAME = os.path.join(FDIR, n + '.png')
+    v = {'Р': '_r', 'Л': '_l'}.get(rarity)
+    if v and os.path.exists(os.path.join(FDIR, n + v + '.png')):
+        FRAME = os.path.join(FDIR, n + v + '.png')
+        jf = os.path.join(FDIR, n + v + '.json')
+        if os.path.exists(jf):
+            Z = json.load(open(jf))
+    ART, GEM, BANNER, TYPEBAR = Z['art'], Z['gem'], Z['banner'], Z['typebar']
+    TEXT, ATK, SHIELD = Z['text'], Z['atk'], Z['shield']
+INK = HexColor('#2a1d0e')
+LIGHT = HexColor('#f3e6c4')
+
+
+def P(x, y, px, py):
+    return x + px / SW * CW, y + (SH - py) / SH * CH
+
+
+def L(px):
+    return px / SW * CW
+
+
+use('bronze')
+
+
+
+def _cached(path):
+    from PIL import Image
+    cdir = os.path.join(os.path.dirname(__file__), 'art_cache'); os.makedirs(cdir, exist_ok=True)
+    out = os.path.join(cdir, os.path.splitext(os.path.basename(path))[0] + '.jpg')
+    if not os.path.exists(out) or os.path.getmtime(out) < os.path.getmtime(path):
+        im = Image.open(path).convert('RGB')
+        if im.width > 1000:
+            im = im.resize((1000, round(1000 * im.height / im.width)), Image.LANCZOS)
+        im.save(out, 'JPEG', quality=90, optimize=True)
+    return out
+
+
+def put_art(c, x, y, god, cid, seed, kind, sub=None, name=''):
+    x0, y0 = P(x, y, ART[0], ART[3])
+    x1, y1 = P(x, y, ART[2], ART[1])
+    w, h = x1 - x0, y1 - y0
+    c.saveState()
+    p = c.beginPath(); p.rect(x0, y0, w, h); c.clipPath(p, stroke=0, fill=0)
+    img = None
+    if cid:
+        for ext in ('png', 'jpg', 'jpeg', 'webp'):
+            f = os.path.join(D.ART_DIR, f'{cid}.{ext}')
+            if os.path.exists(f):
+                img = f; break
+    if img:
+        from reportlab.lib.utils import ImageReader
+        img = _cached(img)
+        ir = ImageReader(img); iw, ih = ir.getSize(); sc = max(w / iw, h / ih)
+        c.drawImage(ir, x0 + (w - iw * sc) / 2, y0 + (h - ih * sc) / 2, iw * sc, ih * sc)
+    else:
+        import placeholder_art as PA
+        bd = PA.backdrop(god, seed) if god in PA.PFX else None
+        if bd:
+            from reportlab.lib.utils import ImageReader
+            ir = ImageReader(bd); iw, ih = ir.getSize(); sc = max(w / iw, h / ih)
+            c.drawImage(ir, x0 + (w - iw * sc) / 2, y0 + (h - ih * sc) / 2, iw * sc, ih * sc)
+            if god in THEME:
+                T = THEME[god]
+                from reportlab.lib.colors import Color
+                a = H(T['acc']); cx, cy, r = x0 + w / 2, y0 + h * .52, h * .2
+                for i in range(16, 0, -1):
+                    c.setFillColor(Color(a.red, a.green, a.blue, alpha=.03))
+                    c.circle(cx, cy, r * (1 + i * .12), stroke=0, fill=1)
+                rim = H(T['rim'])
+                c.setFillColor(Color(rim.red, rim.green, rim.blue, alpha=.55)); c.circle(cx, cy, r * 1.05, stroke=0, fill=1)
+                c.setStrokeColor(a); c.setLineWidth(.8); c.circle(cx, cy, r * 1.05, stroke=1, fill=0)
+                c.setLineWidth(.35); c.circle(cx, cy, r * 1.18, stroke=1, fill=0)
+                emblem(c, god, cx, cy, r * .62, a)
+        else:
+            scene(c, god, x0, y0, w, h, seed, kind)
+        if sub and god in THEME and not bd:
+            T = THEME[god]
+            silhouette(c, sub, name, x0 + w * .5, y0 + h * .07, h * .74,
+                       H(T['near']) if god != 'Аурелія' else H('#3d230b'), H(T['acc']))
+    c.restoreState()
+
+
+def base(c, x, y):
+    c.drawImage(FRAME, x, y, CW, CH, mask='auto')
+
+
+def name_on_banner(c, x, y, s, font='Phil-B', size=10.5, color=None):
+    x0, cy = P(x, y, BANNER[0], BANNER[2])
+    x1, _ = P(x, y, BANNER[1], BANNER[2])
+    fs = fit(c, s, font, size, x1 - x0 - 2 * mm)
+    c.setFillColor(H(color) if color else INK); c.setFont(font, fs)
+    c.drawCentredString((x0 + x1) / 2, cy - fs * .34, s)
+
+
+def cost_on_gem(c, x, y, val):
+    gx, gy = P(x, y, *GEM)
+    s = str(val); fs = 17 if len(s) == 1 else 14
+    outlined_text(c, gx, gy - fs * .35, s, 'Yeseva', fs, white, H('#06142e'), 2.2)
+
+
+def type_line(c, x, y, left, right, god):
+    x0, cy = P(x, y, TYPEBAR[0], TYPEBAR[2])
+    x1, _ = P(x, y, TYPEBAR[1], TYPEBAR[2])
+    T = THEME.get(god, THEME['Нейтр'])
+    emblem(c, god if god in GODS else None, x0 + 1.4 * mm, cy, 1.5 * mm, H(T['acc']))
+    c.setFillColor(LIGHT); c.setFont('Phil-B', 6.8)
+    c.drawString(x0 + 3.6 * mm, cy - 2.3, left)
+    if right:
+        room = x1 - (x0 + 3.6 * mm + c.stringWidth(left, 'Phil-B', 6.8) + 2 * mm)
+        fs = fit(c, right, 'Phil-I', 5.6, room, 4.4)
+        if c.stringWidth(right, 'Phil-I', fs) > room and ' · ' in right:
+            right = right.split(' · ')[-1]
+            fs = fit(c, right, 'Phil-I', 5.6, room, 4.4)
+        c.setFont('Phil-I', fs); c.setFillColor(H(T['acc']))
+        c.drawRightString(x1, cy - 2.0, right)
+
+
+def body_text(c, x, y, html, italic=False, top_pad=0, bottom_pad=0, size=9.2):
+    x0, y0 = P(x, y, TEXT[0], TEXT[3])
+    x1, y1 = P(x, y, TEXT[2], TEXT[1])
+    text_box(c, html, x0, y0 + bottom_pad, x1 - x0, y1 - y0 - top_pad - bottom_pad, size, italic=italic)
+
+
+def atk_num(c, x, y, val):
+    ax, ay = P(x, y, *ATK)
+    s = str(val); fs = 17 if len(s) == 1 else 14
+    outlined_text(c, ax, ay - fs * .35, s, 'Yeseva', fs, INK, None)
+
+
+def atk_emblem(c, x, y, god):
+    ax, ay = P(x, y, *ATK)
+    emblem(c, god if god in GODS else None, ax, ay, 2.2 * mm, H('#6b4a1c'))
+
+
+def shield_num(c, x, y, val):
+    sx, sy = P(x, y, *SHIELD)
+    s = str(val); fs = 17 if len(s) == 1 else 14
+    outlined_text(c, sx, sy - fs * .35, s, 'Yeseva', fs, white, H('#3b0805'), 2.2)
+
+
+def shield_icon(c, x, y, kind):
+    sx, sy = P(x, y, *SHIELD)
+    col = H('#fbe3c8')
+    c.saveState(); c.setFillColor(col); c.setStrokeColor(col)
+    if kind == 'spell':
+        emblem(c, 'Селестор', sx, sy, 2.4 * mm, col)
+    else:   # пастка — око
+        c.setLineWidth(1.1)
+        p = c.beginPath(); p.moveTo(sx - 2.6 * mm, sy)
+        p.curveTo(sx - 1.2 * mm, sy + 1.8 * mm, sx + 1.2 * mm, sy + 1.8 * mm, sx + 2.6 * mm, sy)
+        p.curveTo(sx + 1.2 * mm, sy - 1.8 * mm, sx - 1.2 * mm, sy - 1.8 * mm, sx - 2.6 * mm, sy)
+        c.drawPath(p, stroke=1, fill=0); c.circle(sx, sy, .8 * mm, stroke=0, fill=1)
+    c.restoreState()
+
+
+def foot(c, x, y, s):
+    pass
+
+
+# ---------------- карти ----------------
+def draw_card(c, x, y, card, token=False):
+    god = card['god']; t = card['type']
+    use(god, card.get('rarity'))
+    c.setFillColor(H('#14110d')); c.rect(x, y, CW, CH, stroke=0, fill=1)
+    put_art(c, x, y, god, card['id'], (card.get('id') or card['name']) + 'x',
+            'creature' if token else t, card.get('sub') if t == 'creature' else None, card['name'])
+    base(c, x, y)
+    if token:
+        gx, gy = P(x, y, *GEM)
+        emblem(c, god, gx, gy, 3 * mm, white)
+        tl, right = f"Жетон — {card['sub']}", 'Війна Богів'
+    else:
+        cost_on_gem(c, x, y, card['cost'])
+        tl = TYPE_UA[t] + (f" — {card['sub']}" if t == 'creature' and card.get('sub') else '')
+        right = card['id']
+    name_on_banner(c, x, y, f"{tl} · {right}", 'Phil-I', 6.0, '#7a5a2a')
+    name_mid(c, x, y, card['name'], god)
+    txt = card.get('text') or ''
+    if t == 'trap' and txt.startswith('Пастка. '):
+        txt = txt[8:]
+    pad = 0
+    if t == 'trap':
+        pad = 3.4 * mm
+        x0, y0 = P(x, y, TEXT[0], TEXT[3]); x1, _ = P(x, y, TEXT[2], TEXT[3])
+        c.setFillColor(H('#6b4a1c')); c.setFont('Phil-I', 5.4)
+        c.drawCentredString((x0 + x1) / 2, y0 + 1.2 * mm, 'Сорочкою догори · спрацьовує в хід суперника')
+    if card.get('rarity') and not ONLINE:
+        pad = max(pad, 3.4 * mm)
+    if t == 'creature':
+        pad = max(pad, 2.4 * mm)
+    if txt:
+        rem = [] if card.get('rarity') and not ONLINE else reminders_long(txt)
+        if rem:
+            main = rich(txt)
+            html = lambda sz, m=main, r=rem: (m + f'<br/><font name="Phil-I" size="{sz * .74:.2f}" color="#6b4a1c">'
+                                              + '<br/>'.join(r) + '</font>')
+            body_text(c, x, y, html, bottom_pad=pad)
+        else:
+            body_text(c, x, y, rich(txt), bottom_pad=pad)
+    elif card['name'] in FLAVOR:
+        body_text(c, x, y, FLAVOR[card['name']], italic=True, size=8.4)
+    if card.get('rarity'):
+        rarity_mark(c, x, y, card['rarity'], god)
+    if t == 'creature':
+        atk_num(c, x, y, card['atk']); heart_num(c, x, y, card['hp'])
+        if card.get('armor'):
+            armor_badge(c, x, y, card['armor'])
+    elif t == 'relic':
+        if card.get('no_attack'):
+            atk_emblem(c, x, y, god)
+        else:
+            atk_num(c, x, y, card['atk'])
+        shield_num(c, x, y, card['hp'])
+        sx, sy = P(x, y, *SHIELD)
+        c.setFillColor(LIGHT); c.setFont('Phil-B', 4.4); c.drawCentredString(sx, sy - 4.4 * mm, 'міцність')
+    else:
+        atk_emblem(c, x, y, god); shield_icon(c, x, y, t)
+    foot(c, x, y, 'Війна Богів · жетон' if token else f"{card['id']} · {god}")
+
+
+def draw_god(c, x, y, god):
+    G = GODS[god]; T = THEME[god]
+    use(god)
+    c.setFillColor(H('#14110d')); c.rect(x, y, CW, CH, stroke=0, fill=1)
+    put_art(c, x, y, god, f'БОГ-{god}', god + 'god', 'god')
+    x0, y0 = P(x, y, ART[0], ART[3]); x1, y1 = P(x, y, ART[2], ART[1])
+    if not any(os.path.exists(os.path.join(D.ART_DIR, f'БОГ-{god}.{e}')) for e in ('png', 'jpg', 'jpeg', 'webp')):
+        emblem(c, god, (x0 + x1) / 2, (y0 + y1) / 2 + 2 * mm, 8 * mm, H(T['acc']))
+    base(c, x, y)
+    name_on_banner(c, x, y, f"{G['title']} · {G['domain']}", 'Phil-I', 6.4, '#7a5a2a')
+    cost_on_gem(c, x, y, G['power_cost'])
+    name_mid(c, x, y, god.upper(), god, 'Ruslan', 11)
+    html = (f'<font name="Phil-B" size="10">{G["power"]}</font><br/>' + rich(G['power_text']) +
+            '<br/><font name="Phil-I" size="6.4" color="#6b4a1c">Божественна сила (вартість — у кристалі) · 1 раз за хід</font>')
+    body_text(c, x, y, html, size=9.2)
+    atk_emblem(c, x, y, god)
+    heart_num(c, x, y, 25)
+    foot(c, x, y, 'Карта бога · здоров\'я бога 25')
+
+
+def draw_util(c, x, y, kind):
+    if kind != 'iskra':
+        return D.draw_util(c, x, y, kind)
+    use('bronze')
+    c.setFillColor(H('#14110d')); c.rect(x, y, CW, CH, stroke=0, fill=1)
+    put_art(c, x, y, 'Іскра', None, 'iskra', 'spell')
+    x0, y0 = P(x, y, ART[0], ART[3]); x1, y1 = P(x, y, ART[2], ART[1])
+    emblem(c, 'Селестор', (x0 + x1) / 2, (y0 + y1) / 2, 9 * mm, H('#fff1b8'))
+    base(c, x, y)
+    name_on_banner(c, x, y, 'Іскра')
+    gx, gy = P(x, y, *GEM); outlined_text(c, gx, gy - 17 * .35, '+1', 'Yeseva', 15, white, H('#06142e'), 2.2)
+    type_line(c, x, y, 'Службова карта', 'Війна Богів', None)
+    body_text(c, x, y, '<b>Бере гравець, що ходить другим.</b><br/><br/>Один раз за гру, у свій хід: скиньте цю карту — '
+                       'отримайте <b>+1 ману</b> цього ходу.')
+    atk_emblem(c, x, y, None); shield_icon(c, x, y, 'spell')
+    foot(c, x, y, 'Війна Богів')
+
+
+def rarity_mark(c, x, y, rarity, god):
+    """Знак рідкості над вікном ілюстрації + рядок «Власник»."""
+    from design import path_poly
+    x0, y0 = P(x, y, ART[0], ART[3]); x1, y1 = P(x, y, ART[2], ART[1])
+    legend = rarity == 'Л'
+    if rarity == 'З':
+        return owner_line(c, x, y, 'Скарбниця')
+    col1, col2, edge = (('#fff1a8', '#f0a020', '#6b3d00') if legend else ('#eef6ff', '#8fb4e8', '#1d3557'))
+    # сяйво по краю вікна
+    c.saveState()
+    c.setStrokeColor(H(col2)); c.setStrokeAlpha(.85); c.setLineWidth(2.2 if legend else 1.4)
+    c.roundRect(x0 + .6 * mm, y0 + .6 * mm, x1 - x0 - 1.2 * mm, y1 - y0 - 1.2 * mm, 2.4 * mm, stroke=1, fill=0)
+    c.restoreState()
+    # медальйон зі зірками вгорі вікна
+    cx, cy = (x0 + x1) / 2, y1 - 2.6 * mm
+    w = 13 * mm if legend else 10 * mm
+    c.setFillColor(H(edge)); c.roundRect(cx - w / 2 - .4 * mm, cy - 2.4 * mm, w + .8 * mm, 4.8 * mm, 2.4 * mm, stroke=0, fill=1)
+    from design import lin_grad, rrect
+    lin_grad(c, rrect(c, cx - w / 2, cy - 2.0 * mm, w, 4.0 * mm, 2.0 * mm), cx, cy + 2 * mm, cx, cy - 2 * mm, [col1, col2])
+    n = 2 if legend else 1
+    for i in range(n):
+        sx = cx + (i - (n - 1) / 2) * 3.6 * mm
+        pts = []
+        for k in range(10):
+            a = k * math.pi / 5 + math.pi / 2
+            r = 1.5 * mm if k % 2 == 0 else .62 * mm
+            pts.append((sx + math.cos(a) * r, cy + math.sin(a) * r))
+        c.setFillColor(H(edge)); c.drawPath(path_poly(c, pts), stroke=0, fill=1)
+    c.setFillColor(H(edge)); c.setFont('Phil-B', 4.4)
+    owner_line(c, x, y, 'Суперрідкісна' if legend else 'Рідкісна')
+
+
+def owner_line(c, x, y, label):
+    if ONLINE:      # онлайн: без рядка «Власник» (він лише для друку)
+        return
+    tx0, ty0 = P(x, y, TEXT[0], TEXT[3]); tx1, _ = P(x, y, TEXT[2], TEXT[3])
+    lab = f'{label} · Власник:'
+    c.setFillColor(H('#6b4a1c')); c.setFont('Phil-I', 5.6)
+    c.drawString(tx0 + 2 * mm, ty0 + 1.4 * mm, lab)
+    c.setStrokeColor(H('#6b4a1c')); c.setLineWidth(.4)
+    lx = tx0 + 2 * mm + c.stringWidth(lab, 'Phil-I', 5.6) + 1 * mm
+    c.line(lx, ty0 + 1.2 * mm, tx1 - 2 * mm, ty0 + 1.2 * mm)
+
+
+CUR = 'bronze'
+# смуга внизу рамки (між атакою і щитом), пікселі рамки 1100×1541
+BAND = {'yasna': (256, 1380, 861, 1470), 'morana': (245, 1405, 861, 1468), 'vovkun': (250, 1403, 855, 1488),
+        'zoryan': (244, 1401, 861, 1480), 'bronze': (266, 1432, 843, 1506)}
+
+REMIND = [
+    ('Охоронець', 'Охоронець: б\'ють спершу його'),
+    ('Брон', 'Броня N: проходить лише удар > N'),
+    ('Щит', 'Щит: гасить перший удар'),
+    ('Ривок', 'Ривок: одразу б\'є будь-кого'),
+    ('Наскок', 'Наскок: одразу б\'є лише істот'),
+    ('Отрут', 'Отрута: вбиває будь-яку істоту'),
+    ('Вампіризм', 'Вампіризм: +здоров\'я вашому богу'),
+    ('Клич', 'Клич: коли граєте з руки'),
+    ('Передсмертний хрип', 'Хрип: коли ця істота гине'),
+    ('Зграя', 'Зграя: якщо є інший Звір'),
+    ('Зростання', 'Зростання X: +X/+X назавжди'),
+    ('Чари', 'Чари +X: закляття б\'ють на X більше'),
+    ('Присп', 'Приспати: пропускає свою атаку'),
+    ('Прокляти', 'Прокляти: втрачає всі вміння'),
+    ('Склеп', 'Склеп: ваш скид і загиблі'),
+    ('Пожертв', 'Пожертвувати: знищити свою істоту'),
+    ('Міцність', 'Міцність: скільки разів ще діє'),
+]
+
+
+def reminders(txt):
+    return [r for k, r in REMIND if k in (txt or '')][:2]
+
+
+def reminder_band(c, x, y, lines):
+    b = BAND.get(CUR)
+    if not b:
+        return
+    sx, sy = SW / 1100, SH / 1541
+    top, bot = b[1], b[3]
+    if bot - top < 90:
+        mid = (top + bot) / 2; top, bot = mid - 45, mid + 45
+    x0, y0 = P(x, y, b[0] * sx, bot * sy); x1, y1 = P(x, y, b[2] * sx, top * sy)
+    c.saveState()
+    c.setFillColor(H('#efe3c6')); c.setStrokeColor(H('#8a6a2a')); c.setLineWidth(.5)
+    c.roundRect(x0, y0, x1 - x0, y1 - y0, 1.0 * mm, stroke=1, fill=1)
+    if lines:
+        w = x1 - x0 - 2 * mm; fs = 5.8
+        while fs > 4.0 and max(c.stringWidth(t, 'Phil-I', fs) for t in lines) > w:
+            fs -= .2
+        fs = min(fs, (y1 - y0) / (len(lines) * 1.15 + .3))
+        c.setFillColor(H('#3a2a10')); c.setFont('Phil-I', fs)
+        lead = fs * 1.12; top = (y0 + y1) / 2 + lead * (len(lines) - 1) / 2 - fs * .34
+        for k, t in enumerate(lines):
+            c.drawCentredString((x0 + x1) / 2, top - k * lead, t)
+    c.restoreState()
+
+
+ONLINE = False      # True — рендер для Mini App (build_assets): без «Власник», з поясненнями вмінь
+
+REMIND_LONG = [
+    ('кубик', 'Кубик — киньте D6 і виконайте рядок для числа, що випало.'),
+    ('Опік', 'Опік X — на початку ходу власника істота отримує 1 пошкодження; так X ходів.'),
+    ('Гниль', 'Гниль — на початку ходу власника істота втрачає 1 Атаки.'),
+    ('Кровотеч', 'Кровотеча — після кожної своєї атаки істота отримує 1 пошкодження.'),
+    ('Охоронець', "Охоронець — поки він на полі, вороги б'ють тільки його."),
+    ('Брон', 'Броня N — проходить лише удар з Атакою, більшою за N.'),
+    ('Щит', 'Щит — перший удар не ранить, а лише знімає Щит.'),
+    ('Шипи', 'Шипи N — хто б\'є цю істоту, сам отримує N пошкоджень.'),
+    ('Оберіг', 'Оберіг — перше вороже закляття на цю істоту не діє.'),
+    ('Тінь', 'Тінь — її не можна атакувати, доки вона сама не вдарить.'),
+    ('Лють', 'Лють — поки істота поранена, у неї +2 Атаки.'),
+    ('Подвійний удар', 'Подвійний удар — атакує двічі за хід.'),
+    ('Регенерація', 'Регенерація N — наприкінці вашого ходу знімає з себе N пошкоджень.'),
+    ('Відродження', 'Відродження — уперше загинувши, повертається з 1 здоров\'ям.'),
+    ('Передбачення', 'Передбачення N — подивіться N верхніх карт, одну в руку, решту під низ.'),
+    ('Відлуння', 'Відлуння — покладіть карту боком у Склеп: її можна зіграти звідти ще раз.'),
+    ('Ривок', "Ривок — б'є одразу, в цей самий хід: істоту або бога."),
+    ('Наскок', "Наскок — б'є одразу, в цей самий хід, але лише істот."),
+    ('Отрут', 'Отрута — істота, яку вона поранила, гине.'),
+    ('Вампіризм', "Вампіризм — скільки пошкоджень завдала, стільки здоров'я отримує ваш бог."),
+    ('Клич', 'Клич — спрацьовує, коли кладете цю карту з руки.'),
+    ('Передсмертний хрип', 'Хрип — спрацьовує, коли ця істота гине.'),
+    ('Зграя', 'Зграя — діє, поки на вашому полі є інший Звір.'),
+    ('Зростання', 'Зростання N — покладіть фішку +N/+N, вона лишається назавжди.'),
+    ('Зцілення', 'Зцілення N — відновлює N здоров\'я, але не вище початкового.'),
+    ('Чари', 'Чари +X — ваші закляття завдають на X пошкоджень більше.'),
+    ('Присп', 'Приспати — істота засинає і пропускає свою наступну атаку.'),
+    ('Прокляти', 'Прокляти — істота назавжди втрачає весь текст і вміння.'),
+    ('Склеп', 'Склеп — ваш стос скинутих і загиблих карт.'),
+    ('Пожертв', 'Пожертвувати — знищте свою істоту.'),
+    ('Міцність', 'Міцність — скільки разів ще можна використати.'),
+    ("Сум'яття", "Сум'яття — атакує сама випадкову ціль, яку можна атакувати."),
+    ('Надмір', 'Надмір — зайва шкода від удару, що вбив істоту, йде у ворожого бога.'),
+    ('Посилення', 'Посилення N — діє, якщо цього ходу ви вже витратили N мани.'),
+    ('Перетвор', 'Перетворення — істота стає іншою, без Хрипу; Оберіг захищає.'),
+]
+
+
+def reminders_long(txt):
+    out = [r for k, r in REMIND_LONG if k in txt]
+    lim = 2 if len(txt) <= 45 else (1 if len(txt) <= 75 else 0)
+    return out[:lim]
+
+
+def heart_path(c, cx, cy, w, h):
+    p = c.beginPath()
+    top = cy + h * .30; bot = cy - h * .52
+    p.moveTo(cx, bot)
+    p.curveTo(cx - w * .18, bot + h * .22, cx - w * .52, cy - h * .02, cx - w * .50, top - h * .02)
+    p.curveTo(cx - w * .48, cy + h * .56, cx - w * .06, cy + h * .58, cx, top - h * .06)
+    p.curveTo(cx + w * .06, cy + h * .58, cx + w * .48, cy + h * .56, cx + w * .50, top - h * .02)
+    p.curveTo(cx + w * .52, cy - h * .02, cx + w * .18, bot + h * .22, cx, bot)
+    p.close()
+    return p
+
+
+def heart_num(c, x, y, val):
+    """Здоров'я — серце поверх щита рамки."""
+    from design import rad_grad
+    sx, sy = P(x, y, *SHIELD)
+    r = 5.0 * mm
+    c.saveState()
+    c.setFillColor(H('#1d1a14')); c.circle(sx, sy, r + 1.1 * mm, stroke=0, fill=1)
+    lin = c.beginPath(); lin.circle(sx, sy, r + .75 * mm)
+    from design import lin_grad
+    lin_grad(c, lin, sx, sy + r, sx, sy - r, ['#f4e2a6', '#b8913e', '#6d5320'])
+    p = c.beginPath(); p.circle(sx, sy, r)
+    rad_grad(c, p, sx - r * .3, sy + r * .35, r * 1.35, ['#9df27f', '#33a53a', '#0f5a18', '#06300b'], [0, .35, .75, 1])
+    c.setStrokeColor(H('#0a2a0c')); c.setLineWidth(.5); c.circle(sx, sy, r, stroke=1, fill=0)
+    c.setFillColor(H('#ffffff')); c.setFillAlpha(.28)
+    c.ellipse(sx - r * .62, sy + r * .18, sx + r * .1, sy + r * .7, stroke=0, fill=1)
+    c.restoreState()
+    s = str(val); fs = 16 if len(s) == 1 else 13
+    outlined_text(c, sx, sy - fs * .34, s, 'Yeseva', fs, white, H('#0b2e0e'), 2.2)
+
+
+def armor_badge(c, x, y, val):
+    """Броня — маленький сталевий щит з числом над атакою."""
+    from design import lin_grad
+    ax, ay = P(x, y, *ATK)
+    cx, cy = ax, ay + 11.6 * mm
+    w, h = 6.6 * mm, 7.6 * mm
+
+    def shape(k):
+        ww, hh = w / 2 * k, h / 2 * k
+        p = c.beginPath()
+        p.moveTo(cx - ww, cy + hh * .78)
+        p.curveTo(cx - ww * .45, cy + hh * .82, cx - ww * .2, cy + hh * .95, cx, cy + hh)
+        p.curveTo(cx + ww * .2, cy + hh * .95, cx + ww * .45, cy + hh * .82, cx + ww, cy + hh * .78)
+        p.curveTo(cx + ww, cy - hh * .05, cx + ww * .6, cy - hh * .62, cx, cy - hh)
+        p.curveTo(cx - ww * .6, cy - hh * .62, cx - ww, cy - hh * .05, cx - ww, cy + hh * .78)
+        p.close()
+        return p
+    c.saveState()
+    c.setFillColor(H('#1d1a14')); c.drawPath(shape(1.16), stroke=0, fill=1)
+    lin_grad(c, shape(1.08), cx, cy + h / 2, cx, cy - h / 2, ['#f4e2a6', '#b8913e', '#6d5320'])
+    lin_grad(c, shape(.94), cx - w / 2, cy + h / 2, cx + w / 2, cy - h / 2, ['#eef2f6', '#9aa6b2', '#56616d', '#2b333c'])
+    c.setStrokeColor(H('#1b2229')); c.setLineWidth(.4); c.drawPath(shape(.94), stroke=1, fill=0)
+    c.setFillColor(H('#ffffff')); c.setFillAlpha(.25)
+    c.ellipse(cx - w * .32, cy + h * .08, cx + w * .02, cy + h * .4, stroke=0, fill=1)
+    c.restoreState()
+    s = str(val)
+    outlined_text(c, cx, cy - 12 * .34 + .4 * mm, s, 'Yeseva', 12, white, H('#1b2229'), 2.0)
+
+
+def name_mid(c, x, y, name, god, font='Phil-B', size=9.0):
+    """Назва карти в центральній смузі (як у Gods Unchained)."""
+    x0, cy = P(x, y, TYPEBAR[0], TYPEBAR[2])
+    x1, _ = P(x, y, TYPEBAR[1], TYPEBAR[2])
+    T = THEME.get(god, THEME['Нейтр'])
+    emblem(c, god if god in GODS else None, x0 + 1.4 * mm, cy, 1.5 * mm, H(T['acc']))
+    w = x1 - x0 - 6.4 * mm
+    fs = fit(c, name, font, size, w, 5.5)
+    c.setFillColor(LIGHT); c.setFont(font, fs)
+    c.drawCentredString((x0 + 3.2 * mm + x1 - 3.2 * mm) / 2, cy - fs * .34, name)
+
+
+# 23.11: нова карта бога (портрет на всю карту)
+from god_card import draw_god  # noqa: E402,F811

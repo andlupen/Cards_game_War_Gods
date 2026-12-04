@@ -1,0 +1,21 @@
+# секрети й дані
+*.env
+!*.env.example
+*.sqlite
+*.sqlite-*
+# службове
+__pycache__/
+*.pyc
+_tmp/
+# згенероване й великі вихідні файли (можна відтворити скриптами)
+outR/
+out_rares/
+frames/
+art_cache/
+art_jpg/
+art_gen/
+art/
+art_bing/_tmp/
+art_bing/*.jpg
+deliver/*.zip
+deliver/*.pdf

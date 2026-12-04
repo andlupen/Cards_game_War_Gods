@@ -1,0 +1,14 @@
+[Unit]
+Description=Viyna Bohiv Telegram bot
+After=network-online.target viyna-bohiv-tunnel.service
+
+[Service]
+WorkingDirectory=/root/viyna_bohiv/online
+EnvironmentFile=/root/viyna_bohiv/viyna.env
+Environment=PYTHONUTF8=1
+ExecStart=/root/viyna_bohiv/.venv/bin/python bot.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

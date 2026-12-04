@@ -1,0 +1,14 @@
+[Unit]
+Description=Viyna Bohiv game server (127.0.0.1:8300)
+After=network-online.target
+
+[Service]
+WorkingDirectory=/root/viyna_bohiv/online
+EnvironmentFile=/root/viyna_bohiv/viyna.env
+Environment=PYTHONUTF8=1
+ExecStart=/root/viyna_bohiv/.venv/bin/uvicorn server:app --host 127.0.0.1 --port 8300 --no-access-log
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
