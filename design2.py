@@ -20,13 +20,13 @@ Z = CFG['bronze']
 FRAME = os.path.join(FDIR, 'bronze.png')
 
 
-def use(god, rarity=None):
+def use(god, rarity=None, kind=None):
     global Z, FRAME, ART, GEM, BANNER, TYPEBAR, TEXT, ATK, SHIELD
     global CUR
     n = GOD_FRAME.get(god, 'bronze'); CUR = n
     if os.path.exists(os.path.join(FDIR, n + '.png')):
         Z = CFG[n]; FRAME = os.path.join(FDIR, n + '.png')
-    v = {'Р': '_r', 'Л': '_l'}.get(rarity)
+    v = '_zn' if kind == 'banner' else {'Р': '_r', 'Л': '_l'}.get(rarity)   # Знамено — тканинна рамка
     if v and os.path.exists(os.path.join(FDIR, n + v + '.png')):
         FRAME = os.path.join(FDIR, n + v + '.png')
         jf = os.path.join(FDIR, n + v + '.json')
@@ -187,7 +187,7 @@ def foot(c, x, y, s):
 # ---------------- карти ----------------
 def draw_card(c, x, y, card, token=False):
     god = card['god']; t = card['type']
-    use(god, card.get('rarity'))
+    use(god, card.get('rarity'), t)
     c.setFillColor(H('#14110d')); c.rect(x, y, CW, CH, stroke=0, fill=1)
     put_art(c, x, y, god, card['id'], (card.get('id') or card['name']) + 'x',
             'creature' if token else t, card.get('sub') if t == 'creature' else None, card['name'])
@@ -240,9 +240,51 @@ def draw_card(c, x, y, card, token=False):
         shield_num(c, x, y, card['hp'])
         sx, sy = P(x, y, *SHIELD)
         c.setFillColor(LIGHT); c.setFont('Phil-B', 4.4); c.drawCentredString(sx, sy - 4.4 * mm, 'міцність')
+    elif t == 'banner':     # Знамено: міцність у щиті, древко з навершями вгорі
+        atk_emblem(c, x, y, god)
+        shield_num(c, x, y, card['hp'])
+        sx, sy = P(x, y, *SHIELD)
+        c.setFillColor(LIGHT); c.setFont('Phil-B', 4.4); c.drawCentredString(sx, sy - 4.4 * mm, 'міцність')
+        banner_pole(c, x, y)
     else:
         atk_emblem(c, x, y, god); shield_icon(c, x, y, t)
+    if card.get('set') == 'ПЗ' or t == 'banner':
+        set_mark(c, x, y, god)
     foot(c, x, y, 'Знамена Богів · жетон' if token else f"{card['id']} · {god}")
+
+
+def banner_pole(c, x, y):
+    """Древко стяга по верхньому краю: золотий стрижень, вістря-навершя і кільця, на яких висить тканина."""
+    from design import lin_grad, rrect, path_poly
+    yc = y + CH - 1.35 * mm; th = 1.3 * mm; x0, x1 = x + 2.6 * mm, x + CW - 2.6 * mm
+    c.saveState()
+    c.setFillColor(H('#2a1a06')); c.roundRect(x0 - .25 * mm, yc - th / 2 - .25 * mm, x1 - x0 + .5 * mm, th + .5 * mm, th / 2, stroke=0, fill=1)
+    lin_grad(c, rrect(c, x0, yc - th / 2, x1 - x0, th, th / 2), x0, yc + th / 2, x0, yc - th / 2, ['#fff4c0', '#e0ad3c', '#7a4c0c'])
+    for sx, d in ((x0, -1), (x1, 1)):       # вістря на кінцях
+        tip = [(sx + d * 2.4 * mm, yc), (sx + d * .2 * mm, yc + 1.05 * mm), (sx - d * .3 * mm, yc), (sx + d * .2 * mm, yc - 1.05 * mm)]
+        c.setFillColor(H('#2a1a06')); c.drawPath(path_poly(c, [(px + d * .2 * mm, py) for px, py in tip]), stroke=0, fill=1)
+        lin_grad(c, path_poly(c, tip), sx, yc + mm, sx, yc - mm, ['#fff4c0', '#d9a233', '#6b3d00'])
+    for i in range(5):                      # кільця
+        rx = x0 + (x1 - x0) * (i + .5) / 5
+        c.setStrokeColor(H('#3a2408')); c.setLineWidth(.9); c.circle(rx, yc - .9 * mm, .75 * mm, stroke=1, fill=0)
+        c.setStrokeColor(H('#f0c860')); c.setLineWidth(.45); c.circle(rx, yc - .9 * mm, .75 * mm, stroke=1, fill=0)
+    c.restoreState()
+
+
+def set_mark(c, x, y, god):
+    """Знак доповнення «Пробудження Знамен»: золотий прапорець із роздвоєним краєм на древку (на сувої праворуч)."""
+    from design import path_poly, lin_grad
+    bx, by = P(x, y, BANNER[1] + 95, BANNER[2] + 8)
+    s = 1.2 * mm; acc = THEME.get(god, {}).get('acc', '#f0c860')
+    c.saveState()
+    c.setStrokeColor(H('#3a2408')); c.setLineWidth(.9); c.line(bx - 1.6 * s, by - 2.2 * s, bx - 1.6 * s, by + 2.4 * s)
+    c.setStrokeColor(H('#e8b84a')); c.setLineWidth(.45); c.line(bx - 1.6 * s, by - 2.2 * s, bx - 1.6 * s, by + 2.4 * s)
+    flag = [(bx - 1.5 * s, by + 2.2 * s), (bx + 2.0 * s, by + 2.2 * s), (bx + 1.1 * s, by + 1.1 * s),
+            (bx + 2.0 * s, by), (bx - 1.5 * s, by)]
+    c.setFillColor(H('#3a2408')); c.drawPath(path_poly(c, [(px + .18 * s, py - .18 * s) for px, py in flag]), stroke=0, fill=1)
+    lin_grad(c, path_poly(c, flag), bx, by + 2.2 * s, bx, by, ['#fff1b0', acc, '#a8701a'])
+    c.setFillColor(H('#fff6c8')); c.circle(bx - 1.6 * s, by + 2.6 * s, .38 * s, stroke=0, fill=1)
+    c.restoreState()
 
 
 def draw_god(c, x, y, god):
