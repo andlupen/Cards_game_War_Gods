@@ -271,3 +271,5 @@
 - 2026-12-04: постійна адреса https://play.bannersofgods.com (домен bannersofgods.com у Cloudflare користувача). Іменований тунель viyna-bohiv (id f92ba38d…), файли /root/viyna_bohiv/cf/{cert.pem,tunnel.json,config.yml} chmod 600; служба viyna-bohiv-tunnel тепер 'tunnel run'. viyna.env: WEBAPP_URL. Старий quick tunnel вимкнено; бекап юніта /root/viyna-bohiv-tunnel.service.bak_*.
 
 - 2026-12-04: друковані правила оновлено: правило Броні (проходить лише Атака > N) у make_dovidnyk, make_extras, make_guide, util_cards; назва «ЗНАМЕНА» на обкладинці (make_intro, make_intro2) і в design.draw_back. Перегенеровано 0_DRUKUIEMO, 12_dovidnyk, znaiomstvo, outR/8–10; deliver/viyna_bohiv_pamyatky_onovleni.pdf — 1 аркуш пам'яток замість передруку всіх карт. HP у друці лишається 25 (класика: 2 знамена).
+
+- 2026-12-04: рамки рідкостей переписано (make_rare_frames.py): Р — срібло, Л — золото з легкою фольгою, для 4 богів і нейтральних (bronze_r/_l — нові). Пергамент, плашка типу, сувій, вишиванка, самоцвіт, атака, щит — рідні. Мортесса Р світліша. Бекап старих: _tmp/frames_bak/. Онлайн-картинки 86 нагород Р/Л перегенеровано (ще не на сервері).

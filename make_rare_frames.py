@@ -1,38 +1,50 @@
-"""Тимчасові рамки для рідкісних (срібло) та суперрідкісних (золото + фольга) карт.
-Перефарбовує лише зовнішній орнамент; плашки назви, типу, тексту і самоцвіти лишаються рідними."""
+"""Рамки рідкостей: Р — срібло, Л — золото з легкою фольгою. Перефарбовує лише метал і дерево орнаменту;
+пергамент тексту, плашку типу, сувій назви, вишиванку, самоцвіт мани, атаку й щит лишає рідними.
+Для 4 богів і нейтральних (bronze). Координати зон — у системі рамки 1728×2420 (frames/*.json)."""
 import json, numpy as np
 from PIL import Image, ImageDraw, ImageFilter
-GODS = ['yasna', 'morana', 'vovkun', 'zoryan']
+NAMES = ['yasna', 'morana', 'vovkun', 'zoryan', 'bronze']
+
+
 def mask_for(z, size):
     W, H = size; sx = W / z['W']; sy = H / z['H']
     m = Image.new('L', size, 255); d = ImageDraw.Draw(m)
-    a = z['art']; d.rectangle([a[0]*sx-20, a[1]*sy-20, a[2]*sx+20, a[3]*sy+20], 0)
-    t = z['text']; d.rectangle([t[0]*sx-10, (z['typebar'][2]-70)*sy, t[2]*sx+10, t[3]*sy+10], 0)
-    b = z['banner']; d.rectangle([b[0]*sx-10, (b[2]-80)*sy, b[1]*sx+10, (b[2]+80)*sy], 0)
-    for k, r in (('gem', 150), ('atk', 140), ('shield', 140)):
-        cx, cy = z[k]; d.ellipse([cx*sx-r*sx, cy*sy-r*sy, cx*sx+r*sx, cy*sy+r*sy], 0)
-    return m.filter(ImageFilter.GaussianBlur(6))
+    R = lambda x0, y0, x1, y1: d.rectangle([x0 * sx, y0 * sy, x1 * sx, y1 * sy], 0)
+    a = z['art']; R(a[0] - 25, a[1] - 25, a[2] + 25, a[3] + 25)                 # вікно ілюстрації
+    t = z['text']; R(t[0] - 125, t[1] - 100, t[2] + 125, t[3] + 105)              # пергамент тексту
+    ty = z['typebar'][2]; R(t[0] - 150, ty - 95, t[2] + 150, ty + 95)              # плашка типу/назви
+    b = z['banner']; R(b[0] - 20, b[2] - 120, b[1] + 230, b[2] + 120)              # сувій угорі
+    R(330, 2160, 1400, 2310)                                                       # вишиванка внизу
+    for k, r in (('gem', 175), ('atk', 165), ('shield', 165)):
+        cx, cy = z[k]; d.ellipse([(cx - r) * sx, (cy - r) * sy, (cx + r) * sx, (cy + r) * sy], 0)
+    return m.filter(ImageFilter.GaussianBlur(4))
+
+
 def ramp(lum, stops):
     xs = np.array([s[0] for s in stops]); out = np.zeros(lum.shape + (3,))
     for i in range(3): out[..., i] = np.interp(lum, xs, [s[1][i] for s in stops])
     return out
-SILVER = [(0, (14, 18, 28)), (.35, (70, 82, 104)), (.65, (168, 182, 206)), (.9, (232, 240, 252)), (1, (255, 255, 255))]
-GOLD = [(0, (26, 12, 2)), (.3, (110, 58, 8)), (.6, (214, 150, 36)), (.85, (255, 222, 120)), (1, (255, 250, 220))]
-for g in GODS:
-    z = json.load(open(f'frames/{g}.json')); im = Image.open(f'frames/{g}.png').convert('RGBA')
-    a = np.asarray(im).astype(float); rgb = a[..., :3] / 255
-    lum = (rgb @ [.299, .587, .114])
-    lum = np.clip((lum - .08) / .84, 0, 1) ** .9
-    m = np.asarray(mask_for(z, im.size)).astype(float)[..., None] / 255
-    H, W = lum.shape; yy, xx = np.mgrid[0:H, 0:W]
-    for tag, stops, keep in (('r', SILVER, .12), ('l', GOLD, .10)):
-        col = ramp(lum, stops)
-        if tag == 'l':  # голографічна фольга: діагональні веселкові смуги
-            ph = (xx + yy) / (W + H) * 6 * np.pi
-            foil = np.stack([np.sin(ph), np.sin(ph + 2.1), np.sin(ph + 4.2)], -1) * 18
-            col = col + foil * (lum[..., None] ** 1.5)
-        new = np.clip(col * (1 - keep) + a[..., :3] * keep, 0, 255)
-        out = a.copy(); out[..., :3] = a[..., :3] * (1 - m) + new * m
-        Image.fromarray(out.astype('uint8'), 'RGBA').save(f'frames/{g}_{tag}.png')
-        json.dump(z, open(f'frames/{g}_{tag}.json', 'w'))
-print('ok')
+
+
+SILVER = [(0, (12, 15, 24)), (.3, (52, 62, 82)), (.6, (150, 164, 190)), (.85, (222, 232, 248)), (1, (255, 255, 255))]
+GOLD = [(0, (20, 10, 2)), (.3, (92, 50, 8)), (.58, (200, 140, 34)), (.82, (250, 214, 110)), (1, (255, 248, 214))]
+
+if __name__ == '__main__':
+    for g in NAMES:
+        z = json.load(open(f'frames/{g}.json')); im = Image.open(f'frames/{g}.png').convert('RGBA')
+        a = np.asarray(im).astype(float); rgb = a[..., :3] / 255
+        lum = np.clip((rgb @ [.299, .587, .114] - .06) / .86, 0, 1) ** .95
+        m = np.asarray(mask_for(z, im.size)).astype(float)[..., None] / 255
+        H, W = lum.shape; yy, xx = np.mgrid[0:H, 0:W]
+        for tag, stops, keep in (('r', SILVER, .14), ('l', GOLD, .12)):
+            # Мортесса й так сріблясто-синя: її срібло світліше (місячне), щоб Р відрізнялась від звичайної
+            col = ramp(lum ** (.62 if (g, tag) == ('morana', 'r') else 1), stops)
+            if tag == 'l':      # тонка фольга лише на світлих гранях орнаменту
+                ph = (xx + yy) / (W + H) * 5 * np.pi
+                foil = np.stack([np.sin(ph), np.sin(ph + 2.1), np.sin(ph + 4.2)], -1) * 12
+                col = col + foil * (lum[..., None] ** 2.2)
+            new = np.clip(col * (1 - keep) + a[..., :3] * keep, 0, 255)
+            out = a.copy(); out[..., :3] = a[..., :3] * (1 - m) + new * m
+            Image.fromarray(out.astype('uint8'), 'RGBA').save(f'frames/{g}_{tag}.png', optimize=True)
+            json.dump(z, open(f'frames/{g}_{tag}.json', 'w'))
+    print('ok')
