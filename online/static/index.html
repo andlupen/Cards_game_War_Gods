@@ -671,8 +671,8 @@ function deckBuilder() {
     const mine = ((PROF && PROF.coll) || []).filter(id => CAT.cards[id] && (CAT.cards[id].god === deck.god || CAT.cards[id].god === 'Нейтральні'));
     deck.rewards = deck.rewards.filter(id => mine.includes(id));
     if (mine.length) {
-      h += `<h2>3. Нагороди зі Скарбниці</h2><div class="mute" style="margin-bottom:6px">Додайте до ${DK().other} нагород і ${DK().leg} легендарн${DK().leg > 1 ? 'і' : 'у'} (★★) — замість кожної відкладете одну карту знамен (${deck.rewards.length} вибрано).</div><div class="grid cardgrid">`;
-      mine.forEach(id => h += `<img src="${img(id)}" class="rw ${deck.rewards.includes(id) ? 'on' : ''}" onclick="toggleReward('${id}')" loading="lazy">`);
+      h += `<h2>3. Нагороди зі Скарбниці</h2><div class="mute" style="margin-bottom:6px">Затисніть карту, щоб прочитати її з поясненнями. Додайте до ${DK().other} нагород і ${DK().leg} легендарн${DK().leg > 1 ? 'і' : 'у'} (★★) — замість кожної відкладете одну карту знамен (${deck.rewards.length} вибрано).</div><div class="grid cardgrid">`;
+      mine.forEach(id => h += `<img src="${img(id)}" class="rw ${deck.rewards.includes(id) ? 'on' : ''}" data-id="${id}" onclick="toggleReward('${id}')" loading="lazy">`);
       h += '</div>';
     }
     const cards = deck.packs.flatMap(k => CAT.packs[k].cards);
@@ -687,7 +687,8 @@ function pickGod(g) { if (deck.god !== g) deck = {god: g, packs: [], aside: [], 
 function pickPack(k) { const i = deck.packs.indexOf(k); if (i >= 0) deck.packs.splice(i, 1); else deck.packs.push(k); deck.aside = []; renderLobby(); haptic(); }
 function toggleAside(i, need) { const j = deck.aside.indexOf(i); if (j >= 0) deck.aside.splice(j, 1); else if (deck.aside.length < need) deck.aside.push(i); renderLobby(); }
 function ready() { sendm({t: 'deck', god: deck.god, packs: deck.packs, aside: deck.aside, rewards: deck.rewards}); haptic('medium'); }
-function toggleReward(id) {
+function toggleReward(id, fromInfo) {
+  if (!fromInfo && Date.now() - (window.__lpDone || 0) < 700) return;   // це було довге натискання, а не вибір
   const j = deck.rewards.indexOf(id);
   if (j >= 0) deck.rewards.splice(j, 1);
   else {
@@ -923,6 +924,17 @@ function guide(tab) {
   ov.classList.add('on'); ov.onclick = e => { if (e.target === ov) closeOv(); };
 }
 
+// ---- довге натискання на нагороду: велика карта + пояснення вмінь з її тексту + кнопка вибору
+function rewardInfo(id) {
+  const c = CAT.cards[id]; if (!c) return;
+  const txt = c.text || '';
+  const rows = Object.keys(HELP).filter(k => txt.includes(k))
+    .map(k => `<div class="row">${kwIcon(k)}<div><b>${esc(k)}</b> — ${HELP[k]}</div></div>`).join('');
+  const on = deck.rewards.includes(id);
+  zoom(id, `<button onclick="closeOv();toggleReward('${id}',true)">${on ? 'Прибрати з колоди' : 'Додати в колоду'}</button>`);
+  if (rows) $('ov').querySelector('.btns').insertAdjacentHTML('beforebegin', `<div class="minfo">${rows}</div>`);
+  haptic('medium');
+}
 // ---- довге натискання на істоту: велика карта + поточні показники + пояснення
 function minionInfo(uid) {
   const m = findMinion(S, uid); if (!m) return;
@@ -948,15 +960,16 @@ function minionInfo(uid) {
   let t = null, x0 = 0, y0 = 0;
   const stop = () => { clearTimeout(t); t = null; };
   document.addEventListener('pointerdown', e => {
-    const el = e.target.closest && e.target.closest('.mn, #hand .hc'); if (!el) return;
+    const el = e.target.closest && e.target.closest('.mn, #hand .hc, img.rw'); if (!el) return;
     x0 = e.clientX; y0 = e.clientY; stop();
     t = setTimeout(() => { t = null; window.__lpDone = Date.now();
+      if (el.classList.contains('rw')) { rewardInfo(el.dataset.id); return; }
       if (el.classList.contains('hc')) { clickCard(+el.dataset.i, el.dataset.echo === '1'); haptic('medium'); }
       else minionInfo(+el.dataset.uid); }, 450);
   });
   document.addEventListener('pointermove', e => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) stop(); });
   ['pointerup', 'pointercancel', 'scroll'].forEach(ev => document.addEventListener(ev, stop, true));
-  document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.mn, #hand .hc')) e.preventDefault(); });
+  document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.mn, #hand .hc, img.rw')) e.preventDefault(); });
 })();
 function findMinion(st, uid) { if (!st) return null; for (const s of [st.me, st.opp]) for (const m of s.board) if (m.uid === uid) return m; return null; }
 function myTurn() { return S && S.phase === 'play' && S.active === S.you; }
