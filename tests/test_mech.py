@@ -451,6 +451,23 @@ def t_target_text():
     check('Онлайн: тип цілі відповідає тексту карт', not odd, ' | '.join(odd[:15]) + (f' …(+{len(odd)-15})' if len(odd) > 15 else ''))
 
 
+def t_turret():
+    """Вежа-самостріл: наприкінці свого ходу б'є 1 випадкову ворожу істоту, свою — ні; без ворогів нічого не робить."""
+    import rares
+    T = next(c for c in rares.RARES if c['name'] == 'Вежа-самостріл')
+    g, p1, p2 = game()
+    tw = put(g, p1, T)
+    g.end_turn(p1)
+    check('Вежа: без ворожих істот — без помилок', tw.hp == 4 and p2.hp == E.HERO_HP)
+    f = put(g, p1, vanilla(1, 3, 'Свій'))
+    e1 = put(g, p2, vanilla(1, 3, 'В1')); e2 = put(g, p2, vanilla(1, 3, 'В2'))
+    g.end_turn(p1)
+    check('Вежа: рівно 1 пошкодження одній ворожій істоті', sorted([e1.hp, e2.hp]) == [2, 3] and f.hp == 3 and tw.hp == 4,
+          f'{e1.hp} {e2.hp} {f.hp}')
+    g.end_turn(p2)
+    check('Вежа: у хід суперника не стріляє', sorted([e1.hp, e2.hp]) == [2, 3])
+
+
 for n, f in list(globals().items()):
     if n.startswith('t_') and callable(f):
         run(n, f)

@@ -563,6 +563,11 @@ rc('Селестор', 'Л', 'Зорепад', 'spell', 9,
 for _c in R[W3_START:]:
     _c['wave'] = 3
 
+# 2026-12-04: окремо від хвиль — нова нейтральна нагорода
+rc(NEU, 'Р', 'Вежа-самостріл', 'creature', 3, 1, 4, [],
+   'Наприкінці вашого ходу: завдайте 1 пошкодження випадковій ворожій істоті.', 'Конструкт',
+   eot=lambda g, p, m: (lambda es: g.damage(p, g.rng.choice(es), 1, src=m) if es else None)(enemies(g, p)))
+
 
 _cnt = {}
 for c in R:
