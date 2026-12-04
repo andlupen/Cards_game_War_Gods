@@ -14,7 +14,6 @@ frames/
 art_cache/
 art_jpg/
 art_gen/
-art/
 art_bing/_tmp/
 art_bing/*.jpg
 deliver/*.zip
