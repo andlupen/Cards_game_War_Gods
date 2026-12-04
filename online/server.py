@@ -108,6 +108,41 @@ DECK_LIMIT = {'Л': G.DECK['leg']}    # у колоді: легендарних 
 DECK_MAX_OTHER = G.DECK['other']
 
 
+BOT_UID, BOT_NAME = 'bot', "Комп'ютер"
+BOT_CHEST_EVERY = 5      # скриня за кожну 5-ту перемогу над комп'ютером (менше, ніж у грі з людиною)
+_bot_col = False
+
+
+def ensure_bot_col(con):
+    global _bot_col
+    if not _bot_col:
+        try:
+            con.execute('ALTER TABLE profile ADD COLUMN bot_wins INTEGER NOT NULL DEFAULT 0')
+        except sqlite3.OperationalError:
+            pass
+        _bot_col = True
+
+
+def is_bot_room(room):
+    return any(s['uid'] == BOT_UID for s in room.seats)
+
+
+def bot_deck(room):
+    """Колода комп'ютера: інший бог, знамена не перетинаються з людськими."""
+    human = [s['deck'] for s in room.seats if s['uid'] != BOT_UID and s.get('deck')]
+    taken_g = {d['god'] for d in human}
+    taken_p = {p for d in human for p in d['packs']}
+    import itertools
+    opts = []
+    for god in G.C.GODS:
+        if god in taken_g:
+            continue
+        pool = [p for p in G.packs_of(god) + G.neutral_packs() if p not in taken_p]
+        opts += [(god, list(c)) for c in itertools.combinations(pool, G.DECK['packs']) if G.deck_ok(god, list(c))]
+    god, packs = random.choice(opts)
+    return {'god': god, 'packs': packs, 'cards': random.sample(G.deck_cards(packs), G.DECK_SIZE)}
+
+
 def owned(con, uid):
     return {r[0] for r in con.execute('SELECT card FROM coll WHERE uid=? AND card IS NOT NULL', (uid,))}
 
@@ -121,6 +156,18 @@ def draw_reward(con, uid, god, why, rng=random):
 
 def award(room, m):
     """Після партії: оновити перемоги/серії обох гравців і видати скрині."""
+    if is_bot_room(room):          # гра з комп'ютером: окремий лічильник, серії не чіпаємо
+        with db() as con:
+            ensure_bot_col(con)
+            for i, s in enumerate(room.seats):
+                if s['uid'] == BOT_UID or m.winner != i:
+                    continue
+                con.execute('INSERT INTO profile(uid) VALUES (?) ON CONFLICT(uid) DO NOTHING', (s['uid'],))
+                con.execute('UPDATE profile SET bot_wins = bot_wins + 1 WHERE uid=?', (s['uid'],))
+                bw = con.execute('SELECT bot_wins FROM profile WHERE uid=?', (s['uid'],)).fetchone()[0]
+                if bw % BOT_CHEST_EVERY == 0:
+                    draw_reward(con, s['uid'], m.players[i].god, f"{bw}-та перемога над комп'ютером")
+        return
     with db() as con:
         for i in range(2):
             uid, god = room.seats[i]['uid'], m.players[i].god
@@ -148,9 +195,11 @@ def award(room, m):
 def profile(uid):
     try:
         with db() as con:
-            wins, streak = con.execute('SELECT wins, streak FROM profile WHERE uid=?', (uid,)).fetchone() or (0, 0)
+            ensure_bot_col(con)
+            wins, streak, bw = con.execute('SELECT wins, streak, bot_wins FROM profile WHERE uid=?', (uid,)).fetchone() or (0, 0, 0)
             rows = con.execute('SELECT rowid, card, why, opened FROM coll WHERE uid=? ORDER BY rowid', (uid,)).fetchall()
         return {'wins': wins, 'streak': streak, 'next': CHEST_EVERY - wins % CHEST_EVERY,
+                'bot_wins': bw, 'bot_next': BOT_CHEST_EVERY - bw % BOT_CHEST_EVERY,
                 'coll': [r[1] for r in rows if r[1]],
                 'new': [{'id': r[0], 'card': r[1], 'why': r[2]} for r in rows if not r[3]]}
     except Exception as e:
@@ -247,7 +296,8 @@ def lobby_view(room, uid):
             'seats': [{'name': s['name'], 'ready': bool(s.get('deck')),
                        'god': s['deck']['god'] if s.get('deck') else None,
                        'packs': s['deck']['packs'] if s.get('deck') else None,
-                       'online': bool(room.socks.get(s['uid']))} for s in room.seats],
+                       'online': s['uid'] == BOT_UID or bool(room.socks.get(s['uid'])), 'bot': s['uid'] == BOT_UID}
+                      for s in room.seats],
             'taken_gods': taken_gods, 'taken_packs': taken_packs,
             'score': chronicle(room) if len(room.seats) == 2 else [0, 0],
             'in_match': room.match is not None, 'prof': profile(uid)}
@@ -285,6 +335,61 @@ def start_match(room):
     room.recorded = False
 
 
+def after_action(room):
+    m = room.match
+    if m and m.phase == 'over' and not getattr(room, 'recorded', False):
+        room.recorded = True
+        record(room, m)
+        try:
+            award(room, m)
+        except Exception as e:
+            print('award error:', type(e).__name__, e, flush=True)
+
+
+def bot_drive(room):
+    """Якщо в кімнаті комп'ютер і зараз його черга — запустити його хід (окремою задачею, з паузами)."""
+    if not is_bot_room(room) or not room.match or room.match.phase == 'over':
+        return
+    t = getattr(room, 'bot_task', None)
+    if t and not t.done():
+        return
+    room.bot_task = asyncio.create_task(_bot_loop(room))
+
+
+async def _bot_loop(room):
+    try:
+        bs = room.seat_of(BOT_UID)
+        m = room.match
+        if m.phase == 'mulligan':
+            await asyncio.sleep(0.8)
+            async with LOCK:
+                if room.match is m and m.phase == 'mulligan' and not m.mull_done[bs]:
+                    m.bot_mulligan(bs)
+                    await push(room)
+        while room.match is m and m.phase == 'play' and m.active_seat() == bs:
+            await asyncio.sleep(1.4)                       # даємо людині побачити початок ходу
+            for st in range(m.BOT_STAGES):
+                async with LOCK:
+                    if room.match is not m or m.phase != 'play' or m.active_seat() != bs:
+                        break
+                    n0 = m.fx_n + len(m.g.lines)
+                    m.bot_step(bs, st)
+                    after_action(room)
+                    changed = m.fx_n + len(m.g.lines) != n0
+                    await push(room)
+                if changed:
+                    await asyncio.sleep(1.8 if st in (2, 5) else 1.2)
+    except Exception as e:
+        print('bot error:', type(e).__name__, e, flush=True)
+        try:
+            async with LOCK:
+                if room.match and room.match.phase == 'play' and room.match.active_seat() == room.seat_of(BOT_UID):
+                    room.match.end_turn(room.seat_of(BOT_UID))
+                    await push(room)
+        except Exception:
+            pass
+
+
 async def handle(room, uid, msg, ws):
     t = msg.get('t')
     seat = room.seat_of(uid)
@@ -317,6 +422,9 @@ async def handle(room, uid, msg, ws):
         cards = [c for i, c in enumerate(base) if i not in set(aside)] + rew
         room.seats[seat]['deck'] = {'god': god, 'packs': packs, 'cards': cards}
         room.match = None
+        bseat = room.seat_of(BOT_UID)
+        if bseat is not None:
+            room.seats[bseat]['deck'] = bot_deck(room)
         if len(room.seats) == 2 and all(s.get('deck') for s in room.seats):
             start_match(room)
     elif t == 'undeck':
@@ -347,17 +455,15 @@ async def handle(room, uid, msg, ws):
             m.concede(seat)
         else:
             raise ValueError('Невідома дія')
-        if m.phase == 'over' and not getattr(room, 'recorded', False):
-            room.recorded = True
-            record(room, m)
-            try:
-                award(room, m)
-            except Exception as e:
-                print('award error:', type(e).__name__, e, flush=True)
+        after_action(room)
     elif t == 'rematch':
         if not room.match or room.match.phase != 'over':
             raise ValueError('Партія ще йде')
         room.rematch.add(uid)
+        if is_bot_room(room):
+            room.rematch.add(BOT_UID)
+            bs = room.seat_of(BOT_UID)
+            room.seats[bs]['deck'] = bot_deck(room)        # щоразу новий бог і знамена комп'ютера
         if len(room.rematch) == 2:
             start_match(room)
     elif t == 'newdecks':
@@ -366,12 +472,27 @@ async def handle(room, uid, msg, ws):
         room.match = None
         for s in room.seats:
             s['deck'] = None
+    elif t == 'bot':
+        if room.match and room.match.phase != 'over':
+            raise ValueError('Партія вже йде')
+        if len(room.seats) != 1:
+            raise ValueError('У кімнаті вже двоє')
+        room.seats.append({'uid': BOT_UID, 'name': BOT_NAME, 'deck': None})
+        if room.seats[0].get('deck'):
+            room.seats[1]['deck'] = bot_deck(room)
+            start_match(room)
+    elif t == 'nobot':
+        if room.match and room.match.phase != 'over':
+            raise ValueError('Партія ще йде')
+        room.seats = [s for s in room.seats if s['uid'] != BOT_UID]
+        room.match = None
     elif t == 'ping':
         await send(ws, {'t': 'pong'})
         return
     elif t == 'opened':
         mark_opened(uid, msg.get('ids') or [])
     await push(room)
+    bot_drive(room)
 
 
 # ------------------------------------------------------------------ адмін-панель
@@ -405,6 +526,7 @@ async def admin_stats(body: dict):
                 r['wins'] += 1; gs['wins'] += 1
     for u in list(pl) + list(prof):
         rec(u)
+    P.pop(BOT_UID, None)
     out = []
     for u, r in P.items():
         info = pl.get(u, {})

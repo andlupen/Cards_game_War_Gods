@@ -471,6 +471,47 @@ class Match:
             g.start_turn(p.opp)
         self._guard(go)
 
+    # ---- комп'ютерний суперник: хід по етапах (сервер робить паузи між ними, щоб людина бачила дії)
+    BOT_STAGES = 7
+
+    def bot_mulligan(self, seat):
+        p = self.P(seat)
+        self.mulligan(seat, [i for i, c in enumerate(p.hand) if c['cost'] >= 5])
+
+    def bot_step(self, seat, stage):
+        """0 карти · 1 сила (Ферон) · 2 атаки · 3 карти · 4 сила · 5 атаки · 6 кінець ходу. Логіка — ШІ симулятора (sim.py)."""
+        self._need_turn(seat)
+        g, p = self.g, self.P(seat)
+        if stage >= 6:
+            self.end_turn(seat)
+            return
+        orig_ma, orig_ha = g.minion_attack, g.hero_attack
+
+        def ma(pp, a, t):           # удари ШІ теж показуємо анімацією
+            g.last_target = t
+            auid = a.uid
+            try:
+                orig_ma(pp, a, t)
+            finally:
+                self._fx({'kind': 'minion', 'uid': auid}, self._tref(g.last_target))
+
+        def ha(pp, t):
+            self._fx({'kind': 'hero', 'seat': seat}, self._tref(t))
+            orig_ha(pp, t)
+
+        def go():
+            if stage in (0, 3):
+                S.play_phase(g, p)
+            elif stage == 1 and p.god == 'Ферон' or stage == 4:
+                S.use_power(g, p)
+            elif stage in (2, 5):
+                S.attack_phase(g, p)
+        g.minion_attack, g.hero_attack = ma, ha
+        try:
+            self._guard(go)
+        finally:
+            del g.minion_attack, g.hero_attack
+
     def concede(self, seat):
         if self.phase == 'over':
             return

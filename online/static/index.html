@@ -514,7 +514,8 @@ function renderLobby() {
   } else h += deckBuilder();
   $('lobbybody').innerHTML = h;
   let b = '';
-  if (L.seats.length < 2) b += `<button onclick="invite()">Запросити суперника</button>`;
+  if (L.seats.length < 2) b += `<button onclick="invite()">Запросити суперника</button><button class="ghost" onclick="sendm({t:'bot'})">🤖 Грати з комп'ютером</button>`;
+  if (other && other.bot && !L.in_match) b += `<button class="ghost" onclick="sendm({t:'nobot'})">Прибрати комп'ютера</button>`;
   if (mine && mine.ready) b += `<button class="ghost" onclick="sendm({t:'undeck'})">Змінити колоду</button>`;
   else b += `<button id="readybtn" onclick="ready()" ${deck.god && deck.packs.length === DK().packs ? '' : 'disabled'}>Готово</button>`;
   $('lobbybar').innerHTML = b;
@@ -523,6 +524,7 @@ function profHtml() {
   if (!PROF) return '';
   const st = PROF.streak > 0 ? `серія +${PROF.streak}` : PROF.streak < 0 ? `серія ${PROF.streak}` : '';
   return `<div class="prof"><span>🏆 Перемог: ${PROF.wins}</span><span>До скрині: ${PROF.next}</span>${st ? `<span>${st}</span>` : ''}
+    ${PROF.bot_wins ? `<span title="Перемоги над комп'ютером: скриня за кожну 5-ту">🤖 ${PROF.bot_wins} · до скрині ${PROF.bot_next}</span>` : ''}
     <span onclick="collection()" style="cursor:pointer">📜 Скарбниця ${PROF.coll.length}/${CAT && CAT.rewards ? Object.values(CAT.rewards).flat().length : 132}</span></div>`;
 }
 function collection() {
@@ -1175,7 +1177,17 @@ function applyTargets() {
 }
 function isTarget(t) { return sel && sel.targets.some(x => x.kind === t.kind && (t.kind === 'hero' ? x.seat === t.seat : x.uid === t.uid)); }
 function cancelTarget() { sel = null; $('banner').classList.remove('on'); $('cancelbtn').classList.remove('on'); document.querySelectorAll('.tgt,.sel').forEach(e => e.classList.remove('tgt', 'sel')); }
+// шкода у свою ціль («будь-якій цілі»): дозволено, але перепитуємо — частіше це випадковий дотик
+function ownHarm(s, t) {
+  const own = t.kind === 'hero' ? t.seat === S.me.seat : S.me.board.some(m => m.uid === t.uid);
+  if (!own) return false;
+  if (s.kind === 'power') return S.me.power.target === 'any';
+  if (s.kind !== 'play') return false;
+  const c = (s.echo ? S.me.echo : S.me.hand)[s.i];
+  return !!c && c.target === 'any' && /пошкодж/i.test(c.text || '');
+}
 function fire(t) {
+  if (ownHarm(sel, t) && !confirm(t.kind === 'hero' ? 'Завдати шкоди своєму богові?' : 'Завдати шкоди своїй істоті?')) return;
   const s = sel; cancelTarget();
   if (s.kind === 'play') act('play', {i: s.i, echo: s.echo, target: t});
   else if (s.kind === 'attack') act('attack', {uid: s.uid, target: t});
