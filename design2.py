@@ -474,6 +474,8 @@ REMIND_LONG = [
 def reminders_long(txt):
     out = [r for k, r in REMIND_LONG if k in txt]
     lim = 2 if len(txt) <= 45 else (1 if len(txt) <= 75 else 0)
+    if lim == 0 and 'Борг' in txt:      # Борг — нове слово, пояснюємо завжди, хай і коротко
+        return ['Борг: на 3 мітках істота переходить до вас.']
     return out[:lim]
 
 
