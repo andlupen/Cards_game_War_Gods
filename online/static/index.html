@@ -395,8 +395,9 @@ const DK = () => (CAT && CAT.deck) || {packs: 2, size: 30, leg: 1, other: 3, hp:
 let PROF = null, chestQ = [], chestDone = [], ADMIN = false, RECON = false, everOpen = false;
 let mullSel = new Set();
 const $ = id => document.getElementById(id);
-const img = id => `/static/cards/${String(id).replace('GOD:', 'GOD_')}.webp`;
-const art = id => `/static/art/${String(id).replace('GOD:', 'GOD_')}.webp`;
+const ASSET_V = 2;   // збільшуйте після оновлення картинок — обходить кеш Cloudflare і браузера
+const img = id => `/static/cards/${String(id).replace('GOD:', 'GOD_')}.webp?v=${ASSET_V}`;
+const art = id => `/static/art/${String(id).replace('GOD:', 'GOD_')}.webp?v=${ASSET_V}`;
 // «обличчя» колоди: найдорожча істота знамена
 const packFace = k => { const ids = CAT.packs[k].cards, cr = ids.filter(i => CAT.cards[i] && CAT.cards[i].type === 'creature');
   return (cr.length ? cr : ids).reduce((a, b) => (CAT.cards[b].cost > CAT.cards[a].cost ? b : a)); };
