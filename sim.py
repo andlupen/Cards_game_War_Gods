@@ -43,7 +43,7 @@ def use_power(g, p):
             return
         p.mana -= cost; p.power_used = True
         g.log(f"  {p.name}: сила «Жнива душ»")
-        g.hit_hero(p, 2); g.draw(p)
+        g.hit_hero(p, 1); g.draw(p)
     elif god == 'Ферон':
         f = [m for m in friends(g, p)]
         if not f:

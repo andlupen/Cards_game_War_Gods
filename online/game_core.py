@@ -460,7 +460,7 @@ class Match:
             if p.god == 'Аурелія':
                 g.summon(p, C.TOKENS['Вартовий'], token=True)
             elif p.god == 'Мортесса':
-                g.hit_hero(p, 2)
+                g.hit_hero(p, 1)
                 g.draw(p)
             elif p.god == 'Ферон':
                 f = [m for m in p.board if not m.dead]
