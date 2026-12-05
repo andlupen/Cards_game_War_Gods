@@ -243,7 +243,7 @@ def draw_god(c, x, y, god):
              tx, y + 11.4 * mm, tw, 10 * mm, 8.6, align=0)
     c.setFillColor(_rgba(LIGHT, .75)); c.setFont('Phil-I', 5.6)
     if 'Борг' in G['power_text']:       # нове слово — коротке пояснення під текстом сили
-        c.drawString(tx, y + 10.0 * mm, 'Борг: на 3 мітках істота стає вашою.')
+        c.drawString(tx, y + 10.0 * mm, 'Борг: 3 мітки (Атака 5+ — 4) — ваша.')
     c.drawCentredString(x + CW / 2, y + 6.4 * mm, 'Божественна сила · 1 раз за хід')
 
     # здоров'я бога
