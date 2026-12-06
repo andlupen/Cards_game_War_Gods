@@ -22,6 +22,10 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 import game_core as G
+import forge
+import quests
+
+quests.install(G.Match)      # лічильники щоденних завдань (збоку від рушія)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BOT_TOKEN = os.environ.get('BOT_TOKEN', '')
@@ -77,7 +81,7 @@ def catalog():
     rewards = {g: [c['id'] for c in G.REWARDS if c['god'] == g] for g in list(G.C.GODS) + [G.NEU]}
     gods = {g: {'power': v['power'], 'power_cost': v['power_cost'], 'power_text': v.get('power_text', '')}
             for g, v in G.C.GODS.items()}
-    return {'packs': packs, 'cards': cards, 'gods': gods, 'rewards': rewards, 'deck': G.DECK}
+    return {'packs': packs, 'cards': cards, 'gods': gods, 'rewards': rewards, 'deck': G.DECK, 'forge': forge.config()}
 
 
 CATALOG = catalog()
@@ -94,6 +98,7 @@ def db():
     con.execute('CREATE TABLE IF NOT EXISTS games(ts REAL, room TEXT, p0 TEXT, p1 TEXT, g0 TEXT, g1 TEXT, winner INTEGER, turns INTEGER)')
     con.execute('CREATE TABLE IF NOT EXISTS profile(uid TEXT PRIMARY KEY, wins INTEGER NOT NULL DEFAULT 0, streak INTEGER NOT NULL DEFAULT 0)')
     con.execute('CREATE TABLE IF NOT EXISTS coll(uid TEXT, card TEXT, why TEXT, ts REAL, opened INTEGER NOT NULL DEFAULT 0)')
+    quests.init_db(con)
     con.execute('CREATE TABLE IF NOT EXISTS players(uid TEXT PRIMARY KEY, name TEXT, first_seen REAL, last_seen REAL, visits INTEGER NOT NULL DEFAULT 0)')
     return con
 
@@ -138,6 +143,14 @@ def ensure_bot_col(con):
         _bot_col = True
 
 
+def credit(con, uid):
+    """Скільки завдань гравець виконав за весь час: кожне рахується як +1 перемога до скрині."""
+    try:
+        return con.execute('SELECT COUNT(*) FROM quests WHERE uid=? AND done=1', (uid,)).fetchone()[0]
+    except sqlite3.OperationalError:
+        return 0
+
+
 def is_bot_room(room):
     return any(s['uid'] == BOT_UID for s in room.seats)
 
@@ -145,6 +158,10 @@ def is_bot_room(room):
 def bot_deck(room):
     """Колода комп'ютера: інший бог, знамена не перетинаються з людськими."""
     human = [s['deck'] for s in room.seats if s['uid'] != BOT_UID and s.get('deck')]
+    if room.mode == 'forge':        # Кузня колод: будь-який інший бог і розумно зібрана колода з 30 карт
+        gods = [g for g in G.C.GODS if g not in {d['god'] for d in human}] or list(G.C.GODS)
+        god = random.choice(gods)
+        return {'god': god, 'packs': [], 'cards': forge.autofill(god)}
     taken_g = {d['god'] for d in human}
     taken_p = {p for d in human for p in d['packs']}
     import itertools
@@ -188,12 +205,13 @@ def award(room, m):
             uid, god = room.seats[i]['uid'], m.players[i].god
             row = con.execute('SELECT wins, streak FROM profile WHERE uid=?', (uid,)).fetchone() or (0, 0)
             wins, streak = row
+            cr = credit(con, uid)
             whys = []
             if m.winner == i:
                 wins += 1
                 streak = streak + 1 if streak > 0 else 1
-                if wins % CHEST_EVERY == 0:
-                    whys.append(f'{wins}-та перемога')
+                if (wins + cr) % CHEST_EVERY == 0:
+                    whys.append(f'{wins}-та перемога' if not cr else 'Скриня за перемоги й завдання')
                 if streak % STREAK_WIN == 0:
                     whys.append(f"{streak} {'перемоги' if streak % 10 in (2, 3, 4) and streak % 100 not in (12, 13, 14) else 'перемог'} поспіль")
             elif m.winner == 1 - i:
@@ -212,14 +230,45 @@ def profile(uid):
         with db() as con:
             ensure_bot_col(con)
             wins, streak, bw = con.execute('SELECT wins, streak, bot_wins FROM profile WHERE uid=?', (uid,)).fetchone() or (0, 0, 0)
+            cr = credit(con, uid)
             rows = con.execute('SELECT rowid, card, why, opened FROM coll WHERE uid=? ORDER BY rowid', (uid,)).fetchall()
-        return {'wins': wins, 'streak': streak, 'next': CHEST_EVERY - wins % CHEST_EVERY,
+        return {'wins': wins, 'streak': streak, 'next': CHEST_EVERY - (wins + cr) % CHEST_EVERY,
                 'bot_wins': bw, 'bot_next': BOT_CHEST_EVERY - bw % BOT_CHEST_EVERY,
                 'coll': [r[1] for r in rows if r[1]],
-                'new': [{'id': r[0], 'card': r[1], 'why': r[2]} for r in rows if not r[3]]}
+                'new': [{'id': r[0], 'card': r[1], 'why': r[2]} for r in rows if not r[3]],
+                'quests': my_quests(uid)}
     except Exception as e:
         print('profile error:', type(e).__name__, e, flush=True)
-        return {'wins': 0, 'streak': 0, 'next': CHEST_EVERY, 'coll': [], 'new': []}
+        return {'wins': 0, 'streak': 0, 'next': CHEST_EVERY, 'coll': [], 'new': [], 'quests': []}
+
+
+def my_quests(uid):
+    try:
+        with db() as con:
+            return quests.todays(con, uid, list(G.C.GODS))
+    except Exception as e:
+        print('quests error:', type(e).__name__, e, flush=True)
+        return []
+
+
+def quest_end(room, m):
+    """Після партії зарахувати щоденні завдання обом людям (і в грі з комп'ютером); виконане = +1 до скрині."""
+    room.qnew = {}
+    with db() as con:
+        for i, s in enumerate(room.seats):
+            uid = s['uid']
+            if uid == BOT_UID:
+                continue
+            before = credit(con, uid)
+            fin = quests.apply(con, uid, m.players[i].god, quests.match_stats(m, i), list(G.C.GODS))
+            if not fin:
+                continue
+            room.qnew[uid] = fin
+            row = con.execute('SELECT wins FROM profile WHERE uid=?', (uid,)).fetchone()
+            wins = row[0] if row else 0
+            for n in range(before + 1, credit(con, uid) + 1):
+                if (wins + n) % CHEST_EVERY == 0:
+                    draw_reward(con, uid, m.players[i].god, 'Нагорода за щоденні завдання')
 
 
 def mark_opened(uid, ids):
@@ -298,6 +347,9 @@ class Room:
         self.match = None
         self.socks = {}          # uid -> set(WebSocket)
         self.rematch = set()
+        self.mode = 'znamena'    # режим кімнати: 'znamena' (бог + знамена) або 'forge' (Кузня колод); міняє той, хто створив кімнату
+        self.qnew = {}           # uid -> назви завдань, виконаних у щойно завершеній партії
+        self.emo_t = {}          # uid -> час останньої емоції (ліміт 1 на 3 с)
         self.created = time.time()
         self.touched = time.time()
 
@@ -321,9 +373,10 @@ def new_code():
 
 def lobby_view(room, uid):
     seat = room.seat_of(uid)
-    taken_gods = [s['deck']['god'] for s in room.seats if s.get('deck')]
-    taken_packs = [p for s in room.seats if s.get('deck') for p in s['deck']['packs']]
-    return {'t': 'lobby', 'code': room.code, 'you': seat,
+    forge_mode = room.mode == 'forge'          # у Кузні боги й карти можуть повторюватись
+    taken_gods = [] if forge_mode else [s['deck']['god'] for s in room.seats if s.get('deck')]
+    taken_packs = [] if forge_mode else [p for s in room.seats if s.get('deck') for p in s['deck']['packs']]
+    return {'t': 'lobby', 'code': room.code, 'you': seat, 'mode': room.mode, 'host': 0,
             'seats': [{'name': s['name'], 'ready': bool(s.get('deck')),
                        'god': s['deck']['god'] if s.get('deck') else None,
                        'packs': s['deck']['packs'] if s.get('deck') else None,
@@ -352,6 +405,8 @@ async def push(room):
                 v['score'] = chronicle(room)
                 v['rematch'] = [room.seats[i]['uid'] in room.rematch for i in range(2)]
                 v['prof'] = profile(s['uid'])
+                v['mode'] = room.mode
+                v['qnew'] = room.qnew.get(s['uid'], [])
                 await send(ws, v)
             else:
                 await send(ws, lobby_view(room, s['uid']))
@@ -364,6 +419,8 @@ def start_match(room):
     room.match = G.Match(names, gods, decks)
     room.rematch = set()
     room.recorded = False
+    room.qnew = {}
+    room.big_seen = 0
 
 
 def after_action(room):
@@ -375,6 +432,39 @@ def after_action(room):
             award(room, m)
         except Exception as e:
             print('award error:', type(e).__name__, e, flush=True)
+        try:
+            quest_end(room, m)
+        except Exception as e:
+            print('quest error:', type(e).__name__, e, flush=True)
+        if is_bot_room(room) and random.random() < 0.6:
+            bot_say(room, 4)                      # «Дякую за гру!»
+    elif m and m.phase == 'play' and is_bot_room(room):
+        bs = room.seat_of(BOT_UID)
+        big = m.qs[bs]['lost_big'] if getattr(m, 'qs', None) else 0
+        if big > getattr(room, 'big_seen', 0):    # гравець знищив велику істоту комп'ютера
+            room.big_seen = big
+            if random.random() < 0.35:
+                bot_say(room, 1)                  # «Гарний хід!»
+
+
+EMOTES = ['Привіт!', 'Гарний хід!', 'Ой!', 'Подумаю…', 'Дякую за гру!']
+EMOTE_GAP = 3.0
+
+
+def bot_say(room, k, delay=1.4):
+    """Комп'ютер рідко відповідає емоцією (не частіше, ніж раз на 25 с)."""
+    now = time.time()
+    if now - getattr(room, 'bot_emo', 0) < 25:
+        return
+    room.bot_emo = now
+    bs = room.seat_of(BOT_UID)
+
+    async def go():
+        await asyncio.sleep(delay)
+        for s in room.seats:
+            for ws in list(room.socks.get(s['uid'], ())):
+                await send(ws, {'t': 'emote', 'seat': bs, 'k': k})
+    asyncio.create_task(go())
 
 
 def bot_drive(room):
@@ -428,6 +518,23 @@ async def handle(room, uid, msg, ws):
     if t == 'deck':
         if room.match and room.match.phase != 'over':
             raise ValueError('Партія вже йде')
+        if (msg.get('mode') or 'znamena') != room.mode:
+            raise ValueError('Режим кімнати змінився — оберіть колоду ще раз')
+        if room.mode == 'forge':
+            god, cards = msg.get('god'), msg.get('cards')
+            with db() as con:
+                have = owned(con, uid)
+            forge.validate(god, cards, have, G.DECK)
+            room.seats[seat]['deck'] = {'god': god, 'packs': [], 'cards': list(cards)}
+            room.match = None
+            bseat = room.seat_of(BOT_UID)
+            if bseat is not None:
+                room.seats[bseat]['deck'] = bot_deck(room)
+            if len(room.seats) == 2 and all(s.get('deck') for s in room.seats):
+                start_match(room)
+            await push(room)
+            bot_drive(room)
+            return
         god, packs = msg.get('god'), list(msg.get('packs') or [])
         if not G.deck_ok(god, packs):
             raise ValueError('Колода: 3 знамена свого бога або 2 свого + 1 нейтральне' if G.DECK['packs'] == 3 else 'Колода: 2 знамена свого бога або 1 свого + 1 нейтральне')
@@ -458,6 +565,39 @@ async def handle(room, uid, msg, ws):
             room.seats[bseat]['deck'] = bot_deck(room)
         if len(room.seats) == 2 and all(s.get('deck') for s in room.seats):
             start_match(room)
+    elif t == 'mode':
+        if seat != 0:
+            raise ValueError('Режим обирає той, хто створив кімнату')
+        if msg.get('mode') not in forge.MODES:
+            raise ValueError('Невідомий режим')
+        if room.match and room.match.phase != 'over':
+            raise ValueError('Партія вже йде')
+        if msg['mode'] != room.mode:
+            room.mode = msg['mode']
+            room.match = None
+            for s in room.seats:
+                s['deck'] = None           # колоди іншого режиму не підходять
+    elif t == 'forgeauto':
+        if not isinstance(msg.get('god'), str) or msg['god'] not in G.C.GODS:
+            raise ValueError('Спершу оберіть бога')
+        cur = msg.get('cards')
+        cur = [x for x in cur if isinstance(x, str)] if isinstance(cur, list) else []
+        await send(ws, {'t': 'forgeauto', 'cards': forge.autofill(msg['god'], cur)})
+        return
+    elif t == 'emote':
+        k = msg.get('k')
+        if not isinstance(k, int) or isinstance(k, bool) or not 0 <= k < len(EMOTES):
+            raise ValueError('Невідома фраза')
+        now = time.time()
+        if now - room.emo_t.get(uid, 0) < EMOTE_GAP:
+            return                          # занадто часто — мовчки ігноруємо
+        room.emo_t[uid] = now
+        for s in room.seats:
+            for w in list(room.socks.get(s['uid'], ())):
+                await send(w, {'t': 'emote', 'seat': seat, 'k': k})
+        if is_bot_room(room) and k == 0 and random.random() < 0.6:
+            bot_say(room, 0)                # «Привіт!» у відповідь
+        return
     elif t == 'undeck':
         if room.match and room.match.phase != 'over':
             raise ValueError('Партія вже йде')

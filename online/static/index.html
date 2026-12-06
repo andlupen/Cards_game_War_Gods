@@ -369,6 +369,36 @@ button.small{padding:6px 10px;font-size:12.5px}
   .hand{padding-top:14px}
   .hc{width:min(20vw,260px,20vh)}
 }
+/* ===== Кузня колод · завдання · емоції ===== */
+.toast.ok{background:#2c7a3aee;z-index:60}
+.modebar{display:flex;gap:6px;margin:4px 0}.modebar button{flex:1;padding:9px 6px}
+.fgsum{position:sticky;top:0;z-index:5;background:#0b1022f5;border:1px solid #a8853a88;border-radius:10px;padding:6px 8px;margin:6px 0}
+.fghead{display:flex;align-items:center;gap:10px;justify-content:space-between}.fghead b{color:var(--gold)}
+.fghead button.small{padding:3px 10px;font-size:12px}
+.fgcurve{display:flex;gap:3px;height:34px;margin:4px 0}.fgcurve i{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.fgcurve s{display:block;width:100%;background:linear-gradient(#e6c76a,#a8853a);border-radius:2px 2px 0 0;min-height:1px}.fgcurve em{font-style:normal;font-size:9px;color:var(--mute);line-height:1}
+.fglist{max-height:24vh;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:3px 6px}
+.fgrow{display:flex;align-items:center;gap:5px;font-size:12.5px;padding:3px 5px;border-radius:6px;background:#1a2240;border:1px solid #2c3560}
+.fgrow i{font-style:normal;background:#2f5fb8;color:#fff;border-radius:50%;min-width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+.fgrow span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fgrow b{color:var(--gold)}.fgrow u{text-decoration:none;color:#c66;font-size:11px}
+.fgrow.neu{border-color:#7a7a8a}.fgrow.rew{border-color:#c9a24a;background:#2a2410}
+.fgtabs{display:flex;gap:4px;margin:6px 0}.fgtabs button{flex:1;padding:7px 4px;font-size:13px}
+.fgchips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}
+.fgchips span{padding:3px 10px;border-radius:12px;background:#0b1022cc;border:1px solid #a8853a66;color:#e9dcb8;font-size:12.5px}
+.fgchips span.on{background:#a8853a;color:#1c1204;font-weight:800}
+.fggrid{grid-template-columns:repeat(3,1fr)}
+.fgc{position:relative}.fgc img{display:block}.fgc.in img{outline:3px solid #f3d27a;border-radius:6px}.fgc.off img{opacity:.35;filter:grayscale(.6)}
+.fgn{position:absolute;right:4px;bottom:4px;background:#000b;color:#f3d27a;border-radius:8px;padding:0 6px;font-size:12px;font-weight:800;pointer-events:none}
+.fgc img.rw{outline:2px solid #c9a24a55}
+.qrow{margin:8px 0;padding:8px 10px;border:1px solid #a8853a66;border-radius:10px;background:#0b1022cc}
+.qrow.done{border-color:#4caf50;background:#10261a}.qt{display:flex;justify-content:space-between;gap:8px;font-size:14px}.qt b{color:var(--gold)}.qrow.done .qt b{color:#6ad35c}
+.qbar{height:8px;border-radius:4px;background:#1a2240;margin-top:6px;overflow:hidden}.qbar i{display:block;height:100%;background:linear-gradient(90deg,#a8853a,#f3d27a)}.qrow.done .qbar i{background:#4caf50}
+.qdone{color:#6ad35c;font-size:14px;margin:6px 0;text-align:center;max-width:320px}
+#emopop{position:fixed;left:50%;transform:translateX(-50%);z-index:45;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:min(92vw,360px);padding:8px;background:#0b1022f2;border:1px solid var(--gold2);border-radius:12px}
+#emopop button{flex:1 1 40%;padding:8px 6px;font-size:14px}
+.bubble{position:fixed;z-index:44;max-width:70vw;padding:6px 12px;border-radius:14px;background:#f6edd2;color:#2a1a02;font-weight:800;font-size:14px;box-shadow:0 2px 8px #000a;pointer-events:none;animation:bub .25s ease-out}
+.bubble.theirs{background:#fff5d6;border:2px solid #c9a24a}.bubble.mine{background:#d8ecff;border:2px solid #5a8fd0}
+@keyframes bub{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -391,7 +421,7 @@ button.small{padding:6px 10px;font-size:12.5px}
   <div class="mid"><span id="turninfo" class="turn"></span>
     <span class="midline"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".5" stop-color="#d9b25a"/><stop offset="1" stop-color="#8a6420"/></linearGradient></defs>
       <path fill="url(#sg)" d="M20 1l3.2 13.3L36 8l-6.3 12.8L39 20l-9.3 3.2L36 32l-12.8-6.3L20 39l-3.2-13.3L4 32l6.3-8.8L1 20l9.3-3.2L4 8l12.8 6.3z"/><circle cx="20" cy="20" r="4.2" fill="#3a2a0c" stroke="#f3d27a" stroke-width="1.4"/></svg></span>
-    <span class="midbtns"><button class="mbtn ico" onclick="toggleLog()" aria-label="Хроніка" title="Хроніка"><svg viewBox="0 0 24 24"><path d="M6 3h11a3 3 0 0 1 3 3v1h-3v11a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-1h3V6a3 3 0 0 1 1-3zm1.5 1.6A1.6 1.6 0 0 0 7 6v12h7.5V6c0-.6.2-1 .4-1.4zM17 4.6c-.6 0-1 .5-1 1.4v.4h2.4V6c0-.8-.6-1.4-1.4-1.4zM8.5 8h5v1.4h-5zm0 3h5v1.4h-5zm0 3h4v1.4h-4z"/></svg></button><button class="mbtn" onclick="menu()" aria-label="Меню">☰</button></span></div>
+    <span class="midbtns"><button class="mbtn ico" onclick="toggleLog()" aria-label="Хроніка" title="Хроніка"><svg viewBox="0 0 24 24"><path d="M6 3h11a3 3 0 0 1 3 3v1h-3v11a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-1h3V6a3 3 0 0 1 1-3zm1.5 1.6A1.6 1.6 0 0 0 7 6v12h7.5V6c0-.6.2-1 .4-1.4zM17 4.6c-.6 0-1 .5-1 1.4v.4h2.4V6c0-.8-.6-1.4-1.4-1.4zM8.5 8h5v1.4h-5zm0 3h5v1.4h-5zm0 3h4v1.4h-4z"/></svg></button><button class="mbtn" onclick="emoPop()" aria-label="Емоції" title="Емоції">💬</button><button class="mbtn" onclick="menu()" aria-label="Меню">☰</button></span></div>
   <div class="board" id="myboard"></div>
   <div class="hero" id="me"></div>
   <div class="hand" id="hand"></div>
@@ -463,7 +493,7 @@ function sfx(k) {
 }
 function toggleMute() { MUTE = !MUTE; localStorage.setItem('vb_mute', MUTE ? '1' : '0'); if (!MUTE) { sfx('turn'); } menu(); }
 function haptic(t) { try { tg && tg.HapticFeedback && (t === 'err' ? tg.HapticFeedback.notificationOccurred('error') : tg.HapticFeedback.impactOccurred(t || 'light')); } catch (e) {} }
-function toast(m) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 2600); haptic('err'); }
+function toast(m) { const t = $('toast'); t.classList.remove('ok'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 2600); haptic('err'); }
 function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); if (id !== 'game') { const c = $('coach'); if (c) c.classList.remove('on'); } }
 function esc(s) { return String(s ?? '').replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c])); }
 
@@ -506,10 +536,12 @@ function onMsg(m) {
   }
   if (m.t === 'error') { toast(m.msg); return; }
   if (m.t === 'history') { showHistory(m.games); return; }
+  if (m.t === 'emote') { showEmote(m.seat, m.k); return; }
+  if (m.t === 'forgeauto') { fg.cards = m.cards; fgSave(); renderLobby(); haptic('medium'); return; }
   const ovk = $('ov').dataset.kind;
   if (m.prof) PROF = m.prof;
   if (m.t === 'lobby') { L = m; S = null; if (ovk === 'over' || ovk === 'menu') closeOv(); renderLobby(); maybeChest(); return; }
-  if (m.t === 'state') { if (animBusy) { pendingState = m; return; } applyState(m); }
+  if (m.t === 'state') { questToast(m); if (animBusy) { pendingState = m; return; } applyState(m); }
 }
 // стан гри: спершу показуємо удари (на старому полі), потім малюємо новий стан
 let animBusy = false, pendingState = null;
@@ -585,6 +617,7 @@ function renderLobby() {
   let h = '';
   h += `<div class="mute" style="text-align:center">Код кімнати</div><div class="code">${L.code}</div>`;
   h += `<div class="btns" style="display:flex;gap:6px"><button class="ghost rulesbtn" style="flex:1" onclick="guide()">Як грати · Правила</button><button class="ghost rulesbtn small" onclick="learn()">🎓 Пройти навчання</button></div>`;
+  h += modeHtml();
   h += profHtml();
   if (ADMIN) h += `<button class="ghost rulesbtn" onclick="adminPanel()">📊 Адмін-панель</button>`;
   if (L.seats.length === 2) h += `<div class="mute" style="text-align:center">Рахунок: ${esc(L.seats[0].name)} ${L.score[0]} : ${L.score[1]} ${esc(L.seats[1].name)}</div>`;
@@ -592,14 +625,17 @@ function renderLobby() {
      <span>${s.ready ? '✅ ' + esc(s.god) : '<span class="mute">збирає колоду…</span>'}</span></div>`);
   if (L.seats.length < 2) h += `<div class="seat"><span class="mute">Очікуємо суперника…</span><span>⏳</span></div>`;
   if (mine && mine.ready) {
-    h += `<h2>Ваша колода</h2><div class="mute">${esc(mine.god)}: ${mine.packs.map(p => esc(CAT.packs[p].name)).join(' + ')}</div>
+    h += `<h2>Ваша колода</h2><div class="mute">${esc(mine.god)}: ${L.mode === 'forge' ? 'Кузня колод · ' + CAT.forge.size + ' карт' : mine.packs.map(p => esc(CAT.packs[p].name)).join(' + ')}</div>
           <p class="mute">Чекаємо, поки суперник збере колоду. Партія почнеться автоматично.</p>`;
-  } else h += deckBuilder();
+  } else h += L.mode === 'forge' ? forgeBuilder() : deckBuilder();
+  const sc = $('lobbybody').scrollTop;
   $('lobbybody').innerHTML = h;
+  $('lobbybody').scrollTop = sc;
   let b = '';
   if (L.seats.length < 2) b += `<button onclick="invite()">Запросити суперника</button><button class="ghost" onclick="sendm({t:'bot'})">🤖 Грати з комп'ютером</button>`;
   if (other && other.bot && !L.in_match) b += `<button class="ghost" onclick="sendm({t:'nobot'})">Прибрати комп'ютера</button>`;
   if (mine && mine.ready) b += `<button class="ghost" onclick="sendm({t:'undeck'})">Змінити колоду</button>`;
+  else if (L.mode === 'forge') b += `<button id="readybtn" onclick="fgReady()" ${fg.god && fg.cards.length === CAT.forge.size ? '' : 'disabled'}>Готово · ${fg.cards.length}/${CAT.forge.size}</button>`;
   else b += `<button id="readybtn" onclick="ready()" ${deck.god && deck.packs.length === DK().packs ? '' : 'disabled'}>Готово</button>`;
   $('lobbybar').innerHTML = b;
   introOnce();
@@ -609,6 +645,7 @@ function profHtml() {
   const st = PROF.streak > 0 ? `серія +${PROF.streak}` : PROF.streak < 0 ? `серія ${PROF.streak}` : '';
   return `<div class="prof"><span>🏆 Перемог: ${PROF.wins}</span><span>До скрині: ${PROF.next}</span>${st ? `<span>${st}</span>` : ''}
     ${PROF.bot_wins ? `<span title="Перемоги над комп'ютером: скриня за кожну 5-ту">🤖 ${PROF.bot_wins} · до скрині ${PROF.bot_next}</span>` : ''}
+    <span onclick="questsOv()" style="cursor:pointer">📋 Завдання ${(PROF.quests || []).filter(q => q.done).length}/${(PROF.quests || []).length || 3}</span>
     <span onclick="sendm({t:'history'})" style="cursor:pointer">📖 Історія</span>
     <span onclick="collection()" style="cursor:pointer">📜 Скарбниця ${PROF.coll.length}/${CAT && CAT.rewards ? Object.values(CAT.rewards).flat().length : 132}</span></div>`;
 }
@@ -895,6 +932,10 @@ function guideHtml(tab) {
       : `<li>Оберіть <b>одного бога</b> і <b>два знамена</b>: обидва свого бога або одне своє + одне нейтральне (Найманці, Механізми, Мандрівні Маги, Чудовиська).</li>
       <li>Два знамена — це 32 карти. Відкладіть <b>2 карти</b> на вибір (або навмання) — у колоді лишиться <b>30</b>.</li>`}
       <li>Бог і знамена в суперників не повторюються.</li></ul>
+    <h3>Кузня колод</h3><p>Другий режим кімнати. Той, хто створив кімнату, обирає на початку: <b>«Знамена»</b> чи <b>«Кузня колод»</b>. У Кузні ви самі збираєте колоду з <b>30 карт</b>:
+      беріть будь-які карти свого бога з усіх його знамен і не більше <b>10 нейтральних</b>. Однакових карт — не більше <b>2</b> (і не більше, ніж є в грі). Можна додати нагороди зі Скарбниці. Торкніться карти, щоб додати її, торкніться в списку, щоб прибрати,
+      затисніть — щоб прочитати. Кнопка <b>«🎲 Зібрати за мене»</b> добере решту карт сама. Колода кожного бога запам'ятовується.</p>
+    <h3>Щоденні завдання</h3><p>Щодня — 3 нові завдання («📋 Завдання» у лобі). Кожне виконане рахується як ще одна перемога до скрині.</p>
     <h3>Початок партії</h3><ul><li>Хто ходить першим, визначається навмання. Перший гравець бере <b>3 карти</b>, другий — <b>5 карт</b> та отримує <b>Іскру</b>.</li>
       <li><b>Перездача</b> (один раз): торкніться карт, які хочете замінити, — вони повернуться в колоду, а ви візьмете нові.</li></ul>
     <h3>Типи карт</h3><ul><li><b>Істота</b> — виходить на поле, має Атаку (золота монета) і здоров'я (зелений самоцвіт).</li>
@@ -982,7 +1023,7 @@ const INTRO = () => [
   ['⚔️', 'Як битися', `Істота, яку щойно поставили, ще «відпочиває». З наступного ходу вона може бити: <b>потягни її пальцем</b> на ворожу істоту або на портрет ворожого бога.<br>Дві істоти в бою ранять одна одну.`],
   ['🟩', 'Зелена рамка — підказка', `Карта чи істота із <b>зеленою рамкою</b> — її можна використати просто зараз.<br>Зелених рамок не лишилось? Натисни <b>«Кінець ходу»</b> — тепер ходить суперник.`],
   ['👆', 'Що робить ця карта?', `<b>Затисни пальцем</b> будь-яку карту чи істоту — вона стане великою, а під нею буде пояснення всіх незнайомих слів.`],
-  ['🤖', 'З чого почати', `Перша гра — найкраще <b>з комп'ютером</b>: кнопка «🤖 Грати з комп'ютером».<br>Колоду можна зібрати одним дотиком: <b>«🎲 Обери за мене»</b>.<br>Під час гри я підказуватиму, що робити. Удачі!`],
+  ['🤖', 'З чого почати', `Перша гра — найкраще <b>з комп'ютером</b>: кнопка «🤖 Грати з комп'ютером».<br>Колоду можна зібрати одним дотиком: <b>«🎲 Обери за мене»</b>. А коли освоїшся — спробуй <b>«Кузню колод»</b>: збери колоду сам з усіх карт свого бога.<br>Під час гри я підказуватиму, що робити. Удачі!`],
 ];
 function intro(i) {
   const sl = INTRO(), n = sl.length; i = Math.max(0, Math.min(n - 1, i));
@@ -1150,16 +1191,17 @@ function minionInfo(uid) {
   let t = null, x0 = 0, y0 = 0;
   const stop = () => { clearTimeout(t); t = null; };
   document.addEventListener('pointerdown', e => {
-    const el = e.target.closest && e.target.closest('.mn, #hand .hc, img.rw'); if (!el) return;
+    const el = e.target.closest && e.target.closest('.mn, #hand .hc, img.rw, img.fg'); if (!el) return;
     x0 = e.clientX; y0 = e.clientY; stop();
     t = setTimeout(() => { t = null; window.__lpDone = Date.now(); coachMark('zoom');
       if (el.classList.contains('rw')) { rewardInfo(el.dataset.id); return; }
+      if (el.classList.contains('fg')) { forgeInfo(el.dataset.id); return; }
       if (el.classList.contains('hc')) { clickCard(+el.dataset.i, el.dataset.echo === '1'); haptic('medium'); }
       else minionInfo(+el.dataset.uid); }, 450);
   });
   document.addEventListener('pointermove', e => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) stop(); });
   ['pointerup', 'pointercancel', 'scroll'].forEach(ev => document.addEventListener(ev, stop, true));
-  document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.mn, #hand .hc, img.rw')) e.preventDefault(); });
+  document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.mn, #hand .hc, img.rw, img.fg')) e.preventDefault(); });
 })();
 function findMinion(st, uid) { if (!st) return null; for (const s of [st.me, st.opp]) for (const m of s.board) if (m.uid === uid) return m; return null; }
 function myTurn() { return S && S.phase === 'play' && S.active === S.you; }
@@ -1514,7 +1556,7 @@ function overOverlay() {
   const ov = $('ov'); if (ov.dataset.kind === 'over' || ov.dataset.kind === 'chest') return;
   const w = S.winner, txt = w === S.you ? '🏆 Перемога!' : w === -1 ? 'Нічия' : 'Поразка';
   ov.dataset.kind = 'over'; sfx(w === S.you ? 'win' : 'lose');
-  ov.innerHTML = `<h1>${txt}</h1><div class="mute">Рахунок: ${S.score[0]} : ${S.score[1]}</div>${PROF ? `<div class="mute">🏆 Перемог: ${PROF.wins} · до скрині: ${PROF.next}</div>` : ''}
+  ov.innerHTML = `<h1>${txt}</h1><div class="mute">Рахунок: ${S.score[0]} : ${S.score[1]}</div>${PROF ? `<div class="mute">🏆 Перемог: ${PROF.wins} · до скрині: ${PROF.next}</div>` : ''}${S.qnew && S.qnew.length ? `<div class="qdone">📋 Завдання виконано: ${S.qnew.map(esc).join(', ')}</div>` : ''}
     <div class="btns"><button onclick="sendm({t:'rematch'})">Реванш</button><button class="ghost" onclick="sendm({t:'newdecks'})">Нові колоди</button></div>
     <div class="btns"><button class="ghost" onclick="closeOv()">Подивитись поле</button><button class="ghost" onclick="mainMenu()">Головне меню</button></div>`;
   ov.classList.add('on'); ov.onclick = null; haptic('heavy');
@@ -1525,6 +1567,7 @@ function menu() {
     <button class="ghost small" onclick="learn()">🎓 Пройти навчання</button>
     <button class="ghost" onclick="guide()">Як грати · Правила</button>
     <button class="ghost" onclick="toggleCoach()">${COACH ? '💡 Підказки новачка: увімк.' : '💡 Підказки новачка: вимк.'}</button>
+    <button class="ghost" onclick="toggleEmo()">${EMO_OFF ? '💬 Увімкнути емоції суперника' : '🔇 Вимкнути емоції суперника'}</button>
     <button class="ghost" onclick="toggleMute()">${MUTE ? '🔇 Звук вимкнено' : '🔊 Звук увімкнено'}</button>
     <button class="ghost" onclick="guide('Вміння')">Що означають значки й вміння</button>
     <button class="ghost" onclick="toggleLog();closeOv()">Хроніка партії</button>
@@ -1535,6 +1578,167 @@ function menu() {
   ov.classList.add('on'); ov.onclick = e => { if (e.target === ov) closeOv(); };
 }
 function toggleLog() { $('log').classList.toggle('on'); const l = $('loglines'); l.scrollTop = l.scrollHeight; }
+// =============================================================== «Кузня колод», завдання, емоції
+// ---- режим кімнати
+function modeHtml() {
+  const host = L.you === (L.host || 0), can = host && !L.in_match;
+  const M = [['znamena', '⚔ Знамена'], ['forge', '⚒ Кузня колод']];
+  const hint = L.mode === 'forge' ? 'Збери колоду з 30 карт сам: усі карти свого бога + нейтральні.' : 'Бог і знамена: колода збирається з готових знамен.';
+  return `<div class="modebar">${M.map(([k, t]) => `<button class="${L.mode === k ? '' : 'ghost'}" ${can ? '' : 'disabled'} onclick="setMode('${k}')">${t}</button>`).join('')}</div>
+    <div class="mute" style="text-align:center;margin-bottom:4px">Режим кімнати: <b style="color:var(--gold)">${L.mode === 'forge' ? 'Кузня колод' : 'Знамена'}</b>${host ? '' : ' (обирає той, хто створив кімнату)'}<br>${hint}</div>`;
+}
+function setMode(k) { if (L.mode !== k) { sendm({t: 'mode', mode: k}); haptic(); } }
+
+// ---- Кузня колод: колода з 30 карт
+let fg = {god: null, cards: [], tab: 'own', cost: null};
+const fgKey = g => 'vb_forge_' + g;
+const fgPool = g => CAT.forge.pool[g];
+const fgMax = id => { const p = fgPool(fg.god); return p.own[id] || p.neu[id] || 1; };
+const fgIsNeu = id => !!fgPool(fg.god).neu[id] || (CAT.cards[id] && CAT.cards[id].god === 'Нейтральні' && !fgPool(fg.god).own[id]);
+const fgIsRew = id => !fgPool(fg.god).own[id] && !fgPool(fg.god).neu[id];
+const fgCount = id => fg.cards.filter(x => x === id).length;
+function fgMyRewards() { return ((PROF && PROF.coll) || []).filter(id => CAT.cards[id] && (CAT.cards[id].god === fg.god || CAT.cards[id].god === 'Нейтральні')); }
+function fgSave() { if (fg.god) try { localStorage.setItem(fgKey(fg.god), JSON.stringify(fg.cards)); } catch (e) {} }
+function fgPickGod(g) {
+  if (fg.god === g) return;
+  fg = {god: g, cards: [], tab: 'own', cost: null};
+  try {   // остання колода цього бога: лишаємо лише те, що ще дозволено
+    const saved = JSON.parse(localStorage.getItem(fgKey(g)) || '[]'), have = new Set((PROF && PROF.coll) || []), cnt = {};
+    saved.forEach(id => { if (!CAT.cards[id]) return; cnt[id] = (cnt[id] || 0) + 1;
+      const ok = fgIsRew(id) ? have.has(id) && cnt[id] === 1 && CAT.cards[id].god !== undefined && (CAT.cards[id].god === g || CAT.cards[id].god === 'Нейтральні') : cnt[id] <= fgMax(id);
+      if (ok && fg.cards.length < CAT.forge.size) fg.cards.push(id); });
+    fg.cards = fg.cards.filter((id, i, a) => !fgIsNeu(id) || a.slice(0, i + 1).filter(fgIsNeu).length <= CAT.forge.max_neu);
+  } catch (e) {}
+  renderLobby(); haptic();
+}
+function fgCan(id) {   // чи можна додати ще одну; інакше — текст причини
+  const F = CAT.forge;
+  if (fg.cards.length >= F.size) return `Колода вже повна: ${F.size} карт`;
+  if (fgIsRew(id)) {
+    if (fgCount(id)) return 'Нагороду можна взяти лише один раз';
+    const leg = fg.cards.filter(x => fgIsRew(x) && CAT.cards[x].rarity === 'Л').length, oth = fg.cards.filter(fgIsRew).length - leg;
+    if (CAT.cards[id].rarity === 'Л' ? leg >= DK().leg : oth >= DK().other) return `У колоді: до ${DK().other} нагород і ${DK().leg} легендарн${DK().leg > 1 ? 'і' : 'а'} (★★)`;
+  } else if (fgCount(id) >= fgMax(id)) return fgMax(id) > 1 ? `Не більше ${fgMax(id)} однакових карт` : 'Цієї карти в грі лише одна';
+  if (fgIsNeu(id) && fg.cards.filter(fgIsNeu).length >= F.max_neu) return `Нейтральних карт — не більше ${F.max_neu}`;
+  return '';
+}
+function fgAdd(id, fromInfo) {
+  if (!fromInfo && Date.now() - (window.__lpDone || 0) < 700) return;   // це було довге натискання
+  const why = fgCan(id); if (why) { toast(why); return; }
+  fg.cards.push(id); fgSave(); renderLobby(); haptic();
+}
+function fgRemove(id, fromInfo) {
+  if (!fromInfo && Date.now() - (window.__lpDone || 0) < 700) return;
+  const i = fg.cards.lastIndexOf(id); if (i < 0) return;
+  fg.cards.splice(i, 1); fgSave(); renderLobby(); haptic();
+}
+function fgClear() { fg.cards = []; fgSave(); renderLobby(); }
+function fgAuto() {
+  if (!fg.god) { toast('Спершу оберіть бога'); return; }
+  sendm({t: 'forgeauto', god: fg.god, cards: fg.cards});
+}
+function fgReady() { sendm({t: 'deck', mode: 'forge', god: fg.god, cards: fg.cards}); haptic('medium'); }
+function fgTab(t) { fg.tab = t; renderLobby(); }
+function fgCost(c) { fg.cost = fg.cost === c ? null : c; renderLobby(); }
+function forgeInfo(id) {   // довге натискання: велика карта + пояснення + додати/прибрати
+  const c = CAT.cards[id]; if (!c) return;
+  const txt = c.text || '';
+  const rows = Object.keys(HELP).filter(k => txt.includes(k) || (k === 'Найм' && /найм/i.test(txt)))
+    .map(k => `<div class="row">${kwIcon(k)}<div><b>${esc(k)}</b> — ${HELP[k]}</div></div>`).join('');
+  const n = fgCount(id);
+  zoom(id, `<button onclick="closeOv();fgAdd('${id}',true)">Додати</button>${n ? `<button class="ghost" onclick="closeOv();fgRemove('${id}',true)">Прибрати</button>` : ''}`);
+  if (rows) $('ov').querySelector('.btns').insertAdjacentHTML('beforebegin', `<div class="minfo">${rows}</div>`);
+  haptic('medium');
+}
+function forgeBuilder() {
+  const F = CAT.forge;
+  let h = `<button class="ghost" style="width:100%;margin:4px 0" onclick="fgAuto()">🎲 Зібрати за мене</button>`;
+  h += `<h2>1. Оберіть бога</h2><div class="grid gods" style="grid-template-columns:repeat(${GODS.length},1fr)">`;
+  GODS.forEach(g => h += `<div class="${fg.god === g ? 'sel' : ''}" onclick="fgPickGod('${g}')"><img src="${img('GOD:' + g)}"></div>`);
+  h += '</div>';
+  if (!fg.god) return h + '<p class="mute">Далі збираємо 30 карт: усі карти свого бога + до 10 нейтральних, не більше 2 однакових.</p>';
+  const gp = CAT.gods[fg.god], neuN = fg.cards.filter(fgIsNeu).length;
+  h += `<p class="mute">Сила: <b>${esc(gp.power)}</b> (${gp.power_cost}) — ${esc(gp.power_text)}</p>`;
+  // колода: кількість, крива мани, список (торкніться — прибрати)
+  const uniq = [...new Set(fg.cards)].sort((a, b) => CAT.cards[a].cost - CAT.cards[b].cost || CAT.cards[a].name.localeCompare(CAT.cards[b].name, 'uk'));
+  const curve = Array(8).fill(0); fg.cards.forEach(id => curve[Math.min(7, CAT.cards[id].cost)]++);
+  const mx = Math.max(4, ...curve);
+  h += `<div class="fgsum"><div class="fghead"><b>Колода ${fg.cards.length}/${F.size}</b><span class="mute">нейтральних ${neuN}/${F.max_neu}</span>${fg.cards.length ? '<button class="ghost small" onclick="fgClear()">Очистити</button>' : ''}</div>
+    <div class="fgcurve">${curve.map((n, i) => `<i title="Мана ${i === 7 ? '7+' : i}: ${n}"><s style="height:${Math.round(n / mx * 100)}%"></s><em>${i === 7 ? '7+' : i}</em></i>`).join('')}</div>
+    <div class="fglist">${uniq.length ? uniq.map(id => { const c = CAT.cards[id], n = fgCount(id);
+      return `<div class="fgrow ${fgIsRew(id) ? 'rew' : fgIsNeu(id) ? 'neu' : ''}" onclick="fgRemove('${id}')"><i>${c.cost}</i><span>${esc(c.name)}</span><b>${n > 1 ? '×' + n : ''}</b><u>✕</u></div>`; }).join('')
+      : '<div class="mute" style="padding:8px">Порожньо — торкайтесь карт нижче, щоб додати.</div>'}</div></div>`;
+  // вкладки
+  const rew = fgMyRewards();
+  const tabs = [['own', esc(fg.god)], ['neu', 'Нейтральні']].concat(rew.length ? [['rew', 'Нагороди ' + rew.length]] : []);
+  if (fg.tab === 'rew' && !rew.length) fg.tab = 'own';
+  h += `<div class="fgtabs">${tabs.map(([k, t]) => `<button class="${fg.tab === k ? '' : 'ghost'}" onclick="fgTab('${k}')">${t}</button>`).join('')}</div>`;
+  h += `<div class="fgchips">${[[null, 'Усі'], [1, '0–1'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6+']].map(([c, t]) => `<span class="${fg.cost === c ? 'on' : ''}" onclick="fgCost(${c})">${t}</span>`).join('')}</div>`;
+  const p = fgPool(fg.god);
+  let ids = fg.tab === 'own' ? Object.keys(p.own) : fg.tab === 'neu' ? Object.keys(p.neu) : rew;
+  ids = ids.filter(id => { const c = CAT.cards[id].cost; return fg.cost === null || (fg.cost === 1 ? c <= 1 : fg.cost === 6 ? c >= 6 : c === fg.cost); })
+    .sort((a, b) => CAT.cards[a].cost - CAT.cards[b].cost || CAT.cards[a].name.localeCompare(CAT.cards[b].name, 'uk'));
+  if (fg.tab === 'rew') h += `<div class="mute" style="margin-bottom:6px">Нагороди зі Скарбниці: до ${DK().other} і ${DK().leg} легендарн${DK().leg > 1 ? 'і' : 'а'} (★★). Затисніть карту, щоб прочитати.</div>`;
+  h += '<div class="grid cardgrid fggrid">';
+  ids.forEach(id => { const n = fgCount(id), mxc = fgIsRew(id) ? 1 : fgMax(id), blocked = !!fgCan(id);
+    h += `<div class="fgc ${n ? 'in' : ''} ${blocked && !n ? 'off' : ''}"><img class="fg ${fgIsRew(id) ? 'rw' : ''}" data-id="${id}" src="${img(id)}" loading="lazy" onclick="fgAdd('${id}')"><span class="fgn">${n}/${mxc}</span></div>`; });
+  h += ids.length ? '</div>' : '</div><p class="mute">Тут немає карт такої вартості.</p>';
+  return h;
+}
+
+// ---- щоденні завдання
+let qToastKey = '';
+function toastOk(m) { const t = $('toast'); t.classList.add('ok'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 3200); haptic('medium'); }
+function questToast(m) {
+  if (m.phase !== 'over' || !m.qnew || !m.qnew.length) return;
+  const key = m.code + ':' + m.turn + ':' + m.qnew.join('|'); if (key === qToastKey) return;
+  qToastKey = key; setTimeout(() => toastOk('Завдання виконано! ' + m.qnew.join(', ')), 700);
+}
+function questsOv() {
+  const ov = $('ov'); ov.dataset.kind = 'quests'; ov.classList.add('guideov');
+  const qs = (PROF && PROF.quests) || [], done = qs.filter(q => q.done).length;
+  let h = `<div class="guide"><h2>Завдання на сьогодні · ${done}/${qs.length || 3}</h2><div class="gbody">
+    <p class="mute">Кожне виконане завдання — як ще одна перемога до скрині. Рахуються партії і з людьми, і з комп'ютером. Завтра будуть нові.</p>`;
+  if (!qs.length) h += '<p class="mute">Завдання зараз недоступні.</p>';
+  qs.forEach(q => h += `<div class="qrow ${q.done ? 'done' : ''}"><div class="qt"><span>${esc(q.title)}</span><b>${q.done ? '✓' : q.prog + '/' + q.goal}</b></div>
+    <div class="qbar"><i style="width:${Math.round(q.prog / q.goal * 100)}%"></i></div></div>`);
+  if (qs.length && done === qs.length) h += '<p style="text-align:center;color:var(--gold)">🎉 Усе виконано! Нові завдання — завтра.</p>';
+  h += `<p class="mute" style="text-align:center">До скрині: ${PROF ? PROF.next : '?'}</p></div><button class="ghost close" onclick="closeOv()">Закрити</button></div>`;
+  ov.innerHTML = h; ov.classList.add('on'); ov.onclick = e => { if (e.target === ov) closeOv(); };
+}
+
+// ---- емоції
+const EMOTES = ['Привіт!', 'Гарний хід!', 'Ой!', 'Подумаю…', 'Дякую за гру!'];
+let EMO_OFF = localStorage.getItem('vb_emo_off') === '1', emoNext = 0;
+function toggleEmo() { EMO_OFF = !EMO_OFF; localStorage.setItem('vb_emo_off', EMO_OFF ? '1' : '0'); if (EMO_OFF) document.querySelectorAll('.bubble').forEach(b => b.remove()); menu(); }
+function emoPop() {
+  let p = $('emopop');
+  if (p) { p.remove(); return; }
+  p = document.createElement('div'); p.id = 'emopop';
+  p.innerHTML = EMOTES.map((t, k) => `<button class="ghost" onclick="sendEmote(${k})">${esc(t)}</button>`).join('');
+  document.body.appendChild(p);
+  const r = document.querySelector('.mid').getBoundingClientRect();
+  p.style.top = (r.bottom + 4) + 'px';
+  setTimeout(() => document.addEventListener('pointerdown', function h(e) { if (!p.contains(e.target)) { p.remove(); } document.removeEventListener('pointerdown', h, true); }, true), 0);
+}
+function sendEmote(k) {
+  const p = $('emopop'); if (p) p.remove();
+  if (Date.now() < emoNext) { toast('Не так часто — зачекайте секунду'); return; }
+  emoNext = Date.now() + 3000; sendm({t: 'emote', k});
+}
+function showEmote(seat, k) {
+  if (!S || !EMOTES[k]) return;
+  if (seat !== S.you && EMO_OFF) return;
+  const por = $('por' + seat); if (!por) return;
+  document.querySelectorAll('.bubble[data-seat="' + seat + '"]').forEach(b => b.remove());
+  const r = por.getBoundingClientRect(), b = document.createElement('div');
+  b.className = 'bubble ' + (seat === S.you ? 'mine' : 'theirs'); b.dataset.seat = seat; b.textContent = EMOTES[k];
+  document.body.appendChild(b);
+  const w = b.offsetWidth;
+  b.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + 'px';
+  b.style.top = (seat === S.you ? r.top - b.offsetHeight - 8 : r.bottom + 8) + 'px';
+  setTimeout(() => b.remove(), 3000);
+}
 setInterval(() => sendm({t: 'ping'}), 25000);
 boot();
 </script>
