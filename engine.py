@@ -6,7 +6,6 @@ HERO_HP = 25
 BOARD_MAX = 6
 HAND_MAX = 9
 DEBT_MAX = 3        # Каліксар: стільки міток Боргу — і істота переходить до кредитора
-DEBT_ATK_MAX = 4    # велика істота (Атака більша за цю) потребує на 1 мітку Боргу більше
 TRAP_MAX = 2
 MANA_MAX = 10
 FATIGUE_DMG = 2
@@ -399,18 +398,12 @@ class Game:
             return
         m.debt += n
         self.log(f"  ⚖ {m.name}: Борг {m.debt}")
-        if self.debt_due(m) and self.active is p:
+        if m.debt >= DEBT_MAX and self.active is p:
             self.take_control(m, p, ward=False)
-
-    def debt_due(self, m):
-        return m.debt >= self.debt_need(m)
-
-    def debt_need(self, m):
-        return DEBT_MAX + (1 if m.atk(self) > DEBT_ATK_MAX else 0)
 
     def collect_debts(self, p):
         for m in list(p.opp.board):
-            if not m.dead and self.debt_due(m):
+            if not m.dead and m.debt >= DEBT_MAX:
                 self.take_control(m, p, ward=False)
 
     def return_hired(self, p):

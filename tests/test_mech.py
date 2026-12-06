@@ -491,13 +491,6 @@ def t_kaliksar():
     check('Борг у хід суперника: поки що не переходить', e.owner is p2)
     g.active = p1; safe(lambda: g.start_turn(p1))
     check('Борг: переходить на початку ходу кредитора', e.owner is p1)
-    # велика істота (Атака 5+) — потрібно 4 мітки
-    g, p1, p2 = game()
-    big = put(g, p2, vanilla(5, 5, 'Великий'))
-    g.add_debt(p1, big, 3)
-    check('Борг: велика істота на 3 мітках ще у власника', big.owner is p2 and big.debt == 3)
-    g.add_debt(p1, big, 1)
-    check('Борг: велика істота переходить на 4 мітках', big.owner is p1)
     # Найм: готова атакувати, повертається наприкінці ходу
     g, p1, p2 = game()
     e = put(g, p2, vanilla(2, 4, 'Найм'))
