@@ -882,7 +882,7 @@ card('К1', 2, 'Писар векселів', 'creature', 1, 1, 2, [], 'Клич
 card('К1', 2, 'Збирач відсотків', 'creature', 2, 2, 2, [],
      'Наприкінці вашого ходу: кожна ворожа істота з Боргом отримує 1 пошкодження.', 'Людина', eot=_interest)
 card('К1', 2, 'Лихвар Мідного ряду', 'creature', 3, 2, 4, [], 'Клич: дайте ворожій істоті Борг 2.', 'Людина', bc=_debt(2))
-card('К1', 1, 'Стягувач боргів', 'creature', 4, 4, 3, [],
+card('К1', 1, 'Стягувач боргів', 'creature', 3, 4, 3, [],
      'Клич: завдайте 2 пошкодження ворожій істоті з Боргом за кожну мітку Боргу на ній.', 'Людина', bc=_collector)
 card('К1', 1, 'Скарбник Каліксара', 'creature', 5, 4, 6, ['Охоронець'],
      'Охоронець. Клич: дайте Борг 1 усім ворожим істотам.', 'Людина',
@@ -900,13 +900,13 @@ card('К1', 1, 'Банкрутство', 'spell', 4, text='Ворожа істо
      spell=lambda g, p: g.add_debt(p, biggest_enemy(g, p, lambda m: m.atk(g) <= 4), 3),
      can=lambda g, p: len(p.board) < BOARD_MAX and biggest_enemy(g, p, lambda m: m.atk(g) <= 4) is not None
      and biggest_enemy(g, p, lambda m: m.atk(g) <= 4).value(g) >= 5)
-card('К1', 1, 'Застава', 'spell', 2, text='Приспати ворожу істоту і дати їй Борг 1.',
+card('К1', 1, 'Застава', 'spell', 1, text='Приспати ворожу істоту і дати їй Борг 1.',
      spell=lambda g, p: (lambda t: (g.freeze(t), g.add_debt(p, t, 1)) if t else None)(biggest_enemy(g, p)),
      can=lambda g, p: biggest_enemy(g, p) is not None)
 card('К1', 1, 'Пастка-вексель', 'trap', 2, text='Пастка. Коли суперник розігрує істоту: дайте їй Борг 2.',
      trap_on='enemy_plays_creature', trap_cond=lambda g, o, m: m is not None and m.card['cost'] >= 2,
      trap=lambda g, o, m: g.add_debt(o, m, 2))
-card('К1', 1, 'Монетний двір', 'relic', 3, 0, 3, [],
+card('К1', 1, 'Монетний двір', 'relic', 2, 0, 3, [],
      'Не атакує. На початку вашого ходу: дайте Борг 1 випадковій ворожій істоті, Міцність −1.', no_attack=True,
      sot=lambda g, p: (_rand_debt(g, p, 1), p.relic.__setitem__('dur', p.relic['dur'] - 1)))
 
@@ -955,7 +955,7 @@ card('К3', 1, 'Отруєний кубок', 'spell', 2, text='Знищте в�
      spell=lambda g, p: (lambda t: g.destroy(t) if t is not None and t.debt > 0 else None)(
          biggest_enemy(g, p, lambda m: m.debt > 0)),
      can=lambda g, p: bool(_debtors(g, p)))
-card('К3', 1, 'Обмін заручниками', 'spell', 3,
+card('К3', 1, 'Обмін заручниками', 'spell', 2,
      text='Ворожа істота з Атакою 4 або менше переходить до вас, а ваша найслабша — до суперника.',
      spell=lambda g, p: _swap(g, p, lambda m: m.atk(g) <= 4),
      can=lambda g, p: biggest_enemy(g, p, lambda m: m.atk(g) <= 4) is not None and worst_friend(g, p) is not None
