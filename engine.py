@@ -48,6 +48,8 @@ class Minion:
         self.ds_used = False                    # Подвійний удар: друга атака цього ходу
         self.debt = 0          # Борг (Каліксар): на 3 мітках істота переходить до кредитора
         self.hired = False     # Найм: наприкінці ходу повертається до власника
+        self.fresh = True      # Наказ: істоту щойно зіграно — у цей хід наказу ще не віддати
+        self.order_cd = 0      # Наказ: скільки ходів власника лишилось до перезарядки
         self.orig = None       # справжній власник, якщо істоту забрали (туди ж іде карта після смерті)
 
     @property
@@ -89,6 +91,12 @@ class Minion:
         for m in self.owner.board:
             if m is not self and m.fx('aura_beast_atk') and 'Звір' in self.card.get('sub', ''):
                 a += m.card['aura_beast_atk']
+        b = self.owner.board          # Сусідство: аура від сусідів зліва й справа
+        if self in b:
+            i = b.index(self)
+            for j in (i - 1, i + 1):
+                if 0 <= j < len(b) and not b[j].dead and b[j].fx('aura_adj_atk'):
+                    a += b[j].card['aura_adj_atk']
         return max(0, a)
 
     def can_attack(self):
@@ -106,7 +114,7 @@ class Minion:
         if self.shield:
             v += 2
         v += self.armor
-        if self.fx('eot') or self.fx('aura_beast_atk') or self.fx('chars'):
+        if self.fx('eot') or self.fx('aura_beast_atk') or self.fx('chars') or self.fx('aura_adj_atk') or self.fx('order'):
             v += 2
         return v
 
@@ -265,7 +273,8 @@ class Game:
             self.heal(src_owner, dealt)
         return dealt
 
-    def summon(self, p, card, token=False, extra_kws=()):
+    def summon(self, p, card, token=False, extra_kws=(), pos=None):
+        """pos — місце на полі (0 = крайня ліва); None або забагато = у кінець. Сусідство залежить від місця."""
         if len(p.board) >= BOARD_MAX:
             self.events['board_full_blocks'] += 1
             return None
@@ -274,8 +283,51 @@ class Game:
             m.kws.add(k)
             if k == 'Щит':
                 m.shield = True
-        p.board.append(m)
+        if pos is None or pos >= len(p.board):
+            p.board.append(m)
+        else:
+            p.board.insert(max(0, int(pos)), m)
         return m
+
+    def neighbors(self, m):
+        """Сусідство: живі істоти поруч (зліва й справа) на полі власника."""
+        b = m.owner.board
+        if m not in b:
+            return []
+        i = b.index(m)
+        return [b[j] for j in (i - 1, i + 1) if 0 <= j < len(b) and not b[j].dead]
+
+    def absorb(self, m, v):
+        """Поглинання: v (дружня) гине — її Хрип спрацює, — а m отримує її Атаку і здоров'я назавжди."""
+        if m is None or v is None or v is m or v.dead or m.dead or v.owner is not m.owner:
+            return False
+        a, h = v.atk(self), max(1, v.hp)
+        v.dead = True
+        m.base_atk += a
+        m.base_hp += h
+        self.events['absorbs'] = self.events.get('absorbs', 0) + 1
+        self.log(f"  ☣ {m.name} поглинає {v.name}: +{a}/+{h}")
+        return True
+
+    # ---------------- Наказ ----------------
+    def order_ok(self, m):
+        """Наказ: свій хід, не в хід розіграшу, перезарядка минула, є що наказувати."""
+        if m.dead or m.silenced or not m.card.get('order') or m.fresh or m.order_cd > 0:
+            return False
+        if self.active is not m.owner or m not in m.owner.board:
+            return False
+        k = m.card.get('order_kind')
+        o = m.owner.opp
+        if k == 'enemy':
+            return any(not x.dead for x in o.board)
+        return True
+
+    def use_order(self, p, m):
+        m.order_cd = m.card.get('order_n', 2)
+        self.events['orders'] = self.events.get('orders', 0) + 1
+        self.log(f"  ⚑ Наказ: {m.name}")
+        m.card['order'](self, p, m)
+        self.cleanup()
 
     def destroy(self, m):
         if m is None or self.warded(m):
@@ -503,7 +555,7 @@ class Game:
             cost = max(0, cost - disc)
         return cost
 
-    def play(self, p, c, ai, from_echo=False):
+    def play(self, p, c, ai, from_echo=False, pos=None):
         cost = self.cost(p, c)
         self.empowered = bool(c.get('emp')) and self.spent(p) >= c['emp']
         if self.empowered:
@@ -518,7 +570,14 @@ class Game:
         self.log(f"  {p.name} грає «{c['name']}» ({cost})")
         t = c['type']
         if t == 'creature':
-            m = self.summon(p, c)
+            m = self.summon(p, c, pos=pos)
+            if m is not None and c.get('pair'):
+                mate = next((o for o in p.board if o is not m and not o.dead and not o.token
+                             and o.card['name'] == c['name']), None)
+                if mate is not None:      # Пара: така сама істота вже на полі — обидві зростають
+                    self.grow(m, 1); self.grow(mate, 1)
+                    self.events['pairs'] = self.events.get('pairs', 0) + 1
+                    self.log(f"  ⚭ Пара: {m.name} + {mate.name} отримують Зростання 1")
             if c.get('bc'):
                 c['bc'](self, p, m)
                 self.cleanup()
@@ -661,6 +720,9 @@ class Game:
             m.exhausted = False
             m.attacked = False
             m.ds_used = False
+            m.fresh = False
+            if m.order_cd > 0:
+                m.order_cd -= 1
         self.log(f"— Хід {self.turn}: {p.name} [{p.god}] ♥{p.hp} мана {p.mana} | суперник ♥{p.opp.hp}")
         for m in list(p.board):
             if m.burn > 0:

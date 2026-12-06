@@ -532,6 +532,151 @@ def t_kaliksar():
     check('Посол у масці: без власних істот обміну немає (себе не віддає)', big.owner is p2 and any(m.name == 'Посол у масці' for m in p1.board))
 
 
+# ------------------------------------------------------------------ Наказ, Поглинання, Сусідство, Пара (30.11)
+
+def _online():
+    """Партія через Match API: колоди з трьох знамен."""
+    deck = lambda: [c['id'] for c in C.CARDS if c['pack'] in ('А1', 'А3', 'С2')][:40]
+    m = GC.Match(['A', 'B'], ['Аурелія', 'Аурелія'], [deck(), deck()], seed=3)
+    m.mulligan(0, []); m.mulligan(1, [])
+    return m
+
+
+def _next_turn(g, p1, p2):
+    g.end_turn(p1); g.start_turn(p2); g.end_turn(p2); safe(lambda: g.start_turn(p1))
+
+
+def t_order():
+    K = {c['name']: c for c in C.CARDS}
+    # Дзеркальний вартовий: Наказ (3) приспати ворога; не в хід розіграшу; перезарядка 3 ходи
+    g, p1, p2 = game()
+    e = put(g, p2, vanilla(3, 3, 'Ворог'))
+    w = g.summon(p1, K['Дзеркальний вартовий']); w.exhausted = False
+    check('Наказ: у хід розіграшу недоступний', not g.order_ok(w))
+    _next_turn(g, p1, p2)
+    check('Наказ: у наступний хід доступний', g.order_ok(w))
+    g.use_order(p1, w)
+    check('Наказ: ворог приспаний', e.frozen)
+    check('Наказ: атака не витрачена', w.can_attack() and w.order_cd == 3)
+    check('Наказ: одразу вдруге не можна', not g.order_ok(w))
+    _next_turn(g, p1, p2); _next_turn(g, p1, p2)
+    check('Наказ (3): ще перезаряджається на 2-й хід', not g.order_ok(w) and w.order_cd == 1)
+    _next_turn(g, p1, p2)
+    check('Наказ (3): знову доступний на 3-й хід', g.order_ok(w))
+    # Вільний клинок: +2 Атаки собі
+    g, p1, p2 = game()
+    f = g.summon(p1, K['Вільний клинок']); f.exhausted = False; f.fresh = False
+    g.use_order(p1, f)
+    check('Вільний клинок: +2 Атаки до кінця ходу', f.atk(g) == f.base_atk + 2)
+    g.end_turn(p1)
+    check('Вільний клинок: бонус зникає', f.atk(g) == f.base_atk)
+    # прокляття забирає Наказ
+    g, p1, p2 = game()
+    w = g.summon(p1, K['Вартовий Сяйної брами']); w.fresh = False
+    g.silence(w)
+    check('Наказ: прокляття його забирає', not g.order_ok(w))
+    # Online
+    m = _online(); g = m.g; s = g.active.seat; p = m.P(s)
+    w = g.summon(p, K['Вартовий Сяйної брами']); w.fresh = False; w.exhausted = False
+    a = g.summon(p, K['Послушниця Солмару']); a.fresh = False
+    v = m.view(s)['me']['board']
+    o = [x for x in v if x['uid'] == w.uid][0]['order']
+    check('Online: у стані видно готовий Наказ з цілями', o and o['ok'] and o['n'] == 3 and len(o['targets']) == 2)
+    try:
+        m.order(s, w.uid, None); bad = False
+    except ValueError:
+        bad = True
+    check('Online: Наказ без цілі відхиляється', bad and w.order_cd == 0)
+    m.order(s, w.uid, {'kind': 'minion', 'uid': a.uid})
+    check('Online: Наказ дав Щит обраній істоті', a.shield and w.order_cd == 3)
+    try:
+        m.order(s, w.uid, {'kind': 'minion', 'uid': a.uid}); bad = False
+    except ValueError:
+        bad = True
+    check('Online: повторний Наказ відхиляється', bad)
+
+
+def t_absorb():
+    K = {c['name']: c for c in C.CARDS}
+    g, p1, p2 = game()
+    t = put(g, p1, vanilla(2, 5, 'Жертва'))
+    t.dmg = 1
+    m = g.summon(p1, K['Гуль-ненажера'])
+    g.absorb(m, t)
+    g.cleanup()
+    check("Поглинання: істота отримує Атаку і здоров'я жертви", m.atk(g) == 3 + 2 and m.maxhp == 4 + 4)
+    check('Поглинання: жертва гине і йде у Склеп', t.dead and any(c['name'] == 'Жертва' for c in p1.grave))
+    # Передсмертний хрип поглиненої спрацьовує
+    g, p1, p2 = game()
+    rat = g.summon(p1, K['Падальний щур'])
+    m = g.summon(p1, K['Гуль-ненажера'])
+    g.absorb(m, rat); g.cleanup()
+    check('Поглинання: Хрип жертви спрацьовує', any(x.name == 'Кістяк' for x in p1.board))
+    check('Поглинання: чужу істоту поглинути не можна', not g.absorb(m, put(g, p2, vanilla(1, 1, 'Чужа'))))
+    # Online: людина обирає жертву; без вибору — не поглинає
+    mt = _online(); gg = mt.g; s = gg.active.seat; p = mt.P(s)
+    p.mana = 10
+    big = gg.summon(p, vanilla(4, 4, 'Своя велика'))
+    p.hand.append(dict(K['Гуль-ненажера']))
+    i = len(p.hand) - 1
+    cv = mt.view(s)['me']['hand'][i]
+    check('Online: Поглинання просить дружню ціль', cv['target'] == 'friend' and len(cv['targets']) == 1)
+    mt.play(s, i, {'kind': 'minion', 'uid': big.uid})
+    gh = [x for x in p.board if x.name == 'Гуль-ненажера'][0]
+    check('Online: обрана жертва поглинена', big not in p.board and gh.atk(gg) == 7)
+    mt = _online(); gg = mt.g; s = gg.active.seat; p = mt.P(s); p.mana = 10
+    keep = gg.summon(p, vanilla(4, 4, 'Лишається'))
+    p.hand.append(dict(K['Гуль-ненажера']))
+    mt.play(s, len(p.hand) - 1, None)
+    check('Online: без вибору людини Гуль нічого не поглинає', keep in p.board and keep.hp == 4)
+
+
+def t_adj():
+    K = {c['name']: c for c in C.CARDS}
+    g, p1, p2 = game()
+    a, b, c3 = (put(g, p1, vanilla(2, 2, n)) for n in 'abc')
+    s = g.summon(p1, K['Вивідач Сірої зграї'], pos=1)
+    check('Сусідство: summon ставить на вказане місце', p1.board.index(s) == 1 and p1.board[0] is a)
+    check('Сусідство: аура дає сусідам +1 Атаки, іншим ні',
+          a.atk(g) == 3 and b.atk(g) == 3 and c3.atk(g) == 2 and s.atk(g) == 1)
+    g.destroy(s); g.cleanup()
+    check('Сусідство: аура зникає разом із джерелом', a.atk(g) == 2 and b.atk(g) == 2)
+    # Клич: Щит сусідам
+    g, p1, p2 = game()
+    a, b, c3 = (put(g, p1, vanilla(2, 2, n)) for n in 'abc')
+    p1.hand.append(dict(K['Зброєносець Ордену'])); safe(lambda: g.play(p1, p1.hand[-1], None, pos=2))
+    check('Сусідство: Клич дає Щит лише двом сусідам', b.shield and c3.shield and not a.shield)
+    # Online: pos через Match.play (поза межами — у кінець)
+    mt = _online(); gg = mt.g; s = gg.active.seat; p = mt.P(s); p.mana = 10
+    x, y = gg.summon(p, vanilla(2, 2, 'x')), gg.summon(p, vanilla(2, 2, 'y'))
+    p.hand.append(dict(K['Присяжний лицар'])); mt.play(s, len(p.hand) - 1, None, pos=1)
+    names = [m.name for m in p.board]
+    check('Online: play приймає pos', names == ['x', 'Присяжний лицар', 'y'], str(names))
+    p.hand.append(dict(K['Вивідач Сірої зграї'])); mt.play(s, len(p.hand) - 1, None, pos=99)
+    check('Online: pos поза межами = у кінець', p.board[-1].name == 'Вивідач Сірої зграї')
+
+
+def t_pair():
+    K = {c['name']: c for c in C.CARDS}
+    g, p1, p2 = game()
+    p1.hand += [dict(K['Гоблін-шкуродер']), dict(K['Гоблін-шкуродер'])]
+    safe(lambda: g.play(p1, p1.hand[-1], None))
+    first = p1.board[0]
+    check('Пара: сама по собі без бонусу', first.atk(g) == 2 and first.maxhp == 1)
+    safe(lambda: g.play(p1, p1.hand[-1], None))
+    second = p1.board[1]
+    check('Пара: друга така сама — обидві +1/+1', first.atk(g) == 3 and first.maxhp == 2 and second.atk(g) == 3 and second.maxhp == 2)
+    g, p1, p2 = game()
+    put(g, p2, dict(K['Гоблін-шкуродер']))
+    p1.hand.append(dict(K['Гоблін-шкуродер'])); safe(lambda: g.play(p1, p1.hand[-1], None))
+    check('Пара: ворожа така сама не рахується', p1.board[0].atk(g) == 2)
+    g, p1, p2 = game()
+    put(g, p1, vanilla(1, 1, 'Інша'))
+    p1.hand.append(dict(K['Найманий арбалетник'])); safe(lambda: g.play(p1, p1.hand[-1], None))
+    p1.hand.append(dict(K['Найманий арбалетник'])); safe(lambda: g.play(p1, p1.hand[-1], None))
+    check('Пара: Найманий арбалетник теж', [m.atk(g) for m in p1.board if m.name == 'Найманий арбалетник'] == [3, 3])
+
+
 for n, f in list(globals().items()):
     if n.startswith('t_') and callable(f):
         run(n, f)

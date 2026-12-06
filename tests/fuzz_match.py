@@ -47,6 +47,9 @@ for n in range(N):
         for m_ in me['board']:
             if m_['can_attack'] and m_['targets']:
                 acts.append(('attack', m_))
+        for m_ in me['board']:
+            if m_.get('order') and m_['order']['ok']:
+                acts.append(('order', m_))
         if m.power_info(m.P(s))['ok']:
             acts.append(('power', None))
         if m.P(s).iskra and rng.random() < .3:
@@ -58,7 +61,12 @@ for n in range(N):
             if kind == 'play':
                 tg = rng.choice(x['targets']) if x['targets'] and rng.random() < .9 else None
                 played[x['id']] += 1
-                m.play(s, x['i'], tg, echo=x['echo'])
+                pos = rng.choice([None, 0, 1, 2, 5, 9, -1]) if rng.random() < .7 else None
+                m.play(s, x['i'], tg, echo=x['echo'], pos=pos)
+            elif kind == 'order':
+                o = x['order']
+                tg = rng.choice(o['targets']) if o['targets'] and rng.random() < .95 else None
+                m.order(s, x['uid'], tg)
             elif kind == 'attack':
                 m.attack(s, x['uid'], rng.choice(x['targets']))
             elif kind == 'power':

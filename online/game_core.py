@@ -368,7 +368,7 @@ class Match:
             return [m for pl in (p, o) for m in pl.board if not m.dead] + [o, p]
         return []
 
-    def play(self, seat, idx, target=None, echo=False):
+    def play(self, seat, idx, target=None, echo=False, pos=None):
         self._need_turn(seat)
         p = self.P(seat)
         zone = p.echo_zone if echo else p.hand
@@ -384,13 +384,54 @@ class Match:
         g = self.g
         g.pick = t
         g.pick_used = False
+        g.human = True          # рішення за людину: ШІ-евристики (напр. Поглинання) не втручаються
+        try:                    # pos — місце на полі (Сусідство); None = у кінець
+            pos = None if pos is None or c['type'] != 'creature' else max(0, min(int(pos), len(p.board)))
+        except (TypeError, ValueError):
+            pos = None
 
         def go():
-            g.play(p, c, None, from_echo=echo)
+            g.play(p, c, None, from_echo=echo, pos=pos)
         try:
             self._guard(go)
         finally:
             g.pick = None
+            g.human = False
+
+    def order_targets(self, p, m):
+        k = m.card.get('order_kind')
+        o = p.opp
+        if k == 'friend':
+            return [x for x in p.board if not x.dead]
+        if k == 'enemy':
+            return [x for x in o.board if not x.dead]
+        if k == 'any':
+            return [x for pl in (p, o) for x in pl.board if not x.dead] + [o, p]
+        return []
+
+    def order(self, seat, uid, target=None):
+        """Наказ: істота виконує свій наказ (не витрачає атаку)."""
+        self._need_turn(seat)
+        p = self.P(seat)
+        m = self.find_minion(int(uid))
+        if m is None or m.owner is not p:
+            raise ValueError('Немає такої істоти')
+        g = self.g
+        if not g.order_ok(m):
+            raise ValueError('Наказ зараз недоступний')
+        t = self.resolve_target(seat, target)
+        allowed = self.order_targets(p, m)
+        if m.card.get('order_kind') and (t is None or t not in allowed):
+            raise ValueError('Оберіть ціль наказу')
+        g.pick = t
+        g.pick_used = False
+        g.human = True
+        g.casting = None
+        try:
+            self._guard(lambda: g.use_order(p, m))
+        finally:
+            g.pick = None
+            g.human = False
 
     def attack(self, seat, uid, target):
         self._need_turn(seat)
@@ -583,11 +624,19 @@ class Match:
                 kw.append(f"Регенерація {m.card['regen']}")
             if 'Відродження' in m.kws and not m.reborn:
                 kw.append('Відродження')
+            if m.card.get('aura_adj_atk'):
+                kw.append('Сусідство')
         mine = m.owner.seat == viewer_seat
+        order = None
+        if m.card.get('order') and not m.silenced:
+            ok = bool(mine and self.phase == 'play' and g.order_ok(m))
+            order = {'ok': ok, 'cd': m.order_cd, 'n': m.card.get('order_n', 2), 'kind': m.card.get('order_kind'),
+                     'fresh': m.fresh,
+                     'targets': [self._tref(t) for t in self.order_targets(m.owner, m)] if ok else []}
         can = mine and g.active is m.owner and self.phase == 'play' and m.can_attack() and m.atk(g) > 0
         return {'uid': m.uid, 'id': m.card.get('id') or ('Т:' + m.card['name']), 'name': m.name,
                 'atk': m.atk(g), 'hp': m.hp, 'maxhp': m.maxhp, 'base_atk': m.card['atk'], 'base_hp': m.card['hp'],
-                'dmg': m.dmg, 'token': m.token, 'status': st, 'kw': kw, 'can_attack': can,
+                'dmg': m.dmg, 'token': m.token, 'status': st, 'kw': kw, 'can_attack': can, 'order': order,
                 'rushing': bool(can and m.exhausted and not m.has('Ривок')),
                 'targets': self._attack_targets(m) if can else []}
 
