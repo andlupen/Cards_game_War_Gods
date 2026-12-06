@@ -202,7 +202,8 @@ h2{color:var(--gold);font-size:16px;margin:10px 0 6px}
 .chestwhy{color:var(--gold);font:700 15px var(--f-text);text-align:center}
 .chestname{text-align:center;font:700 18px var(--f-title);color:#f3d27a;min-height:24px}
 .prof{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:4px 0 8px}
-.prof span{background:#0b0e1ccc;border:1px solid #c9a24a66;border-radius:12px;padding:3px 10px;font-size:13px}
+.prof span{background:#0b0e1ccc;border:1px solid #c9a24a66;border-radius:12px;padding:3px 10px;font-size:13px;display:inline-flex;align-items:center;gap:5px}
+.pi{width:15px;height:15px;flex:none;fill:#f3d37a;filter:drop-shadow(0 1px 1px #000)}
 .cardgrid img.rw{outline:2px solid #c9a24a55;border-radius:6px}
 .cardgrid img.rw.on{outline:3px solid #f3d27a;filter:drop-shadow(0 0 8px #f3d27a)}
 .cardgrid img.locked{filter:grayscale(1) brightness(.35)}
@@ -640,14 +641,25 @@ function renderLobby() {
   $('lobbybar').innerHTML = b;
   introOnce();
 }
+// золоті значки профілю замість смайликів
+const PI_SVG = {
+  trophy: 'M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V17h3v3H8v-3h3v-2.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zM6 7v1a2 2 0 0 0 1.2 1.8C7.1 9.2 7 8.6 7 8V7zm11 0v1c0 .6-.1 1.2-.2 1.8A2 2 0 0 0 18 8V7z',
+  chest: 'M4 9a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v1H4zm0 3h7v2.5h2V12h7v7H4z',
+  flame: 'M12 2s5.5 4.6 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.6 1.4-4.4 2.7-5.5.2 1.9 1.1 3.1 2.4 3.6C10.9 7.6 12 2 12 2z',
+  bot: 'M11 2h2v3h4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3h4zM8.5 9.5a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zm7 0a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM8 14.5v1.6h8v-1.6zM1 10h2v4H1zm20 0h2v4h-2z',
+  quest: 'M5 2h14v20H5zm2.5 4v2.4h2.4V6zm4 .6v1.2h5V6.6zM7.5 10.8v2.4h2.4v-2.4zm4 .6v1.2h5v-1.2zM7.5 15.6V18h2.4v-2.4zm4 .6v1.2h5v-1.2z',
+  book: 'M3 4.6C5.6 3.4 9 3.6 11.2 5.4v15c-2.2-1.6-5.6-1.8-8.2-.6zm18 0c-2.6-1.2-6-1-8.2.8v15c2.2-1.6 5.6-1.8 8.2-.6z',
+  scroll: 'M6 3h11a3 3 0 0 1 3 3v1h-3v11a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-1h3V6a3 3 0 0 1 1-3zm2 5v1.4h6V8zm0 3.2v1.4h6v-1.4zm0 3.2v1.4h4.5v-1.4z',
+};
+const pi = k => `<svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${PI_SVG[k]}"/></svg>`;
 function profHtml() {
   if (!PROF) return '';
   const st = PROF.streak > 0 ? `серія +${PROF.streak}` : PROF.streak < 0 ? `серія ${PROF.streak}` : '';
-  return `<div class="prof"><span>🏆 Перемог: ${PROF.wins}</span><span>До скрині: ${PROF.next}</span>${st ? `<span>${st}</span>` : ''}
-    ${PROF.bot_wins ? `<span title="Перемоги над комп'ютером: скриня за кожну 5-ту">🤖 ${PROF.bot_wins} · до скрині ${PROF.bot_next}</span>` : ''}
-    <span onclick="questsOv()" style="cursor:pointer">📋 Завдання ${(PROF.quests || []).filter(q => q.done).length}/${(PROF.quests || []).length || 3}</span>
-    <span onclick="sendm({t:'history'})" style="cursor:pointer">📖 Історія</span>
-    <span onclick="collection()" style="cursor:pointer">📜 Скарбниця ${PROF.coll.length}/${CAT && CAT.rewards ? Object.values(CAT.rewards).flat().length : 132}</span></div>`;
+  return `<div class="prof"><span>${pi('trophy')}Перемог: ${PROF.wins}</span><span>${pi('chest')}До скрині: ${PROF.next}</span>${st ? `<span>${pi('flame')}${st}</span>` : ''}
+    ${PROF.bot_wins ? `<span title="Перемоги над комп'ютером: скриня за кожну 5-ту">${pi('bot')}${PROF.bot_wins} · до скрині ${PROF.bot_next}</span>` : ''}
+    <span onclick="questsOv()" style="cursor:pointer">${pi('quest')}Завдання ${(PROF.quests || []).filter(q => q.done).length}/${(PROF.quests || []).length || 3}</span>
+    <span onclick="sendm({t:'history'})" style="cursor:pointer">${pi('book')}Історія</span>
+    <span onclick="collection()" style="cursor:pointer">${pi('scroll')}Скарбниця ${PROF.coll.length}/${CAT && CAT.rewards ? Object.values(CAT.rewards).flat().length : 132}</span></div>`;
 }
 function showHistory(games) {
   const ov = $('ov'); ov.dataset.kind = 'hist'; ov.classList.add('guideov');

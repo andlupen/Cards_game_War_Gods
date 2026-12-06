@@ -56,7 +56,8 @@ def init_db(con):
 
 
 def _title(qid, arg):
-    return POOL[qid][0].replace('{x}', arg or '')
+    acc = {'Аурелія': 'Аурелію', 'Мортесса': 'Мортессу', 'Ферон': 'Ферона', 'Селестор': 'Селестора', 'Каліксар': 'Каліксара'}   # «за кого?»
+    return POOL[qid][0].replace('{x}', acc.get(arg, arg or ''))
 
 
 def _row(r):
