@@ -1687,7 +1687,7 @@ function toggleLog() { $('log').classList.toggle('on'); const l = $('loglines');
 function modeHtml() {
   const host = L.you === (L.host || 0), can = host && !L.in_match;
   const M = [['znamena', '⚔ ' + t('Знамена')], ['forge', '⚒ ' + t('Кузня колод')]];
-  const hint = L.mode === 'forge' ? t('Збери колоду з 30 карт сам: усі карти свого бога + нейтральні.') : t('Бог і знамена: колода збирається з готових знамен.');
+  const hint = L.mode === 'forge' ? t('Збери колоду з 30 карт сам: обирай з карт свого бога і нейтральних.') : t('Бог і знамена: колода збирається з готових знамен.');
   return `<div class="modebar">${M.map(([k, nm]) => `<button class="${L.mode === k ? '' : 'ghost'}" ${can ? '' : 'disabled'} onclick="setMode('${k}')">${nm}</button>`).join('')}</div>
     <div class="mute modehint">${hint}${host ? '' : ' ' + t('(обирає той, хто створив кімнату)')}</div>`;
 }
@@ -1760,7 +1760,7 @@ function forgeBuilder() {
   h += `<h2>${t('1. Оберіть бога')}</h2><div class="grid gods" style="grid-template-columns:repeat(${GODS.length},1fr)">`;
   GODS.forEach(g => h += `<div class="${fg.god === g ? 'sel' : ''}" onclick="fgPickGod('${g}')"><img src="${img('GOD:' + g)}"></div>`);
   h += '</div>';
-  if (!fg.god) return h + '<p class="mute">' + t('Далі збираємо 30 карт: усі карти свого бога + до 10 нейтральних, не більше 2 однакових.') + '</p>';
+  if (!fg.god) return h + '<p class="mute">' + t('Далі збираєш 30 карт: обираєш з карт свого бога і до 10 нейтральних, не більше 2 однакових.') + '</p>';
   const gp = CAT.gods[fg.god], neuN = fg.cards.filter(fgIsNeu).length;
   h += `<p class="mute">${t('Сила')}: <b>${esc(gp.power)}</b> (${gp.power_cost}) — ${esc(gp.power_text)}</p>`;
   // колода: кількість, крива мани, список (торкніться — прибрати)
