@@ -15,9 +15,9 @@ import string
 import hashlib
 import asyncio
 import sqlite3
-from urllib.parse import parse_qsl
+from urllib.parse import parse_qsl, unquote
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -66,6 +66,64 @@ def health():
     return {'ok': True, 'rooms': len(ROOMS)}
 
 
+# ------------------------------------------------------------------ «Поділитися перемогою»: картинка для історії Telegram
+SHARE_DIR = os.path.join(HERE, 'static', 'share')
+SHARE_MAX = 600 * 1024           # байт
+SHARE_TTL = 7 * 86400
+SHARE_PER_HOUR = 10              # завантажень на гравця за годину
+_share_hits = {}                 # uid -> [час, ...]
+
+
+def share_cleanup():
+    try:
+        now = time.time()
+        for f in os.listdir(SHARE_DIR):
+            fp = os.path.join(SHARE_DIR, f)
+            if re.fullmatch(r'[0-9a-f]{24}\.(png|jpg)', f) and now - os.path.getmtime(fp) > SHARE_TTL:
+                os.remove(fp)
+    except OSError:
+        pass
+
+
+@app.post('/share/upload')
+async def share_upload(request: Request):
+    who = verify_init(request.headers.get('x-init', ''))
+    if who is None and ALLOW_DEV and request.headers.get('x-dev'):
+        d = unquote(request.headers['x-dev'])
+        who = ('dev_' + d, d)
+    if who is None:
+        return JSONResponse({'error': 'Немає доступу'}, status_code=403)
+    ctype = (request.headers.get('content-type') or '').split(';')[0].strip().lower()
+    if ctype not in ('image/png', 'image/jpeg'):
+        return JSONResponse({'error': 'Потрібна картинка png або jpeg'}, status_code=415)
+    try:
+        if int(request.headers.get('content-length') or 0) > SHARE_MAX:
+            return JSONResponse({'error': 'Картинка завелика'}, status_code=413)
+    except ValueError:
+        return JSONResponse({'error': 'Хибний запит'}, status_code=400)
+    now = time.time()
+    hits = [t for t in _share_hits.get(who[0], []) if now - t < 3600]
+    if len(hits) >= SHARE_PER_HOUR:
+        return JSONResponse({'error': 'Забагато спроб, спробуйте пізніше'}, status_code=429)
+    hits.append(now)
+    _share_hits[who[0]] = hits
+    data = b''
+    async for chunk in request.stream():
+        data += chunk
+        if len(data) > SHARE_MAX:
+            return JSONResponse({'error': 'Картинка завелика'}, status_code=413)
+    png = data.startswith(b'\x89PNG\r\n\x1a\n')
+    jpg = data.startswith(b'\xff\xd8\xff')
+    if len(data) < 100 or not ((ctype == 'image/png' and png) or (ctype == 'image/jpeg' and jpg)):
+        return JSONResponse({'error': 'Це не картинка'}, status_code=415)
+    os.makedirs(SHARE_DIR, exist_ok=True)
+    share_cleanup()
+    name = os.urandom(12).hex() + ('.png' if png else '.jpg')
+    with open(os.path.join(SHARE_DIR, name), 'wb') as f:
+        f.write(data)
+    return {'url': '/static/share/' + name}
+
+
 # ------------------------------------------------------------------ дані карт для клієнта
 def catalog():
     packs = {k: {'god': v[0], 'name': v[1], 'theme': v[2] if len(v) > 2 else '',
@@ -100,19 +158,106 @@ def db():
     con.execute('CREATE TABLE IF NOT EXISTS coll(uid TEXT, card TEXT, why TEXT, ts REAL, opened INTEGER NOT NULL DEFAULT 0)')
     quests.init_db(con)
     con.execute('CREATE TABLE IF NOT EXISTS players(uid TEXT PRIMARY KEY, name TEXT, first_seen REAL, last_seen REAL, visits INTEGER NOT NULL DEFAULT 0)')
+    # запрошення друзів: rewarded 0 = чекає першої партії, 1 = скриню видано, 2 = зараховано без скрині (ліміт за день)
+    con.execute('CREATE TABLE IF NOT EXISTS referrals(uid TEXT PRIMARY KEY, ref_uid TEXT NOT NULL, ts REAL, rewarded INTEGER NOT NULL DEFAULT 0, rday TEXT)')
     return con
 
 
 def seen(uid, name):
-    """Запам'ятати гравця: ім'я, перший і останній вхід."""
+    """Запам'ятати гравця: ім'я, перший і останній вхід. Повертає True, якщо гравця бачимо вперше."""
     try:
         now = time.time()
         with db() as con:
+            new = con.execute('SELECT 1 FROM players WHERE uid=?', (uid,)).fetchone() is None
             con.execute('INSERT INTO players(uid, name, first_seen, last_seen, visits) VALUES (?,?,?,?,1) '
                         'ON CONFLICT(uid) DO UPDATE SET name=excluded.name, last_seen=excluded.last_seen, visits=visits+1',
                         (uid, name, now, now))
+        return new
     except Exception:
-        pass
+        return False
+
+
+# ------------------------------------------------------------------ запрошення друзів
+REF_DAILY_MAX = 3        # скринь за запрошення на день (за київською датою) для одного запрошувача
+REF_TOK = re.compile(r'^r(?:[0-9a-z]{1,16}|d_[0-9a-f]{1,80})$')
+B36 = '0123456789abcdefghijklmnopqrstuvwxyz'
+
+
+def ref_token(uid):
+    """Код запрошувача для посилання (Telegram start_param: лише A-Za-z0-9_-)."""
+    if re.fullmatch(r'tg\d{1,18}', uid):
+        n, d = int(uid[2:]), ''
+        while True:
+            n, r = divmod(n, 36)
+            d = B36[r] + d
+            if not n:
+                return 'r' + d
+    if ALLOW_DEV and uid.startswith('dev_'):
+        return 'rd_' + uid[4:].encode('utf-8').hex()
+    return ''
+
+
+def ref_uid(tok):
+    """Зворотнє перетворення; None, якщо код хибний."""
+    try:
+        if not isinstance(tok, str) or not REF_TOK.match(tok):
+            return None
+        if tok.startswith('rd_'):
+            return 'dev_' + bytes.fromhex(tok[3:]).decode('utf-8') if ALLOW_DEV else None
+        return 'tg' + str(int(tok[1:], 36))
+    except Exception:
+        return None
+
+
+def note_referral(uid, tok):
+    """Новий гравець прийшов за посиланням друга: запам'ятати (один раз, не себе)."""
+    inv = ref_uid(tok)
+    if not inv or inv == uid or inv == BOT_UID:
+        return
+    try:
+        with db() as con:
+            if con.execute('SELECT 1 FROM players WHERE uid=?', (inv,)).fetchone() is None:
+                return             # запрошувача ми не знаємо — вигаданий код
+            con.execute('INSERT OR IGNORE INTO referrals(uid, ref_uid, ts, rewarded) VALUES (?,?,?,0)', (uid, inv, time.time()))
+    except Exception as e:
+        print('referral error:', type(e).__name__, e, flush=True)
+
+
+def referral_end(room, m):
+    """Запрошений зіграв першу партію → скриня запрошувачу (до REF_DAILY_MAX на київську добу). Повертає uid запрошувачів зі скринею."""
+    if getattr(m, 'conceded', None) is not None and m.g.turn <= 2:
+        return []                  # здався на самому початку — не рахуємо
+    got = []
+    with db() as con:
+        for s in room.seats:
+            uid = s['uid']
+            if uid == BOT_UID:
+                continue
+            row = con.execute('SELECT ref_uid FROM referrals WHERE uid=? AND rewarded=0', (uid,)).fetchone()
+            if not row:
+                continue
+            inv, day = row[0], quests.today()
+            n = con.execute('SELECT COUNT(*) FROM referrals WHERE ref_uid=? AND rewarded=1 AND rday=?', (inv, day)).fetchone()[0]
+            if n >= REF_DAILY_MAX:
+                con.execute('UPDATE referrals SET rewarded=2, rday=? WHERE uid=?', (day, uid))
+                continue
+            con.execute('UPDATE referrals SET rewarded=1, rday=? WHERE uid=?', (day, uid))
+            gods = [r[0] for r in con.execute('SELECT g0 FROM games WHERE p0=? UNION ALL SELECT g1 FROM games WHERE p1=?', (inv, inv))]
+            god = random.choice(gods) if gods else random.choice(list(G.C.GODS))
+            draw_reward(con, inv, god, 'Твій друг зіграв першу партію')
+            got.append(inv)
+    return got
+
+
+async def notify_referral(invs):
+    """Якщо запрошувач зараз у грі — одразу показати сповіщення й оновити профіль (скриня відкриється в лобі)."""
+    for inv in invs:
+        for r in list(ROOMS.values()):
+            if r.socks.get(inv):
+                for w in list(r.socks[inv]):
+                    await send(w, {'t': 'refnote', 'msg': 'Твій друг зіграв першу партію — ось скриня!'})
+                await push(r)
+                break
 
 
 def is_admin(uid):
@@ -232,14 +377,15 @@ def profile(uid):
             wins, streak, bw = con.execute('SELECT wins, streak, bot_wins FROM profile WHERE uid=?', (uid,)).fetchone() or (0, 0, 0)
             cr = credit(con, uid)
             rows = con.execute('SELECT rowid, card, why, opened FROM coll WHERE uid=? ORDER BY rowid', (uid,)).fetchall()
-        return {'wins': wins, 'streak': streak, 'next': CHEST_EVERY - (wins + cr) % CHEST_EVERY,
+            friends = con.execute('SELECT COUNT(*) FROM referrals WHERE ref_uid=? AND rewarded IN (1,2)', (uid,)).fetchone()[0]
+        return {'friends': friends, 'ref': ref_token(uid), 'wins': wins, 'streak': streak, 'next': CHEST_EVERY - (wins + cr) % CHEST_EVERY,
                 'bot_wins': bw, 'bot_next': BOT_CHEST_EVERY - bw % BOT_CHEST_EVERY,
                 'coll': [r[1] for r in rows if r[1]],
                 'new': [{'id': r[0], 'card': r[1], 'why': r[2]} for r in rows if not r[3]],
                 'quests': my_quests(uid)}
     except Exception as e:
         print('profile error:', type(e).__name__, e, flush=True)
-        return {'wins': 0, 'streak': 0, 'next': CHEST_EVERY, 'coll': [], 'new': [], 'quests': []}
+        return {'friends': 0, 'ref': ref_token(uid), 'wins': 0, 'streak': 0, 'next': CHEST_EVERY, 'coll': [], 'new': [], 'quests': []}
 
 
 def my_quests(uid):
@@ -436,6 +582,12 @@ def after_action(room):
             quest_end(room, m)
         except Exception as e:
             print('quest error:', type(e).__name__, e, flush=True)
+        try:
+            invs = referral_end(room, m)
+            if invs:
+                asyncio.get_running_loop().create_task(notify_referral(invs))
+        except Exception as e:
+            print('referral error:', type(e).__name__, e, flush=True)
         if is_bot_room(room) and random.random() < 0.6:
             bot_say(room, 4)                      # «Дякую за гру!»
     elif m and m.phase == 'play' and is_bot_room(room):
@@ -732,7 +884,8 @@ async def ws_endpoint(ws: WebSocket):
         await ws.close()
         return
     uid, name = who
-    seen(uid, name)
+    if seen(uid, name) and q.get('ref'):
+        note_referral(uid, q.get('ref'))
     code = (q.get('room') or '').strip().upper()
     async with LOCK:
         if code and code in ROOMS:
@@ -751,7 +904,7 @@ async def ws_endpoint(ws: WebSocket):
                 return
             room.seats.append({'uid': uid, 'name': name, 'deck': None})
         room.socks.setdefault(uid, set()).add(ws)
-    await send(ws, {'t': 'hello', 'code': room.code, 'name': name, 'admin': is_admin(uid)})
+    await send(ws, {'t': 'hello', 'code': room.code, 'name': name, 'admin': is_admin(uid), 'ref': ref_token(uid)})
     await push(room)
     try:
         while True:
@@ -773,6 +926,10 @@ async def janitor():
     while True:
         await asyncio.sleep(3600)
         now = time.time()
+        share_cleanup()
+        for u in list(_share_hits):
+            if not any(now - t < 3600 for t in _share_hits[u]):
+                _share_hits.pop(u, None)
         for code in list(ROOMS):
             r = ROOMS[code]
             if now - r.touched > 3 * 86400 and not any(r.socks.values()):

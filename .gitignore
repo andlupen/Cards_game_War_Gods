@@ -18,3 +18,6 @@ art_bing/_tmp/
 art_bing/*.jpg
 deliver/*.zip
 deliver/*.pdf
+
+# картинки "Поділитися перемогою" (тимчасові)
+online/static/share/
