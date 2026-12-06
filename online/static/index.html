@@ -269,6 +269,7 @@ button.small{padding:6px 10px;font-size:12.5px}
 #coach{position:fixed;left:8px;right:8px;z-index:33;display:none;align-items:flex-start;gap:8px;background:#14204aee;border:1.5px solid var(--gold);
   border-radius:12px;padding:8px 8px 8px 12px;font-size:14px;line-height:1.35;color:#fff;box-shadow:0 6px 20px #000c;animation:coachin .35s ease;pointer-events:none}
 #coach.on{display:flex}
+body:has(#ov.on) #coach{display:none}
 #coach .tx{flex:1}
 #coach button{flex:none;padding:6px 10px;font-size:12.5px;pointer-events:auto}
 @keyframes coachin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
