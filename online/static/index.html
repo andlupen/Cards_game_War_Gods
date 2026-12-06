@@ -503,14 +503,22 @@ async function boot() {
   CFG = await (await fetch('/config.json')).json();
   connect();
 }
+// start_param: «КОД» (старі посилання), «КОД_rXXXX» (кімната + хто запросив) або «rXXXX» (лише запрошення в гру)
+function parseStart() {
+  const sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || '';
+  const m = /^(?:([A-Z2-9]{5})_)?(r(?:[0-9a-z]{1,16}|d_[0-9a-f]{1,80}))$/.exec(sp);
+  if (m) return {room: m[1] || '', ref: m[2]};
+  return {room: sp, ref: qs.get('ref') || ''};
+}
 function roomCode() {
-  return (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || qs.get('room') || localStorage.getItem('vb_room') || '';
+  return parseStart().room || qs.get('room') || localStorage.getItem('vb_room') || '';
 }
 function connect() {
   const p = new URLSearchParams();
   if (tg && tg.initData) p.set('init', tg.initData);
   if (qs.get('dev')) p.set('dev', qs.get('dev'));
   const rc = roomCode(); if (rc) p.set('room', rc);
+  const rf = parseStart().ref; if (rf) p.set('ref', rf);      // хто запросив (сервер зарахує лише новому гравцю)
   ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws?' + p);
   ws.onopen = () => { $('netbad').classList.remove('on'); if (everOpen) RECON = true; everOpen = true; };
   ws.onmessage = e => { $('netbad').classList.remove('on'); onMsg(JSON.parse(e.data)); };
@@ -530,7 +538,8 @@ function mainMenu() { closeOv(); newRoom(); }
 function act(a, extra) { coachAct(a); if (a === 'play') sfx('play'); sendm(Object.assign({t: 'act', a}, extra || {})); haptic(); }
 
 function onMsg(m) {
-  if (m.t === 'hello') { localStorage.setItem('vb_room', m.code); ADMIN = !!m.admin; return; }
+  if (m.t === 'hello') { localStorage.setItem('vb_room', m.code); ADMIN = !!m.admin; MYREF = m.ref || ''; return; }
+  if (m.t === 'refnote') { toastOk(m.msg || 'Твій друг зіграв першу партію — ось скриня!'); return; }
   if (m.t === 'fatal') {
     fatal = true; closeOv(); $('loadmsg').innerHTML = esc(m.msg) + '<br><br><button onclick="newRoom()">Створити нову кімнату</button>'; show('s-load'); return;
   }
@@ -600,16 +609,21 @@ function playHits(hits, done) {
 function newRoom() { localStorage.removeItem('vb_room'); location.href = location.pathname + (qs.get('dev') ? '?dev=' + qs.get('dev') : ''); }
 
 // ------------------------------------------------------------- лобі
-function inviteLink() {
-  if (CFG.bot && CFG.app) return `https://t.me/${CFG.bot}/${CFG.app}?startapp=${L.code}`;   // Mini App з BotFather /newapp
-  if (CFG.bot) return `https://t.me/${CFG.bot}?start=${L.code}`;                              // через бота (адреса тунелю може мінятись)
-  return location.origin + location.pathname + '?room=' + L.code + '&dev=Гість';
+let MYREF = '';
+const myRef = () => (PROF && PROF.ref) || MYREF;
+// code: кімната (за замовчуванням — поточна); '' — просто запрошення в гру без кімнати. Ззаду завжди код того, хто запросив.
+function inviteLink(code) {
+  if (code === undefined) code = L ? L.code : (S ? S.code : '');
+  const r = myRef(), sp = code ? (r ? code + '_' + r : code) : r;
+  if (CFG.bot && CFG.app) return `https://t.me/${CFG.bot}/${CFG.app}` + (sp ? `?startapp=${sp}` : '');   // Mini App з BotFather /newapp
+  if (CFG.bot) return `https://t.me/${CFG.bot}` + (sp ? `?start=${sp}` : '');                              // через бота (адреса тунелю може мінятись)
+  return location.origin + location.pathname + '?' + [code ? 'room=' + code : '', r ? 'ref=' + r : '', 'dev=Гість'].filter(Boolean).join('&');
 }
-function invite() {
-  const url = inviteLink();
-  const text = 'Зіграймо у «Знамена Богів»! ⚔️';
+function invite(code, text) {
+  const url = inviteLink(code);
+  text = text || 'Зіграймо у «Знамена Богів»! ⚔️';
   if (tg && CFG.bot) tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text));
-  else { navigator.clipboard && navigator.clipboard.writeText(url); toast('Посилання скопійовано'); }
+  else { navigator.clipboard && navigator.clipboard.writeText(url); toastOk('Посилання скопійовано'); }
 }
 function renderLobby() {
   show('s-lobby');
@@ -646,6 +660,7 @@ function profHtml() {
   return `<div class="prof"><span>🏆 Перемог: ${PROF.wins}</span><span>До скрині: ${PROF.next}</span>${st ? `<span>${st}</span>` : ''}
     ${PROF.bot_wins ? `<span title="Перемоги над комп'ютером: скриня за кожну 5-ту">🤖 ${PROF.bot_wins} · до скрині ${PROF.bot_next}</span>` : ''}
     <span onclick="questsOv()" style="cursor:pointer">📋 Завдання ${(PROF.quests || []).filter(q => q.done).length}/${(PROF.quests || []).length || 3}</span>
+    <span onclick="friendsOv()" style="cursor:pointer">👥 Друзів: ${PROF.friends || 0}</span>
     <span onclick="sendm({t:'history'})" style="cursor:pointer">📖 Історія</span>
     <span onclick="collection()" style="cursor:pointer">📜 Скарбниця ${PROF.coll.length}/${CAT && CAT.rewards ? Object.values(CAT.rewards).flat().length : 132}</span></div>`;
 }
@@ -1558,6 +1573,7 @@ function overOverlay() {
   ov.dataset.kind = 'over'; sfx(w === S.you ? 'win' : 'lose');
   ov.innerHTML = `<h1>${txt}</h1><div class="mute">Рахунок: ${S.score[0]} : ${S.score[1]}</div>${PROF ? `<div class="mute">🏆 Перемог: ${PROF.wins} · до скрині: ${PROF.next}</div>` : ''}${S.qnew && S.qnew.length ? `<div class="qdone">📋 Завдання виконано: ${S.qnew.map(esc).join(', ')}</div>` : ''}
     <div class="btns"><button onclick="sendm({t:'rematch'})">Реванш</button><button class="ghost" onclick="sendm({t:'newdecks'})">Нові колоди</button></div>
+    ${w === S.you ? `<div class="btns"><button id="sharebtn" onclick="shareWin()">📣 Поділитися перемогою</button></div>` : ''}
     <div class="btns"><button class="ghost" onclick="closeOv()">Подивитись поле</button><button class="ghost" onclick="mainMenu()">Головне меню</button></div>`;
   ov.classList.add('on'); ov.onclick = null; haptic('heavy');
 }
@@ -1685,6 +1701,106 @@ function forgeBuilder() {
   h += ids.length ? '</div>' : '</div><p class="mute">Тут немає карт такої вартості.</p>';
   return h;
 }
+
+// ---- запрошення друзів
+function friendsOv() {
+  const ov = $('ov'); ov.dataset.kind = 'friends'; ov.classList.add('guideov');
+  const n = (PROF && PROF.friends) || 0;
+  ov.innerHTML = `<div class="guide"><h2>👥 Запроси друга</h2><div class="gbody">
+    <p>Запроси друга — коли він зіграє першу партію, ти отримаєш скриню!</p>
+    <p class="mute">Друзів, які вже зіграли: <b style="color:var(--gold)">${n}</b>. Скринь за друзів — до 3 на день.</p></div>
+    <button onclick="invite('', 'Заходь у «Знамена Богів» — карткову гру з богами! ⚔️')">${tg && CFG.bot ? 'Запросити друга в гру' : 'Скопіювати посилання'}</button>
+    <button class="ghost close" onclick="closeOv()">Закрити</button></div>`;
+  ov.classList.add('on'); ov.onclick = e => { if (e.target === ov) closeOv(); };
+}
+
+// ---- «Поділитися перемогою»: картинка на canvas → історія Telegram / системне «поділитися» / посилання / файл
+const shareImg = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+function fitText(c, t, maxW, size, weight, family) {
+  for (; size > 14; size -= 2) { c.font = `${weight} ${size}px ${family}`; if (c.measureText(t).width <= maxW) break; }
+  return size;
+}
+function rrect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+async function winCanvas() {
+  const T = "'Cormorant SC','Philosopher',Georgia,serif", P = "'Philosopher',Georgia,serif", W = 1080;
+  try { await Promise.all([document.fonts.load("700 80px 'Cormorant SC'"), document.fonts.load("400 40px 'Philosopher'"), document.fonts.load("700 40px 'Philosopher'")]); } catch (e) {}
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = W;
+  const c = cv.getContext('2d'), G = '#e6c76a', me = S.me, opp = S.opp;
+  // тло
+  let g = c.createLinearGradient(0, 0, 0, W); g.addColorStop(0, '#1a2244'); g.addColorStop(.55, '#0f1530'); g.addColorStop(1, '#070a16');
+  c.fillStyle = g; c.fillRect(0, 0, W, W);
+  g = c.createRadialGradient(W / 2, 330, 40, W / 2, 330, 620); g.addColorStop(0, '#e6c76a40'); g.addColorStop(1, '#e6c76a00');
+  c.fillStyle = g; c.fillRect(0, 0, W, W);
+  c.strokeStyle = '#a8853a'; c.lineWidth = 6; rrect(c, 22, 22, W - 44, W - 44, 26); c.stroke();
+  c.strokeStyle = '#e6c76a66'; c.lineWidth = 2; rrect(c, 38, 38, W - 76, W - 76, 18); c.stroke();
+  c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  // заголовок
+  c.shadowColor = '#e6c76a99'; c.shadowBlur = 28; c.fillStyle = G;
+  fitText(c, 'ЗНАМЕНА БОГІВ', 900, 118, 700, T); c.fillText('ЗНАМЕНА БОГІВ', W / 2, 160); c.shadowBlur = 0;
+  c.strokeStyle = '#a8853a'; c.lineWidth = 3; c.beginPath(); c.moveTo(220, 196); c.lineTo(500, 196); c.moveTo(580, 196); c.lineTo(860, 196); c.stroke();
+  c.fillStyle = G; c.beginPath(); c.moveTo(540, 182); c.lineTo(554, 196); c.lineTo(540, 210); c.lineTo(526, 196); c.fill();
+  // перемога
+  c.fillStyle = '#fff3cf'; c.shadowColor = '#000'; c.shadowBlur = 10;
+  fitText(c, '🏆 Перемога!', 860, 112, 700, T); c.fillText('🏆 Перемога!', W / 2, 330); c.shadowBlur = 0;
+  c.fillStyle = '#efe6cf'; c.font = `400 46px ${P}`; c.fillText(`за ${S.turn} ${(S.turn % 10 === 1 && S.turn % 100 !== 11) ? 'хід' : (S.turn % 10 >= 2 && S.turn % 10 <= 4 && (S.turn % 100 < 12 || S.turn % 100 > 14)) ? 'ходи' : 'ходів'}`, W / 2, 396);
+  // портрети богів
+  const [a, b] = await Promise.all([shareImg(art('GOD:' + me.god)), shareImg(art('GOD:' + opp.god))]);
+  const pw = 470, ph = 313, y0 = 440;
+  [[45, me, a, true], [565, opp, b, false]].forEach(([x, pl, im, win]) => {
+    c.save(); rrect(c, x, y0, pw, ph, 20); c.clip();
+    if (im) c.drawImage(im, x, y0, pw, ph); else { c.fillStyle = '#1b2447'; c.fillRect(x, y0, pw, ph); }
+    if (!win) { c.fillStyle = '#05070e66'; c.fillRect(x, y0, pw, ph); }
+    c.restore();
+    c.lineWidth = win ? 8 : 4; c.strokeStyle = win ? G : '#6c6a78'; c.shadowColor = win ? '#e6c76acc' : 'transparent'; c.shadowBlur = win ? 26 : 0;
+    rrect(c, x, y0, pw, ph, 20); c.stroke(); c.shadowBlur = 0;
+    c.fillStyle = win ? '#fff3cf' : '#b9b3c6'; fitText(c, pl.name || '', pw - 20, 50, 700, P); c.fillText(pl.name || '', x + pw / 2, y0 + ph + 62);
+    c.fillStyle = win ? G : '#8b8697'; c.font = `400 36px ${P}`; c.fillText(pl.god || '', x + pw / 2, y0 + ph + 108);
+  });
+  c.fillStyle = G; c.font = `700 54px ${T}`; c.fillText('⚔', W / 2, y0 + ph / 2 + 18);
+  // рахунок у кімнаті
+  if (S.score && S.score[0] + S.score[1] > 1) { c.fillStyle = '#efe6cf'; c.font = `400 38px ${P}`; c.fillText(`Рахунок: ${S.score[S.you]} : ${S.score[1 - S.you]}`, W / 2, 934); }
+  // заклик
+  const cta = CFG.bot ? `Зіграй зі мною в Telegram: @${CFG.bot}` : 'Зіграй зі мною в Telegram';
+  c.font = `700 40px ${P}`; const sz = fitText(c, cta, 900, 40, 700, P), tw = c.measureText(cta).width;
+  g = c.createLinearGradient(0, 960, 0, 1030); g.addColorStop(0, '#f3d27a'); g.addColorStop(1, '#a8853a');
+  c.fillStyle = g; rrect(c, W / 2 - tw / 2 - 36, 956, tw + 72, 70, 35); c.fill();
+  c.fillStyle = '#1a1405'; c.textBaseline = 'middle'; c.font = `700 ${sz}px ${P}`; c.fillText(cta, W / 2, 992);
+  // PNG зі штучним небом буває >1 МБ — тоді стискаємо в JPEG (ліміт сервера ~600 КБ)
+  let blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
+  for (const q of [.92, .85, .75]) { if (blob && blob.size <= 560 * 1024) break; blob = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', q)); }
+  return blob;
+}
+async function uploadShare(blob) {
+  const h = {'Content-Type': blob.type || 'image/png'};
+  if (tg && tg.initData) h['X-Init'] = tg.initData;
+  if (qs.get('dev')) h['X-Dev'] = encodeURIComponent(qs.get('dev'));
+  const r = await fetch('/share/upload', {method: 'POST', headers: h, body: blob});
+  if (!r.ok) throw new Error('upload');
+  return location.origin + (await r.json()).url;
+}
+let shareBusy = false;
+async function shareWin() {
+  if (shareBusy || !S) return; shareBusy = true;
+  const btn = $('sharebtn'), old = btn ? btn.textContent : ''; if (btn) btn.textContent = 'Готуємо картинку…';
+  try {
+    const blob = await winCanvas(); if (!blob) throw new Error('canvas');
+    const link = inviteLink(''), text = 'Я переміг у «Знамена Богів»! Зіграй зі мною';
+    if (tg && tg.shareToStory && tg.isVersionAtLeast && tg.isVersionAtLeast('7.8') && location.protocol === 'https:') {
+      try { const url = await uploadShare(blob);
+        tg.shareToStory(url, {text: text + (CFG.bot ? ' @' + CFG.bot : ''), widget_link: {url: link, name: 'Грати'}}); return; } catch (e) {}
+    }
+    const ext = blob.type === 'image/jpeg' ? 'jpg' : 'png', file = new File([blob], 'znamena-bohiv.' + ext, {type: blob.type});
+    if (navigator.canShare && navigator.canShare({files: [file]})) {
+      try { await navigator.share({files: [file], text: text + '\n' + link}); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    if (tg && CFG.bot) { invite('', text); return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'znamena-bohiv.' + (blob.type === 'image/jpeg' ? 'jpg' : 'png');
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toastOk('Картинку збережено');
+  } catch (e) { toast('Не вдалося створити картинку'); }
+  finally { shareBusy = false; if (btn) btn.textContent = old; }
+}
+window.winCanvas = winCanvas;
 
 // ---- щоденні завдання
 let qToastKey = '';

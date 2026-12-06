@@ -574,6 +574,7 @@ class Match:
     def concede(self, seat):
         if self.phase == 'over':
             return
+        self.conceded = seat
         self.g.winner = self.P(1 - seat)
         self.g.log(f"{self.P(seat).name} здається.")
         self._finish()
