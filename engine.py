@@ -6,6 +6,7 @@ HERO_HP = 25
 BOARD_MAX = 6
 HAND_MAX = 9
 DEBT_MAX = 3        # Каліксар: стільки міток Боргу — і істота переходить до кредитора
+DEBT_ATK_MAX = 3    # сильна істота (Атака 4+) потребує на 1 мітку Боргу більше
 TRAP_MAX = 2
 MANA_MAX = 10
 FATIGUE_DMG = 2
@@ -46,7 +47,7 @@ class Minion:
         self.ward = 'Оберіг' in self.kws       # Оберіг: перше вороже закляття не діє
         self.reborn = False                     # Відродження вже використано
         self.ds_used = False                    # Подвійний удар: друга атака цього ходу
-        self.debt = 0          # Борг (Каліксар): на 3 мітках істота переходить до кредитора
+        self.debt = 0          # Борг (Каліксар): на 3 мітках (Атака 4+ — на 4) істота переходить до кредитора
         self.hired = False     # Найм: наприкінці ходу повертається до власника
         self.fresh = True      # Наказ: істоту щойно зіграно — у цей хід наказу ще не віддати
         self.order_cd = 0      # Наказ: скільки ходів власника лишилось до перезарядки
@@ -450,12 +451,19 @@ class Game:
             return
         m.debt += n
         self.log(f"  ⚖ {m.name}: Борг {m.debt}")
-        if m.debt >= DEBT_MAX and self.active is p:
+        if self.debt_due(m) and self.active is p:
             self.take_control(m, p, ward=False)
+
+    def debt_need(self, m):
+        """Скільки міток Боргу треба, щоб істота перейшла: 3, а з Атакою 4+ — 4 (Атака поточна, з посиленнями)."""
+        return DEBT_MAX + (1 if m.atk(self) > DEBT_ATK_MAX else 0)
+
+    def debt_due(self, m):
+        return m.debt >= self.debt_need(m)
 
     def collect_debts(self, p):
         for m in list(p.opp.board):
-            if not m.dead and m.debt >= DEBT_MAX:
+            if not m.dead and self.debt_due(m):
                 self.take_control(m, p, ward=False)
 
     def return_hired(self, p):

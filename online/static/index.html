@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Знамена Богів</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="/static/i18n.js?v=4"></script><!-- ?v= — як V в i18n.js: міняти разом, інакше телефон візьме старий файл з кешу -->
+<script src="/static/i18n.js?v=5"></script><!-- ?v= — як V в i18n.js: міняти разом, інакше телефон візьме старий файл з кешу -->
 <style>
 @font-face{font-family:'Philosopher';src:url('/static/fonts/Philosopher-Regular.woff') format('woff');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Philosopher';src:url('/static/fonts/Philosopher-Bold.woff') format('woff');font-weight:600 900;font-style:normal;font-display:swap}
@@ -476,7 +476,7 @@ const DK = () => (CAT && CAT.deck) || {packs: 2, size: 30, leg: 1, other: 3, hp:
 let PROF = null, chestQ = [], chestDone = [], ADMIN = false, RECON = false, everOpen = false;
 let mullSel = new Set();
 const $ = id => document.getElementById(id);
-const ASSET_V = 6;   // збільшуйте після оновлення картинок — обходить кеш Cloudflare і браузера
+const ASSET_V = 7;   // збільшуйте після оновлення картинок — обходить кеш Cloudflare і браузера
 const img = id => `/static/cards/${LANG === 'uk' ? '' : LANG + '/'}${String(id).replace('GOD:', 'GOD_')}.webp?v=${ASSET_V}`;     // ru/en — у підпапках
 const art = id => `/static/art/${String(id).replace('GOD:', 'GOD_')}.webp?v=${ASSET_V}`;
 // «обличчя» колоди: найдорожча істота знамена
@@ -926,7 +926,7 @@ const KW_SVG = {
 const ST_IMG = {'Щит': 'st_shield', 'Сон': 'st_sleep', 'Прокляття': 'st_curse', 'Тінь': 'st_shadow', 'Оберіг': 'st_ward',
   'Гниль': 'st_poison', 'Кровотеча': 'st_poison', 'Опік': 'st_burn', 'Броня': 'armor'};
 const HELP = {
-  'Борг': t('Мітки боргу на істоті. Коли їх 3, вона переходить до суперника назавжди: у його хід — одразу, інакше на початку його ходу.'),
+  'Борг': t('Мітки боргу на істоті. Коли їх 3 (у сильної істоти з Атакою 4+ — 4), вона переходить до суперника назавжди: у його хід — одразу, інакше на початку його ходу. Значок ⚖2/3 — скільки є і скільки треба.'),
   'Найм': t('Ворожа істота служить вам до кінця ходу й може одразу атакувати, потім повертається до власника.'),
   'Найнятий': t('Найм: до кінця ходу служить іншому богові й може одразу атакувати, потім повертається.'),
   'Перекуплений': t('Перейшла на інший бік назавжди. Якщо загине, карта піде у Склеп справжнього власника.'),

@@ -95,7 +95,7 @@ window.UI = {
  "найм": "hire",
  "Наказ готовий": "Command ready",
  "Наказ: перезарядка": "Command: cooling down",
- "Мітки боргу на істоті. Коли їх 3, вона переходить до суперника назавжди: у його хід — одразу, інакше на початку його ходу.": "Debt marks on a creature. At 3, it passes to the opponent for good: right away on their turn, otherwise at the start of their turn.",
+ "Мітки боргу на істоті. Коли їх 3 (у сильної істоти з Атакою 4+ — 4), вона переходить до суперника назавжди: у його хід — одразу, інакше на початку його ходу. Значок ⚖2/3 — скільки є і скільки треба.": "Debt marks on a creature. At 3 (4 for a strong creature with Attack 4+), it passes to the opponent for good: right away on their turn, otherwise at the start of their turn. The ⚖2/3 badge shows how many it has and how many are needed.",
  "Ворожа істота служить вам до кінця ходу й може одразу атакувати, потім повертається до власника.": "An enemy creature serves you until the end of the turn and can attack right away, then returns to its owner.",
  "Найм: до кінця ходу служить іншому богові й може одразу атакувати, потім повертається.": "Hire: serves another god until the end of the turn and can attack right away, then returns.",
  "Перейшла на інший бік назавжди. Якщо загине, карта піде у Склеп справжнього власника.": "Switched sides for good. If it dies, the card goes to the real owner's Crypt.",

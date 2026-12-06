@@ -608,7 +608,7 @@ class Match:
         if m.counters:
             st.append(f'+{m.counters}/+{m.counters}')
         if m.debt:
-            st.append(f'Борг {m.debt}')
+            st.append(f'Борг {m.debt}/{g.debt_need(m)}')
         if m.hired:
             st.append('Найнятий')
         elif m.orig is not None:

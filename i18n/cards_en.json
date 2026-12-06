@@ -1978,8 +1978,8 @@
   "god_power": "Divine power · once per turn",
   "mana": "MANA",
   "health": "HEALTH",
-  "debt_note": "Debt: at 3 marks the creature becomes yours.",
-  "debt_short": "Debt: at 3 marks the creature switches to you."
+  "debt_note": "Debt: 3 marks (Attack 4+: 4) — it is yours.",
+  "debt_short": "Debt: at 3 marks (Attack 4+: 4) the creature is yours."
  },
  "remind": {
   "Наказ": "Command N: once per N turns, attack stays",
@@ -2003,7 +2003,7 @@
   "Склеп": "Crypt: your discard pile and the dead",
   "Пожертв": "Sacrifice: destroy your own creature",
   "Міцність": "Durability: uses left",
-  "Борг": "Debt: at 3 marks the creature is yours",
+  "Борг": "Debt: 3 marks — yours (Attack 4+: 4)",
   "найм": "Hire: serves you until end of turn",
   "Найм": "Hire: serves you until end of turn"
  },
@@ -2012,7 +2012,7 @@
   "Сусідство": "Adjacency — affects the creatures directly to the left and right.",
   "Поглин": "Absorb — pick your creature: it dies and this one gains its Attack and health.",
   "Пара:": "Pair — the same creature is already on board: both gain +1/+1 permanently.",
-  "Борг": "Debt — marks on an enemy creature; at 3 marks it comes over to you.",
+  "Борг": "Debt — marks on an enemy creature; at 3 marks (Attack 4+: at 4) it comes over to you.",
   "найм": "Hire — an enemy creature serves you until end of turn and can attack at once.",
   "кубик": "Die — roll a D6 and follow the line for the number rolled.",
   "Опік": "Burn X — at the start of its owner's turn the creature takes 1 damage; for X turns.",
