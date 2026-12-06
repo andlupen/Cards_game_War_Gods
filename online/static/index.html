@@ -243,6 +243,25 @@ img{-webkit-user-drag:none;-webkit-touch-callout:none}
 /* стрілка атаки */
 #arrow{position:fixed;inset:0;z-index:14;pointer-events:none;display:none}
 #arrow.on{display:block}
+/* Для новачків: вітальні слайди і підказки під час гри */
+.intro{width:min(92vw,420px);background:#0b0e1cf5;border:1px solid #c9a24a99;border-radius:14px;padding:14px 14px 12px;text-align:center}
+.intro .em{font-size:44px;line-height:1.1}
+.intro h2{margin:6px 0 8px;font-size:19px;text-align:center}
+.intro p{font-size:15.5px;line-height:1.45;color:#efe6cf;margin:6px 0}
+.intro b{color:#f3d37a}
+.intro img.ex{width:min(40vw,150px);border-radius:8px;box-shadow:0 4px 16px #000;margin:4px 0}
+.intro .dots{display:flex;justify-content:center;gap:6px;margin:10px 0 8px}
+.intro .dots i{width:8px;height:8px;border-radius:50%;background:#ffffff33}.intro .dots i.on{background:var(--gold)}
+.intro .btns{display:flex;gap:8px;justify-content:center}
+.intro .skip{background:none;color:var(--mute);font-weight:400;font-size:13px;padding:8px;margin-top:4px;text-decoration:underline}
+#coach{position:fixed;left:8px;right:8px;z-index:33;display:none;align-items:flex-start;gap:8px;background:#14204aee;border:1.5px solid var(--gold);
+  border-radius:12px;padding:8px 8px 8px 12px;font-size:14px;line-height:1.35;color:#fff;box-shadow:0 6px 20px #000c;animation:coachin .35s ease;pointer-events:none}
+#coach.on{display:flex}
+#coach .tx{flex:1}
+#coach button{flex:none;padding:6px 10px;font-size:12.5px;pointer-events:auto}
+@keyframes coachin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.coachline{background:#14204acc;border:1px solid #c9a24a88;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:14px;line-height:1.4;color:#fff}
+.coachline b{color:#f3d37a}
 /* «Ваш хід» */
 .turnban{position:fixed;left:0;right:0;top:40%;z-index:35;text-align:center;pointer-events:none;animation:tb 1.5s ease forwards}
 .turnban span{display:inline-block;padding:10px 34px;font:800 28px var(--f-title);color:#2a1600;letter-spacing:.04em;
@@ -369,6 +388,7 @@ img{-webkit-user-drag:none;-webkit-touch-callout:none}
 
 <div class="banner" id="banner"><span id="bannertxt">Виберіть ціль</span></div>
 <button class="ghost cancel" id="cancelbtn" onclick="cancelTarget()">Скасувати</button>
+<div id="coach"><span class="tx" id="coachtx"></span><button class="ghost" onclick="coachOk()">Зрозуміло</button></div>
 <div class="overlay" id="ov"></div>
 <svg id="arrow"><defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
   <path d="M0 0 10 5 0 10z" fill="#ff6a4f"/></marker></defs>
@@ -433,7 +453,7 @@ function sfx(k) {
 function toggleMute() { MUTE = !MUTE; localStorage.setItem('vb_mute', MUTE ? '1' : '0'); if (!MUTE) { sfx('turn'); } menu(); }
 function haptic(t) { try { tg && tg.HapticFeedback && (t === 'err' ? tg.HapticFeedback.notificationOccurred('error') : tg.HapticFeedback.impactOccurred(t || 'light')); } catch (e) {} }
 function toast(m) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 2600); haptic('err'); }
-function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); if (id !== 'game') { const c = $('coach'); if (c) c.classList.remove('on'); } }
 function esc(s) { return String(s ?? '').replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c])); }
 
 async function boot() {
@@ -466,7 +486,7 @@ function sendm(m) {
   return false;
 }
 function mainMenu() { closeOv(); newRoom(); }
-function act(a, extra) { if (a === 'play') sfx('play'); sendm(Object.assign({t: 'act', a}, extra || {})); haptic(); }
+function act(a, extra) { coachAct(a); if (a === 'play') sfx('play'); sendm(Object.assign({t: 'act', a}, extra || {})); haptic(); }
 
 function onMsg(m) {
   if (m.t === 'hello') { localStorage.setItem('vb_room', m.code); ADMIN = !!m.admin; return; }
@@ -553,7 +573,7 @@ function renderLobby() {
   const you = L.you, mine = L.seats[you], other = L.seats[1 - you];
   let h = '';
   h += `<div class="mute" style="text-align:center">Код кімнати</div><div class="code">${L.code}</div>`;
-  h += `<button class="ghost rulesbtn" onclick="guide()">Як грати · Правила</button>`;
+  h += `<div class="btns" style="display:flex;gap:6px"><button class="ghost rulesbtn" style="flex:1" onclick="intro(0)">🎓 Для новачків</button><button class="ghost rulesbtn" style="flex:1" onclick="guide()">Правила</button></div>`;
   h += profHtml();
   if (ADMIN) h += `<button class="ghost rulesbtn" onclick="adminPanel()">📊 Адмін-панель</button>`;
   if (L.seats.length === 2) h += `<div class="mute" style="text-align:center">Рахунок: ${esc(L.seats[0].name)} ${L.score[0]} : ${L.score[1]} ${esc(L.seats[1].name)}</div>`;
@@ -571,6 +591,7 @@ function renderLobby() {
   if (mine && mine.ready) b += `<button class="ghost" onclick="sendm({t:'undeck'})">Змінити колоду</button>`;
   else b += `<button id="readybtn" onclick="ready()" ${deck.god && deck.packs.length === DK().packs ? '' : 'disabled'}>Готово</button>`;
   $('lobbybar').innerHTML = b;
+  if (!localStorage.getItem('vb_intro') && !$('ov').dataset.kind) intro(0);
 }
 function profHtml() {
   if (!PROF) return '';
@@ -648,7 +669,10 @@ function nextChest() {
   };
 }
 function deckBuilder() {
-  let h = `<h2>1. Оберіть бога</h2><div class="grid gods" style="grid-template-columns:repeat(${GODS.length},1fr)">`;
+  let h = '';
+  if (COACH && !deck.god) h += `<div class="coachline">💡 <b>Новачок?</b> Натисни «🎲 Обери за мене» — колода збереться сама. Потім «Готово» і «🤖 Грати з комп'ютером», щоб спокійно навчитись.</div>`;
+  h += `<button class="ghost" style="width:100%;margin:4px 0" onclick="randomDeck()">🎲 Обери за мене</button>`;
+  h += `<h2>1. Оберіть бога</h2><div class="grid gods" style="grid-template-columns:repeat(${GODS.length},1fr)">`;
   GODS.forEach(g => {
     const off = L.taken_gods.includes(g) && !(L.seats[L.you].god === g);
     h += `<div class="${deck.god === g ? 'sel' : ''} ${off ? 'off' : ''}" onclick="${off ? '' : `pickGod('${g}')`}"><img src="${img('GOD:' + g)}"></div>`;
@@ -685,6 +709,23 @@ function deckBuilder() {
     h += '</div>'; }
   }
   return h;
+}
+function randomDeck() {
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const mineGod = L.seats[L.you] && L.seats[L.you].god;
+  const gods = GODS.filter(g => !L.taken_gods.includes(g) || g === mineGod);
+  for (let tries = 0; tries < 20 && gods.length; tries++) {
+    const g = pick(gods), n = DK().packs;
+    const free = k => !L.taken_packs.includes(k);
+    const own = Object.keys(CAT.packs).filter(k => CAT.packs[k].god === g && free(k)).sort(() => Math.random() - .5);
+    const neu = Object.keys(CAT.packs).filter(k => CAT.packs[k].god === 'Нейтральні' && free(k));
+    let packs = own.slice(0, n);
+    if (packs.length < n && neu.length) packs.push(pick(neu));
+    if (packs.length < n || packs.length - own.slice(0, n).length > 1) continue;
+    deck = {god: g, packs, aside: [], rewards: []}; renderLobby(); haptic('medium');
+    toast(`${g}: ${packs.map(k => CAT.packs[k].name).join(' + ')}`); return;
+  }
+  toast('Не вийшло — оберіть самі');
 }
 function pickGod(g) { if (deck.god !== g) deck = {god: g, packs: [], aside: [], rewards: []}; renderLobby(); haptic(); }
 function pickPack(k) { const i = deck.packs.indexOf(k); if (i >= 0) deck.packs.splice(i, 1); else deck.packs.push(k); deck.aside = []; renderLobby(); haptic(); }
@@ -821,7 +862,7 @@ function guideHtml(tab) {
   const R = (ic, t, d) => `<div class="row">${ic}<div><b>${t}</b> — ${d}</div></div>`;
   const stIc = n => `<span class="ic" style="background-image:url('/static/ui/${n}.webp')"></span>`;
   if (tab === 'Основи') return `
-    <h3>Мета</h3><p>Ви — один із чотирьох богів. Здоров'я кожного бога — <b>${DK().hp || 25}</b>. Хто першим доведе здоров'я суперника до 0, той переміг.</p>
+    <h3>Мета</h3><p>Ви — один із богів. Здоров'я кожного бога — <b>${DK().hp || 25}</b>. Хто першим доведе здоров'я суперника до 0, той переміг.</p>
     <h3>Колода</h3><ul>${DK().packs === 3 ? `<li>Оберіть <b>одного бога</b> і <b>три знамена</b>: усі три свого бога або два свого + одне нейтральне (Найманці, Механізми, Мандрівні Маги, Чудовиська).</li>
       <li>Три знамена — це <b>${DK().size}</b> карт. Можна додати до ${DK().other} нагород і ${DK().leg} легендарні (★★) — за кожну відкладаєте одну карту знамен.</li>`
       : `<li>Оберіть <b>одного бога</b> і <b>два знамена</b>: обидва свого бога або одне своє + одне нейтральне (Найманці, Механізми, Мандрівні Маги, Чудовиська).</li>
@@ -899,6 +940,71 @@ function guideHtml(tab) {
       <li><b>Хроніка</b> — запис усього, що сталося в партії.</li><li><b>☰</b> — меню: правила, хроніка, здатися.</li>
       <li><b>«Кінець ходу»</b> починає світитися, коли ходів більше не лишилось.</li></ul>`;
 }
+// ---- Для новачків: короткі слайди (самі відкриваються при першому вході) і підказки під час гри
+const INTRO = () => [
+  ['👋', 'Привіт!', `«Знамена Богів» — гра в карти для двох. Ти граєш за <b>бога</b>. У кожного бога <b>${DK().hp || 30} життів</b>.<br>Хто першим забере всі життя в бога суперника — той переміг!`],
+  ['💎', 'Мана — це гроші на карти', `Кожна карта щось коштує — число в <b>синьому кристалі</b> в її кутку.<br>Щоходу мани стає на 1 більше: 1, 2, 3… аж до 10. Тому спершу граєш дешеві карти, а потім — сильніші й дорожчі.`],
+  ['🐺', 'Істоти', `Істоти виходять на поле і б'ються за тебе.<br><b>Жовта монета</b> внизу ліворуч — сила удару (Атака).<br><b>Зелений камінь</b> праворуч — життя. Немає життя — істота гине.`, 'М2-02'],
+  ['⚔️', 'Як битися', `Істота, яку щойно поставили, ще «відпочиває». З наступного ходу вона може бити: <b>потягни її пальцем</b> на ворожу істоту або на портрет ворожого бога.<br>Дві істоти в бою ранять одна одну.`],
+  ['🟩', 'Зелена рамка — підказка', `Карта чи істота із <b>зеленою рамкою</b> — її можна використати просто зараз.<br>Зелених рамок не лишилось? Натисни <b>«Кінець ходу»</b> — тепер ходить суперник.`],
+  ['👆', 'Що робить ця карта?', `<b>Затисни пальцем</b> будь-яку карту чи істоту — вона стане великою, а під нею буде пояснення всіх незнайомих слів.`],
+  ['🤖', 'З чого почати', `Перша гра — найкраще <b>з комп'ютером</b>: кнопка «🤖 Грати з комп'ютером».<br>Колоду можна зібрати одним дотиком: <b>«🎲 Обери за мене»</b>.<br>Під час гри я підказуватиму, що робити. Удачі!`],
+];
+function intro(i) {
+  const sl = INTRO(), n = sl.length; i = Math.max(0, Math.min(n - 1, i));
+  const [em, t, body, ex] = sl[i];
+  const ov = $('ov'); ov.dataset.kind = 'intro'; ov.classList.remove('guideov');
+  ov.innerHTML = `<div class="intro"><div class="em">${em}</div><h2>${t}</h2><p>${body}</p>${ex ? `<img class="ex" src="${img(ex)}" alt="">` : ''}
+    <div class="dots">${sl.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="btns">${i ? `<button class="ghost" onclick="intro(${i - 1})">Назад</button>` : ''}
+      ${i < n - 1 ? `<button onclick="intro(${i + 1})">Далі</button>` : `<button onclick="introDone()">Почати!</button>`}</div>
+    ${i < n - 1 ? `<button class="skip" onclick="introDone()">Я вже вмію грати</button>` : `<button class="skip" onclick="introDone();guide()">Повні правила</button>`}</div>`;
+  ov.classList.add('on'); ov.onclick = null;
+}
+function introDone() { localStorage.setItem('vb_intro', '1'); closeOv(); }
+
+let COACH = localStorage.getItem('vb_coach') !== '0', coachKey = null;
+const TIP_KEYS = ['mull', 'play', 'attack', 'guard', 'power', 'end', 'wait', 'zoom'];
+function coachDone(k) { return localStorage.getItem('vb_tip_' + k) === '1'; }
+function coachMark(k) { localStorage.setItem('vb_tip_' + k, '1'); }
+function coachAct(a) {
+  if (a === 'play') coachMark('play');
+  if (a === 'attack' || a === 'hero') { coachMark('attack'); if (coachKey === 'guard') coachMark('guard'); }
+  if (a === 'power') coachMark('power');
+  if (a === 'end') coachMark('end');
+}
+function toggleCoach() {
+  COACH = !COACH; localStorage.setItem('vb_coach', COACH ? '1' : '0');
+  if (COACH) TIP_KEYS.forEach(k => localStorage.removeItem('vb_tip_' + k));   // увімкнули знову — показуємо підказки спочатку
+  menu(); coach();
+}
+function coachOk() { if (coachKey) coachMark(coachKey); coach(); }
+function coachTip() {
+  if (!COACH || !S || S.phase !== 'play') return null;
+  if (!myTurn()) return ['wait', '⏳ Зараз ходить суперник. Зачекай трішки — скоро знову твій хід.'];
+  const me = S.me, T = [];
+  const anyMove = me.hand.some(c => c.playable) || me.board.some(m => m.can_attack) || me.power.ok || me.hero_can_attack;
+  if (!anyMove) T.push(['end', '✅ Більше нічого зробити не можна. Натисни <b>«Кінець ходу»</b> — тепер ходитиме суперник.']);
+  if (me.hand.some(c => c.playable)) T.push(['play', '🃏 Карти із <b>зеленою рамкою</b> можна зіграти: потягни карту вгору на поле. Число в синьому кристалі — скільки мани вона коштує.']);
+  if (me.board.some(m => m.can_attack)) {
+    if (S.opp.board.some(m => (m.kw || []).includes('Охоронець'))) T.push(['guard', '🛡 У суперника є <b>Охоронець</b>. Поки він живий, твої істоти можуть бити тільки його.']);
+    T.push(['attack', '⚔️ Твоя істота із <b>зеленою рамкою</b> може бити! Потягни її на ворожу істоту або на портрет ворожого бога вгорі.']);
+  }
+  if (me.power.ok) T.push(['power', '🔮 Круглий медальйон біля «Кінець ходу» — <b>сила твого бога</b>. Затисни його, щоб прочитати, що він робить, а натисни — щоб використати.']);
+  T.push(['zoom', '👆 Не знаєш, що робить карта? <b>Затисни її пальцем</b> — побачиш велику карту з поясненнями.']);
+  return T.find(([k]) => !coachDone(k)) || null;
+}
+function coach() {
+  const el = $('coach'), t = coachTip();
+  if (coachKey === 'wait' && (!t || t[0] !== 'wait')) coachMark('wait');   // дочекався свого ходу — цю підказку вже зрозумів
+  coachKey = t ? t[0] : null;
+  if (!t) { el.classList.remove('on'); return; }
+  $('coachtx').innerHTML = t[1];
+  el.classList.add('on');
+  const m = document.querySelector('#game .mid').getBoundingClientRect();   // на середній лінії між полями — не закриває руку й «Кінець ходу»
+  el.style.top = Math.max(4, (m.top + m.bottom) / 2 - el.offsetHeight / 2) + 'px';
+}
+
 // ---- Адмін-панель: гравці й партії (лише для адмінів, сервер перевіряє підпис Telegram)
 async function adminPanel() {
   const ov = $('ov'); ov.dataset.kind = 'admin'; ov.classList.add('guideov');
@@ -974,7 +1080,7 @@ function minionInfo(uid) {
   document.addEventListener('pointerdown', e => {
     const el = e.target.closest && e.target.closest('.mn, #hand .hc, img.rw'); if (!el) return;
     x0 = e.clientX; y0 = e.clientY; stop();
-    t = setTimeout(() => { t = null; window.__lpDone = Date.now();
+    t = setTimeout(() => { t = null; window.__lpDone = Date.now(); coachMark('zoom');
       if (el.classList.contains('rw')) { rewardInfo(el.dataset.id); return; }
       if (el.classList.contains('hc')) { clickCard(+el.dataset.i, el.dataset.echo === '1'); haptic('medium'); }
       else minionInfo(+el.dataset.uid); }, 450);
@@ -1032,6 +1138,7 @@ function renderGame() {
   if (tg) { try { S.phase === 'play' ? tg.enableClosingConfirmation() : tg.disableClosingConfirmation(); } catch (e) {} }
   if (S.phase === 'over') overOverlay(); else if ($('ov').dataset.kind === 'over') closeOv();
   if (sel) applyTargets();
+  coach();
 }
 function cardHtml(c, echo) {
   return `<div class="hc ${c.playable ? 'ok' : ''}${c.emp ? ' emp' : ''}" data-i="${c.i}" data-echo="${echo ? 1 : 0}" onclick="clickCard(${c.i},${echo})"><img src="${img(c.id)}">
@@ -1293,12 +1400,13 @@ function renderMull() {
   let h = `<h2 style="text-align:center">${S.me.iskra ? 'Ви ходите другим: 5 карт та Іскра' : 'Ви ходите першим: 3 карти'}</h2>`;
   if (done) h += `<p class="mute" style="text-align:center">Чекаємо на суперника…</p>`;
   else h += `<p class="mute" style="text-align:center">Торкніться карт, які хочете замінити. Їх буде перемішано в колоду.</p>`;
+  if (!done && COACH && !coachDone('mull')) h += `<div class="coachline">💡 Це твої перші карти. Дорогі карти (велике число в синьому кристалі) на початку ще не зіграти — торкнись їх, щоб замінити на інші. Або просто тисни «Залишити всі».</div>`;
   h += '<div class="mull">' + S.me.hand.map((c, i) => `<div class="hc ${mullSel.has(i) ? 'x' : ''}" onclick="${done ? '' : `tgMull(${i})`}"><img src="${img(c.id)}"></div>`).join('') + '</div>';
   $('lobbybody').innerHTML = `<div class="mute" style="text-align:center">${esc(S.me.name)} (${esc(S.me.god)}) проти ${esc(S.opp.name)} (${esc(S.opp.god)})</div>` + h;
   $('lobbybar').innerHTML = done ? '' : `<button onclick="doMull()">${mullSel.size ? 'Замінити ' + mullSel.size : 'Залишити всі'}</button>`;
 }
 function tgMull(i) { mullSel.has(i) ? mullSel.delete(i) : mullSel.add(i); renderMull(); haptic(); }
-function doMull() { act('mulligan', {idx: [...mullSel]}); mullSel = new Set(); }
+function doMull() { coachMark('mull'); act('mulligan', {idx: [...mullSel]}); mullSel = new Set(); }
 function overOverlay() {
   const ov = $('ov'); if (ov.dataset.kind === 'over' || ov.dataset.kind === 'chest') return;
   const w = S.winner, txt = w === S.you ? '🏆 Перемога!' : w === -1 ? 'Нічия' : 'Поразка';
@@ -1311,7 +1419,9 @@ function overOverlay() {
 function menu() {
   const ov = $('ov'); ov.dataset.kind = 'menu';
   ov.innerHTML = `<h2>Меню</h2><div class="btns" style="flex-direction:column">
+    <button class="ghost" onclick="intro(0)">🎓 Для новачків: коротко</button>
     <button class="ghost" onclick="guide()">Як грати · Правила</button>
+    <button class="ghost" onclick="toggleCoach()">${COACH ? '💡 Підказки новачка: увімк.' : '💡 Підказки новачка: вимк.'}</button>
     <button class="ghost" onclick="toggleMute()">${MUTE ? '🔇 Звук вимкнено' : '🔊 Звук увімкнено'}</button>
     <button class="ghost" onclick="guide('Вміння')">Що означають значки й вміння</button>
     <button class="ghost" onclick="toggleLog();closeOv()">Хроніка партії</button>
