@@ -44,6 +44,15 @@ def set_menu(url):
     print('menu button ->', url, flush=True)
 
 
+def parse_start(arg):
+    """/start-параметр: «КОД» (старі посилання), «КОД_rXXXX» (кімната + хто запросив) або «rXXXX» (лише запрошення в гру).
+    Повертає (код кімнати або '', код запрошувача або '')."""
+    m = re.fullmatch(r'(?:([A-Za-z0-9]{4,8})_)?(r(?:[0-9a-z]{1,16}|d_[0-9a-f]{1,80}))', arg)
+    if m:
+        return (m.group(1) or '').upper(), m.group(2)
+    return (arg.upper(), '') if re.fullmatch(r'[A-Za-z0-9]{4,8}', arg) else ('', '')
+
+
 def main():
     call('setMyCommands', commands=[{'command': 'start', 'description': 'Почати гру'}])
     offset, url = 0, ''
@@ -63,15 +72,16 @@ def main():
                 if not url:
                     call('sendMessage', chat_id=msg['chat']['id'], text='Гра зараз перезапускається, спробуйте за хвилину.')
                     continue
-                code = text[6:].strip().upper()
-                if re.fullmatch(r'[A-Z0-9]{4,8}', code):
+                code, ref = parse_start(text[6:].strip())
+                q = '&ref=' + ref if ref else ''
+                if code:
                     call('sendMessage', chat_id=msg['chat']['id'],
                          text=f'⚔️ Вас запрошено у «Знамена Богів»!\nКімната {code}. Натисніть «Приєднатися».',
-                         reply_markup={'inline_keyboard': [[{'text': '▶️ Приєднатися', 'web_app': {'url': f'{url}?room={code}'}}]]})
+                         reply_markup={'inline_keyboard': [[{'text': '▶️ Приєднатися', 'web_app': {'url': f'{url}?room={code}{q}'}}]]})
                 else:
                     call('sendMessage', chat_id=msg['chat']['id'],
                          text='⚔️ Знамена Богів\n\nНатисни «Грати», створи кімнату і надішли запрошення суперникові.',
-                         reply_markup={'inline_keyboard': [[{'text': '▶️ Грати', 'web_app': {'url': url}}]]})
+                         reply_markup={'inline_keyboard': [[{'text': '▶️ Грати', 'web_app': {'url': url + ('?' + q[1:] if q else '')}}]]})
         except Exception as e:
             print('bot error:', type(e).__name__, flush=True)   # без тексту: у ньому може бути адреса з токеном
             time.sleep(5)
