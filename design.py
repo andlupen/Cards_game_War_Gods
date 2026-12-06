@@ -76,6 +76,15 @@ DICE_RE = re.compile(r'\.\s(\d(?:–\d)?)\s—')
 
 def rich(t):
     t = clean(t).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+    import i18n
+    lang = i18n.cur()
+    if lang != 'uk':      # ru/en: власний список слів і правило «Growth N (+N/+N)»
+        t = i18n.kw_re(lang).sub(r'<b>\1</b>', t)
+        zr, g = i18n.growth_re(lang)
+        t = zr.sub(lambda m: f'{g}{m.group(1) or ""} {m.group(2)} (+{m.group(2)}/+{m.group(2)})', t)
+        if i18n.data(lang)['die'] in t.lower():
+            t = DICE_RE.sub(lambda m: f'.<br/><b>{m.group(1)}</b> —', t)
+        return t
     t = KW_RE.sub(r'<b>\1</b>', t)
     t = ZR_RE.sub(lambda m: f'Зростання{m.group(1) or ""} {m.group(2)} (+{m.group(2)}/+{m.group(2)})', t)
     if 'кубик' in t:

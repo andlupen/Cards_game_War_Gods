@@ -24,6 +24,8 @@ from fastapi.staticfiles import StaticFiles
 import game_core as G
 import forge
 import quests
+import i18n as I18N                       # переклади (uk — першоджерело; ru, en — на межі виводу)
+from i18n import runtime as I18R
 
 quests.install(G.Match)      # лічильники щоденних завдань (збоку від рушія)
 
@@ -143,11 +145,12 @@ def catalog():
 
 
 CATALOG = catalog()
+CATALOGS = {l: I18R.localize_catalog(CATALOG, l) for l in I18N.LANGS}      # назви й тексти карт кожною мовою
 
 
 @app.get('/catalog.json')
-def get_catalog():
-    return JSONResponse(CATALOG, headers={'Cache-Control': 'no-cache'})
+def get_catalog(lang: str = 'uk'):
+    return JSONResponse(CATALOGS[I18N.norm(lang)], headers={'Cache-Control': 'no-cache'})
 
 
 # ------------------------------------------------------------------ «Літопис» у SQLite
@@ -255,7 +258,7 @@ async def notify_referral(invs):
         for r in list(ROOMS.values()):
             if r.socks.get(inv):
                 for w in list(r.socks[inv]):
-                    await send(w, {'t': 'refnote', 'msg': 'Твій друг зіграв першу партію — ось скриня!'})
+                    await send(w, {'t': 'refnote', 'msg': I18R.tr_msg(wlang(w), 'Твій друг зіграв першу партію — ось скриня!')})
                 await push(r)
                 break
 
@@ -370,7 +373,7 @@ def award(room, m):
                 draw_reward(con, uid, god, why)
 
 
-def profile(uid):
+def profile(uid, lang='uk'):
     try:
         with db() as con:
             ensure_bot_col(con)
@@ -381,17 +384,17 @@ def profile(uid):
         return {'friends': friends, 'ref': ref_token(uid), 'wins': wins, 'streak': streak, 'next': CHEST_EVERY - (wins + cr) % CHEST_EVERY,
                 'bot_wins': bw, 'bot_next': BOT_CHEST_EVERY - bw % BOT_CHEST_EVERY,
                 'coll': [r[1] for r in rows if r[1]],
-                'new': [{'id': r[0], 'card': r[1], 'why': r[2]} for r in rows if not r[3]],
-                'quests': my_quests(uid)}
+                'new': [{'id': r[0], 'card': r[1], 'why': I18R.tr_msg(lang, r[2])} for r in rows if not r[3]],
+                'quests': my_quests(uid, lang)}
     except Exception as e:
         print('profile error:', type(e).__name__, e, flush=True)
         return {'friends': 0, 'ref': ref_token(uid), 'wins': 0, 'streak': 0, 'next': CHEST_EVERY, 'coll': [], 'new': [], 'quests': []}
 
 
-def my_quests(uid):
+def my_quests(uid, lang='uk'):
     try:
         with db() as con:
-            return quests.todays(con, uid, list(G.C.GODS))
+            return quests.todays(con, uid, list(G.C.GODS), lang)
     except Exception as e:
         print('quests error:', type(e).__name__, e, flush=True)
         return []
@@ -517,7 +520,7 @@ def new_code():
             return c
 
 
-def lobby_view(room, uid):
+def lobby_view(room, uid, lang='uk'):
     seat = room.seat_of(uid)
     forge_mode = room.mode == 'forge'          # у Кузні боги й карти можуть повторюватись
     taken_gods = [] if forge_mode else [s['deck']['god'] for s in room.seats if s.get('deck')]
@@ -530,7 +533,12 @@ def lobby_view(room, uid):
                       for s in room.seats],
             'taken_gods': taken_gods, 'taken_packs': taken_packs,
             'score': chronicle(room) if len(room.seats) == 2 else [0, 0],
-            'in_match': room.match is not None, 'prof': profile(uid)}
+            'in_match': room.match is not None, 'prof': profile(uid, lang)}
+
+
+def wlang(ws):
+    """Мова сокета (ws.state.lang ставиться при підключенні з ?lang= або повідомленням {t:'lang'})."""
+    return getattr(ws.state, 'lang', 'uk')
 
 
 async def send(ws, msg):
@@ -544,18 +552,19 @@ async def push(room):
     """Розіслати кожному його подання стану."""
     for s_i, s in enumerate(room.seats):
         for ws in list(room.socks.get(s['uid'], ())):
+            lang = wlang(ws)
             if room.match:
                 v = room.match.view(s_i)
                 v['t'] = 'state'
                 v['code'] = room.code
                 v['score'] = chronicle(room)
                 v['rematch'] = [room.seats[i]['uid'] in room.rematch for i in range(2)]
-                v['prof'] = profile(s['uid'])
+                v['prof'] = profile(s['uid'], lang)
                 v['mode'] = room.mode
                 v['qnew'] = room.qnew.get(s['uid'], [])
-                await send(ws, v)
+                await send(ws, I18R.localize_view(v, lang))
             else:
-                await send(ws, lobby_view(room, s['uid']))
+                await send(ws, I18R.localize_lobby(lobby_view(room, s['uid'], lang), lang))
 
 
 def start_match(room):
@@ -812,10 +821,14 @@ async def handle(room, uid, msg, ws):
         room.seats = [s for s in room.seats if s['uid'] != BOT_UID]
         room.match = None
     elif t == 'history':
-        await send(ws, {'t': 'history', 'games': history(uid)})
+        await send(ws, {'t': 'history', 'games': [dict(g, opp=I18R.tr_msg(wlang(ws), g['opp']) if g['bot'] or g['opp'] == 'Гравець' else g['opp']) for g in history(uid)]})
         return
     elif t == 'ping':
         await send(ws, {'t': 'pong'})
+        return
+    elif t == 'lang':
+        ws.state.lang = I18N.norm(msg.get('lang'))
+        await push(room)
         return
     elif t == 'opened':
         mark_opened(uid, msg.get('ids') or [])
@@ -876,11 +889,13 @@ async def admin_stats(body: dict):
 async def ws_endpoint(ws: WebSocket):
     await ws.accept()
     q = ws.query_params
+    ws.state.lang = I18N.norm(q.get('lang'))
+    L = ws.state.lang
     who = verify_init(q.get('init', ''))
     if who is None and ALLOW_DEV and q.get('dev'):
         who = ('dev_' + q['dev'], q['dev'])
     if who is None:
-        await send(ws, {'t': 'fatal', 'msg': 'Відкрийте гру через бота в Telegram.'})
+        await send(ws, {'t': 'fatal', 'msg': I18R.tr_msg(L, 'Відкрийте гру через бота в Telegram.')})
         await ws.close()
         return
     uid, name = who
@@ -891,7 +906,7 @@ async def ws_endpoint(ws: WebSocket):
         if code and code in ROOMS:
             room = ROOMS[code]
         elif code and code not in ROOMS:
-            await send(ws, {'t': 'fatal', 'msg': f'Кімнату {code} не знайдено. Створіть нову.'})
+            await send(ws, {'t': 'fatal', 'msg': I18R.tr_msg(L, f'Кімнату {code} не знайдено. Створіть нову.')})
             await ws.close()
             return
         else:
@@ -899,7 +914,7 @@ async def ws_endpoint(ws: WebSocket):
             ROOMS[room.code] = room
         if room.seat_of(uid) is None:
             if len(room.seats) >= 2:
-                await send(ws, {'t': 'fatal', 'msg': 'У кімнаті вже двоє гравців.'})
+                await send(ws, {'t': 'fatal', 'msg': I18R.tr_msg(L, 'У кімнаті вже двоє гравців.')})
                 await ws.close()
                 return
             room.seats.append({'uid': uid, 'name': name, 'deck': None})
@@ -914,7 +929,7 @@ async def ws_endpoint(ws: WebSocket):
                 async with LOCK:
                     await handle(room, uid, msg, ws)
             except (ValueError, KeyError, TypeError) as e:
-                await send(ws, {'t': 'error', 'msg': str(e) or 'Помилка'})
+                await send(ws, {'t': 'error', 'msg': I18R.tr_msg(wlang(ws), str(e) or 'Помилка')})
     except WebSocketDisconnect:
         pass
     finally:

@@ -1,0 +1,260 @@
+А1-01 || Novice of Solmar || Guardian
+А1-02 || Dawn Shieldbearer || Shield. Pair: if you already have the same creature, both gain Growth 1.
+А1-03 || Warden of the Radiant Gate || Guardian. Command (3): give a friendly creature Shield.
+А1-04 || Archer of the Morning Tower || Rally: Heal 2 to your god.
+А1-05 || Golden-Quill Griffin || Shield. Pounce.
+А1-06 || Paladin of the Radiant Shield || Guardian. Shield.
+А1-07 || Archangel of the First Ray || Guardian. Rally: all your other creatures gain Shield.
+А1-08 || Blessing of Solmar || Give a friendly creature Shield. Draw 1 card.
+А1-09 || Wall of Radiance || Summon two Sentinels. Heal 3 to your god.
+А1-10 || Verdict of Dawn || Destroy an enemy creature with Attack 5 or more.
+А1-11 || Mace of the Sworn || After your god attacks: Heal 2 to your god.
+А2-01 || Zealous Neophyte || Shield
+А2-02 || Priestess of the Sacred Fire || Whenever your god restores health, deal 1 damage to the enemy god.
+А2-03 || Blade of the Morning Star || Rally: Heal 2 to your god.
+А2-04 || Sunmane Steed || Pounce. Rally: Heal 2 to your god.
+А2-05 || Knight of the Burning Circle || Shield. Vampirism.
+А2-06 || High Priestess of Solmar || At the end of your turn: Heal 2 to your god and all your creatures.
+А2-07 || Seraph of Retribution || Dash. Vampirism.
+А2-08 || Punishing Ray || Deal 2 damage to any target. Heal 2 to your god.
+А2-09 || Morning Litany || Heal 4 to your god. Draw 2 cards.
+А2-10 || Noon Flare || Deal 2 damage to all enemy creatures. Heal 4 to your god.
+А2-11 || Sword of the Solstice || Vampirism.
+А3-01 || Squire of the Order || Adjacency. Rally: adjacent friendly creatures gain Shield.
+А3-02 || Rider of the Golden Mane || Whenever a friendly creature loses Shield: this creature gains Growth 1.
+А3-03 || Sworn Knight || Shield. Adjacency: adjacent friendly creatures have +1 Attack.
+А3-04 || Captain of the Radiant Guard || Rally: all your other creatures gain Growth 1.
+А3-05 || Herald of the Heavens || Shield. Rally: give another friendly creature Shield.
+А3-06 || Grand Master of the Order || Guardian. Shield. Ward.
+А3-07 || Rite of Dedication || A friendly creature gains Growth 1 and Shield.
+А3-08 || Circle of Shields || Up to three of your creatures gain Shield.
+А3-09 || Verdict of Light || Deal 4 damage to a creature.
+А3-10 || Holy Vow || Heal 2 to any target. Draw 1 card.
+А3-11 || Spear of the Oath || After your god attacks: give a friendly creature Shield.
+М1-01 || Carrion Rat || Last Breath: summon a Skeleton.
+М1-02 || Nameless-Grave Digger || Last Breath: draw 1 card.
+М1-03 || Warden of the Bone Gate || Guardian. Last Breath: summon a Skeleton.
+М1-04 || Mourner of Morven || Last Breath: deal 2 damage to an enemy creature and inflict Rot.
+М1-05 || Necromancer of Morven || At the end of your turn: summon a Skeleton.
+М1-06 || Gravestone Golem || Last Breath: summon two Skeletons.
+М1-07 || Bone Wyrm || Rally: summon a Skeleton for each creature in your Crypt (up to 3).
+М1-08 || Touch of Frost || Deal 1 damage to an enemy creature and inflict Rot.
+М1-09 || Call from the Grave || Return a creature from your Crypt to your hand.
+М1-10 || Legion of the Nameless || Summon three Skeletons.
+М1-11 || Scythe of the Last Winter || When your god destroys a creature: summon a Skeleton.
+М2-01 || Blackdew Spider || Venom
+М2-02 || Night Bloodsucker || Vampirism
+М2-03 || Witch of the Crimson Book || Rally: your god takes 2 damage. Draw 2 cards.
+М2-04 || Deadmarsh Viper || Venom. Pounce.
+М2-05 || Hungry Count || Vampirism. Absorb: destroy a friendly creature — this gains its Attack and health.
+М2-06 || Crimson Prince || Vampirism. Rally: deal 2 damage to all other creatures.
+М2-07 || Blood Pact || Your god takes 4 damage. Gain 2 mana this turn.
+М2-08 || Viper's Tear || A friendly creature gains Venom and +1 Attack until end of turn.
+М2-09 || Lullaby of Mortessa || Destroy a creature.
+М2-10 || Vampire's Kiss || Deal 3 damage to any target. Heal 3 to your god.
+М2-11 || Poisoner's Dagger || Venom.
+М3-01 || Meek Corpse || Rebirth
+М3-02 || Altar Priest || Whenever another friendly creature dies: this creature gains Growth 1.
+М3-03 || Lost Soul || Shadow. Last Breath: deal 1 damage to all enemy creatures.
+М3-04 || Glutton Ghoul || Absorb: destroy a friendly creature — this gains its Attack and health.
+М3-05 || Demon of a Thousand Souls || Rally: you may sacrifice another friendly creature. If you do, deal 4 damage to any target.
+М3-06 || Bone Colossus || Guardian. Last Breath: summon two Skeletons.
+М3-07 || Black Sacrifice || Sacrifice a friendly creature. Draw 2 cards.
+М3-08 || Darkness of Morven || Sacrifice a friendly creature. Destroy an enemy creature.
+М3-09 || Rite of Uprising || Summon a creature costing 5 or less from your Crypt.
+М3-10 || Altar Sickle || Vampirism.
+Ф1-01 || Grey Pack Scout || Adjacency: adjacent friendly creatures have +1 Attack.
+Ф1-02 || Huntress of Wolf Ravine || Rally: summon a Wolf Pup.
+Ф1-03 || Scarred Packleader || Pack: +1 Attack.
+Ф1-04 || Raging Aurochs || Dash
+Ф1-05 || Black Pack Alpha || Your other Beasts have +1 Attack.
+Ф1-06 || Bear of Winter Fury || Pounce. Whenever this creature damages a creature: inflict Bleed on it.
+Ф1-07 || Full Moon Werewolf || Dash
+Ф1-08 || Full Moon Howl || Your creatures gain +1 Attack until end of turn. Draw 1 card.
+Ф1-09 || Driven Hunt || A friendly Beast deals damage to an enemy creature equal to its Attack (no retaliation). Inflict Bleed on it.
+Ф1-10 || Summon the Fangs || Summon three Wolf Pups. They have Pounce.
+Ф1-11 || Werewolf Gauntlets || After your god attacks a creature: inflict Bleed on it.
+Ф2-01 || Primeval Sprout || At the end of your turn: this creature gains Growth 1.
+Ф2-02 || Druid of the Horned Circle || Rally: another friendly creature gains Growth 1.
+Ф2-03 || Mossguard || Guardian. Thorns 1.
+Ф2-04 || Spirit of the Old Grove || At the end of your turn: another friendly creature gains Growth 1.
+Ф2-05 || Primeval Bison || Guardian. Regeneration 2.
+Ф2-06 || Grove Elder || Guardian. Rally: Heal 3 to your god.
+Ф2-07 || Mother of Bears || Pounce. Rally: all your other creatures gain Growth 1.
+Ф2-08 || Primeval Sap || A friendly creature gains Growth 1. Draw 1 card.
+Ф2-09 || Thorn Snare || Destroy an enemy creature with Attack 3 or less.
+Ф2-10 || March of the Wildwood || Gain 1 empty mana crystal (permanently). Draw 1 card.
+Ф2-11 || Staff of the Living Root || Cannot attack. At the start of your turn: a friendly creature gains Growth 1, Durability −1.
+Ф3-01 || Storm Moth || Rally: deal 1 damage to any target.
+Ф3-02 || Leaf-Fall Lynx || Pounce
+Ф3-03 || Stag of Thunder Antlers || Rally: Lull an enemy creature.
+Ф3-04 || Shaman of the Thunder Drum || Spellcraft +1
+Ф3-05 || Totem of Seven Winds || Guardian. At the end of your turn: deal 1 damage to the enemy god.
+Ф3-06 || Storm Falcon || Pounce. Rally: another friendly Beast gains Growth 1.
+Ф3-07 || Cloud Eagle || Pounce. Rally: deal 2 damage to an enemy creature.
+Ф3-08 || Squall || Deal 2 damage to two different enemy creatures.
+Ф3-09 || Wrath of the Sky || Deal 5 damage to a creature.
+Ф3-10 || Eye of the Tempest || Deal 3 damage to all enemy creatures.
+Ф3-11 || Horn of the Wild Hunt || Cannot attack. Whenever you play a Beast: it gains Growth 1, Durability −1.
+С1-01 || Astral Tower Apprentice || Spellcraft +1
+С1-02 || Aether Serpent || Whenever you play a spell: this creature gains Growth 1.
+С1-03 || Watchtower Golem || Guardian. Ward.
+С1-04 || Mage of the Silver Spheres || Rally: Foresight 3.
+С1-05 || Archmage of the Skyline || Spellcraft +1. Rally: deal 3 damage to any target.
+С1-06 || Spark Bolt || Deal 2 damage to any target.
+С1-07 || Silver Lightning || Deal 5 damage to a creature.
+С1-08 || Arcane Knowledge || Draw 2 cards.
+С1-09 || Rain of Falling Stars || Deal 2 damage to all enemy creatures.
+С1-10 || Wrath of the Constellation || Deal 6 damage to a creature and 2 to the enemy god.
+С1-11 || Stargazer's Rod || Cannot attack. Your spells cost 1 less. Whenever you play a spell: Durability −1.
+С2-01 || Mirror Sentinel || Guardian. Command (3): Lull an enemy creature.
+С2-02 || Dream Weaver || Rally: Lull an enemy creature.
+С2-03 || Runescribe || Whenever your Trap triggers: draw 1 card.
+С2-04 || Sister of Silence || Rally: Curse a creature.
+С2-05 || Seer of the Silver Eye || Rally: draw 2 cards.
+С2-06 || Mirror Serpent || Rally: Lull all enemy creatures.
+С2-07 || Banishment Beyond || Return an enemy creature to its owner's hand. Draw 1 card.
+С2-08 || Frost Spear || Lull an enemy creature. Draw 1 card.
+С2-09 || Rune of the Watch || Trap. When the opponent plays a creature costing 3+: Lull it. Draw 1 card.
+С2-10 || Rune of Rupture || Trap. When an enemy creature attacks: deal 4 damage to it before combat.
+С2-11 || Mirror Trap || Trap. When an enemy creature attacks your god: return it to its owner's hand. The attack is cancelled.
+С2-12 || Echo of the Soul || Trap. When your creature (not a token) dies: return it to your hand.
+С2-13 || Staff of Mirrors || After your god attacks: Lull the target if it survived.
+С3-01 || Ember Imp || Last Breath: deal 1 damage to the enemy god.
+С3-02 || Wind Sylph || Spellcraft +1
+С3-03 || Forge Salamander || Whenever this creature damages a creature: Burn 2.
+С3-04 || Granite Warden || Guardian. Command (2): deal 1 damage to any target.
+С3-05 || Spirit of the Frozen Spring || Whenever this creature damages a creature: Lull that creature.
+С3-06 || Firestorm || Rally: inflict Burn 2 on all enemy creatures.
+С3-07 || Phoenix of the Eternal Flame || Last Breath: deal 3 damage to the enemy god.
+С3-08 || Avatar of the Elements || Guardian. Shield.
+С3-09 || Red-Hot Brand || Deal 3 damage to an enemy creature and inflict Burn 2.
+С3-10 || Chain Lightning || Deal 2 damage to an enemy creature and 1 to all other enemy creatures.
+С3-11 || Sun in the Palm || Deal 5 damage to any target.
+С3-12 || Aether Crystal || Cannot attack. Spellcraft +1. Whenever you play a spell: Durability −1.
+А1-12 || Scales of Aurelia || Roll a die. 1 — your god takes 2 damage. 2–3 — Heal 3 to your god. 4–5 — an ally gains Shield and Growth 1. 6 — destroy an enemy creature.
+А3-12 || Neophyte of the Trial || Rally: roll a die. 1 — this creature takes 1 damage. 2–5 — it gains Shield. 6 — Shield and Growth 2.
+М1-12 || Lot of the Dead || Roll a die. 1 — your god takes 2 damage. 2 — summon a Skeleton. 3–4 — two Skeletons. 5–6 — three.
+М2-12 || Crimson Roulette || Roll a die. 1 — your god takes 4 damage. 2–4 — draw 1 card. 5–6 — draw 2 cards, Heal 2 to your god.
+Ф1-12 || Wolf's Lot || A friendly Beast: roll a die. 1 — it takes 2 damage. 2–3 — Growth 1. 4–5 — Growth 2. 6 — Growth 3.
+Ф2-12 || Rabid Boar || Rally: roll a die. 1 — Lull this creature. 2–4 — Growth 1. 5–6 — Growth 2.
+С1-12 || Wheel of Constellations || Roll a die. 1 — discard the cheapest card in your hand. 2–3 — draw 1 card. 4–5 — 2 cards. 6 — 3 cards.
+С3-13 || Untamed Magic || Roll a die. 1 — your god takes 2 damage. 2–6 — deal damage to an enemy creature equal to the number rolled.
+Н1-01 || Night Thief || Shadow
+Н1-02 || Free Blade || Command (2): this creature gains +2 Attack until end of turn.
+Н1-03 || Shield for a Coin || Guardian
+Н1-04 || Wall Crossbowwoman || Rally: deal 2 damage to an enemy creature.
+Н1-05 || Veteran of the Blood Arena || Pounce
+Н1-06 || Captain of Hirelings || Adjacency. Rally: adjacent friendly creatures gain Growth 1.
+Н1-07 || Raging Berserker || Dash. Fury.
+Н1-08 || Iron Footman || Guardian
+Н1-09 || Chief of the Black Band || Pounce. Rally: your other creatures gain +1 Attack until end of turn.
+Н1-10 || Payment in Advance || Draw 1 card. A friendly creature gains +1 Attack until end of turn.
+Н1-11 || Highway Ambush || Deal 3 damage to an enemy creature.
+Н1-12 || King of the Free Blades || Dash
+Н2-01 || Copper Spider Sentry || Guardian. Thorns 1.
+Н2-02 || Clockwork Soldier || Armor 2
+Н2-03 || Carved Gate Warden || Guardian. Armor 2.
+Н2-04 || Gearmaster || Rally: another friendly creature gains +1 Armor. Draw 1 card.
+Н2-05 || Spark Bomb || Last Breath: deal 2 damage to an enemy creature.
+Н2-06 || Forge Golem || Armor 3
+Н2-07 || Battering Tower || Guardian. At the end of your turn: deal 2 damage to the enemy god.
+Н2-08 || Steam Dragon || Shield
+Н2-09 || Wall Ballista || 
+Н2-10 || Forgemaster's Hammer || After your god attacks: Heal 2 to your god.
+Н2-11 || New Rivets || A friendly creature: Heal 3 and +2 Armor.
+Н2-12 || Copper Colossus || Guardian. Shield.
+Н3-01 || Roadside Healer || Rally: Heal 2 to your god.
+Н3-02 || Herbalist of Three Valleys || At the end of your turn: Heal 1 to your god.
+Н3-03 || Sorcerer for Hire || Rally: deal 1 damage to any target.
+Н3-04 || Scroll of Flame || Deal 3 damage to a creature. Echo.
+Н3-05 || Elixir of Recovery || Heal 4 to your god. Draw 1 card.
+Н3-06 || Wall of Fire || Deal 2 damage to all enemy creatures.
+Н3-07 || Traveler's Notebook || Draw 2 cards.
+Н3-08 || Silvery Fetters || Lull an enemy creature. Draw 1 card.
+Н3-09 || Seal of the Curse || Curse an enemy creature. Draw 1 card.
+Н3-10 || Roadworn Mage || Whenever you play a spell: this creature gains Growth 1.
+Н3-11 || Hermit of Grey Mountain || Rally: deal 3 damage to an enemy creature.
+Н3-12 || Ash of All Things || Destroy all creatures on the board (yours and the enemy's).
+Н4-01 || Goblin Skinner || Pair: if you already have the same creature, both gain Growth 1.
+Н4-02 || Cliff Harpy || Pounce
+Н4-03 || Rotmarsh Troll || Regeneration 2
+Н4-04 || Minotaur of the Labyrinth || Pounce
+Н4-05 || Three-Headed Chimera || Rally: deal 2 damage to any target.
+Н4-06 || Ogre Maneater || 
+Н4-07 || Stone-Eyed Basilisk || Whenever this creature damages a creature: Lull that creature.
+Н4-08 || Desert Manticore || Venom
+Н4-09 || Bog Hydra || At the end of your turn: this creature gains Growth 1.
+Н4-10 || Awakening of the Monster || A friendly creature gains Growth 2.
+Н4-11 || Mountain Giant || Guardian
+Н4-12 || Dragon of the Ashen Peaks || Rally: deal 3 damage to all other creatures.
+А1-13 || Keeper of the Vow || Ward. Rally: give another friendly creature Ward.
+М1-13 || Knight Who Never Fell || Rebirth
+М2-13 || Night Wraith || Shadow. Vampirism.
+Ф1-13 || Wounded Wolf || Fury
+Ф2-13 || Giant Hedgehog of the Wildwood || Thorns 2
+С1-13 || Star Chart || Foresight 4.
+Н4-13 || Two-Headed Ogre || Double Strike
+А2-12 || Phoenix of Dawn || Rebirth
+А3-13 || Sunlit Swordsman || Double Strike
+М3-11 || Altar Fanatic || Fury. Absorb: destroy a friendly creature — this gains its Attack and health.
+Ф3-12 || Lightning Marten || Pounce. Double Strike.
+С2-14 || Reflection in the Mirror || Shadow. Rally: Foresight 2.
+С3-14 || Fiery Echo || Deal 2 damage to an enemy creature and inflict Burn 1. Echo.
+Н1-13 || Scar-Bearing Veteran || Fury
+Н2-13 || Spiked Golem || Armor 2. Thorns 1.
+Н3-13 || Wandering Oracle || Ward. Rally: Foresight 2.
+К1-01 || Promissory Scribe || Rally: give an enemy creature Debt 1.
+К1-02 || Interest Collector || At the end of your turn: each enemy creature with Debt takes 1 damage.
+К1-03 || Moneylender of the Copper Row || Rally: give an enemy creature Debt 2.
+К1-04 || Debt Collector || Rally: deal 2 damage to an enemy creature with Debt for each Debt mark on it.
+К1-05 || Treasurer of Kaliksar || Guardian. Rally: give Debt 1 to all enemy creatures.
+К1-06 || Grand Creditor || Rally: give Debt 2 to two random enemy creatures.
+К1-07 || Promissory Note || Give an enemy creature Debt 1. Draw 1 card.
+К1-08 || Loan Against the Heart || Your god takes 2 damage. Give an enemy creature Debt 2.
+К1-09 || Bankruptcy || An enemy creature with Attack 4 or less switches to your side.
+К1-10 || Collateral || Lull an enemy creature and give it Debt 1.
+К1-11 || Note Trap || Trap. When the opponent plays a creature: give it Debt 2.
+К1-12 || The Mint || Cannot attack. At the start of your turn: give Debt 1 to a random enemy creature, Durability −1.
+К2-01 || Hired Crossbowman || Pounce. Pair: if you already have the same creature, both gain Growth 1.
+К2-02 || Golden Shieldbearer || Guardian
+К2-03 || Tavern Recruiter || Rally: Hire an enemy creature with Attack 2 or less.
+К2-04 || Warlord for Gold || Rally: Hire an enemy creature with Attack 3 or less. This turn it has +1 Attack.
+К2-05 || Turncoat Broker || Rally: Hire an enemy creature with Attack 4 or less.
+К2-06 || Captain of Mercenaries || Dash
+К2-07 || Commander of the Golden Company || Rally: Hire all enemy creatures with Attack 2 or less.
+К2-08 || Seal of Loyalty || Your hired creature stays with you permanently.
+К2-09 || Settlement || Destroy your hired creature. Draw 2 cards.
+К2-10 || Double Pay || Hire an enemy creature with Attack 3 or less. Draw 1 card.
+К2-11 || Legion for Gold || Summon two Mercenaries (2/1, Pounce).
+К3-01 || Masked Spy || Shadow. Rally: give an enemy creature Debt 1.
+К3-02 || Poisonous Advisor || Venom
+К3-03 || Double Agent || Last Breath: give a random enemy creature Debt 2.
+К3-04 || Court Schemer || Rally: Lull an enemy creature and give it Debt 1.
+К3-05 || Shadow Treasurer || Shadow. At the end of your turn: give Debt 1 to a random enemy creature.
+К3-06 || Puppeteer || Rally: Hire an enemy creature. This turn it has +2 Attack.
+К3-07 || Traitor's Kiss || Hire an enemy creature with Attack 1 or less. Draw 1 card.
+К3-08 || Broken Oath || An enemy creature deals damage equal to its Attack to another random enemy creature.
+К3-09 || Poisoned Chalice || Destroy an enemy creature with Debt.
+К3-10 || Hostage Exchange || An enemy creature with Attack 4 or less switches to your side, and your weakest goes to the opponent.
+К3-11 || False Contract || Trap. When an enemy creature attacks your god: the attack is cancelled, it gains Debt 2.
+К3-12 || Villain's Mask || After your god attacks: give the target Debt 1.
+АЗ-01 || Sister of Morning Service || Rally: Heal 1 to your god.
+АЗ-02 || Guard of the Golden Gate || Guardian
+АЗ-03 || Lightbearer of the Order || Shield
+АЗ-04 || Archer of the Radiant Wall || Rally: deal 1 damage to any target.
+АЗ-05 || Lion of the Solmar Temple || Guardian
+АЗ-06 || Paladin of the Oath || Shield. Rally: Heal 3 to your god.
+АЗ-07 || Noon Rider || Pounce. Shield.
+АЗ-08 || Wall of Shields || Summon two Sentinels.
+АЗ-09 || Strike of Dawn || Deal 2 damage to a creature. Heal 2 to your god.
+АЗ-10 || Gift of the Watch || A friendly creature gains Shield. Draw 1 card.
+АЗ-11 || Warden of the Celestial Stairs || Guardian. Rally: give another friendly creature Shield.
+АЗ-12 || Angel of the Noon Sun || Shield. Vampirism.
+АЗ-13 || Dawn Recruit || Empower 2: gains Shield.
+АЗ-14 || Noon Retribution || Deal 2 damage to an enemy creature. Empower 3: 4 instead.
+АЗ-15 || Battering-Ram Knight || Overkill
+АЗ-16 || Radiant Rider || Pounce. Overkill.
+АЗ-17 || Confessor of Dawn || Rally: Heal 2 to your god. Empower 3: also give another friendly creature Shield.
+АЗ-18 || Penance || Transform an enemy creature into a Sentinel (0/2, Guardian).
+АЗ-19 || Angel Breaker || Overkill. Empower 3: gains Shield.

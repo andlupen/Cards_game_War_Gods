@@ -7,6 +7,7 @@ from reportlab.lib.utils import ImageReader
 import design as D
 from design import H, THEME, rich, fit, outlined_text, emblem, text_box, lin_grad, rad_grad, rrect, path_poly, CW, CH
 from cards import GODS
+import i18n
 
 FOCUS = {'Аурелія': .40, 'Мортесса': .5, 'Ферон': .42, 'Селестор': .47}   # горизонтальний центр обличчя на портреті
 LIGHT = '#f6ead0'
@@ -176,7 +177,7 @@ def _hp_green(c, cx, cy, r, val, T):
     c.ellipse(cx - r * .62, cy + r * .2, cx + r * .1, cy + r * .72, stroke=0, fill=1)
     c.restoreState()
     outlined_text(c, cx, cy - 22 * .36, str(val), 'Yeseva', 22, white, H('#0b2e0e'), 2.6)
-    outlined_text(c, cx, cy - r - 3.4 * mm, "ЗДОРОВ'Я", 'Phil-B', 5.6, H(LIGHT), H(T['rim']), 1.4)
+    outlined_text(c, cx, cy - r - 3.4 * mm, (i18n.ui(i18n.cur(), 'health') or "ЗДОРОВ'Я"), 'Phil-B', 5.6, H(LIGHT), H(T['rim']), 1.4)
 
 
 def _crown(c, cx, cy, god, T):
@@ -199,7 +200,8 @@ def _crown(c, cx, cy, god, T):
 
 
 def draw_god(c, x, y, god):
-    G = GODS[god]; T = THEME[god]
+    G = i18n.god_info(i18n.cur(), god, GODS[god]); T = THEME[god]
+    LU = i18n.data(i18n.cur())
     m0, m1, m2 = T['m']; t = 2.4 * mm
     c.saveState()
     outer = c.beginPath(); outer.roundRect(x, y, CW, CH, 3.2 * mm); c.clipPath(outer, stroke=0, fill=0)
@@ -220,7 +222,7 @@ def draw_god(c, x, y, god):
     _crown(c, x + 10.4 * mm, y + CH - 11.6 * mm, god, T)
 
     # ім'я і титул
-    nm = god.upper()
+    nm = (LU['gods'][god]['name'] if LU else god).upper()
     fs = fit(c, nm, 'Ruslan', 21, CW - 12 * mm)
     outlined_text(c, x + CW / 2, y + 36.2 * mm, nm, 'Ruslan', fs, H(T['m'][0]), H(T['rim']), 2.6)
     c.setFillColor(H(LIGHT)); c.setFont('Phil-I', 7.2)
@@ -235,16 +237,16 @@ def draw_god(c, x, y, god):
     gx, gy = x + 11.2 * mm, y + 18.6 * mm
     _gem(c, gx, gy, 5.0 * mm, G['power_cost'])
     c.setFillColor(H(T['m'][0])); c.setFont('Phil-B', 6.0)
-    c.drawCentredString(gx, gy - 8.6 * mm, 'МАНА')
+    c.drawCentredString(gx, gy - 8.6 * mm, LU['ui']['mana'] if LU else 'МАНА')
     tx, tw = x + 18.6 * mm, CW - 18.6 * mm - 5.2 * mm
     pn = fit(c, G['power'], 'Phil-B', 10.5, tw)
     c.setFillColor(H(T['acc'])); c.setFont('Phil-B', pn); c.drawString(tx, y + 22.6 * mm, G['power'])
     text_box(c, f'<font color="{LIGHT}">' + rich(G['power_text']) + '</font>',
              tx, y + 11.4 * mm, tw, 10 * mm, 8.6, align=0)
     c.setFillColor(_rgba(LIGHT, .75)); c.setFont('Phil-I', 5.6)
-    if 'Борг' in G['power_text']:       # нове слово — коротке пояснення під текстом сили
-        c.drawString(tx, y + 10.0 * mm, 'Борг: на 3 мітках істота стає вашою.')
-    c.drawCentredString(x + CW / 2, y + 6.4 * mm, 'Божественна сила · 1 раз за хід')
+    if 'Борг' in GODS[god]['power_text']:       # нове слово — коротке пояснення під текстом сили
+        c.drawString(tx, y + 10.0 * mm, LU['ui']['debt_note'] if LU else 'Борг: на 3 мітках істота стає вашою.')
+    c.drawCentredString(x + CW / 2, y + 6.4 * mm, LU['ui']['god_power'] if LU else 'Божественна сила · 1 раз за хід')
 
     # здоров'я бога
     hx, hy = x + CW - 10.4 * mm, y + CH - 11.6 * mm

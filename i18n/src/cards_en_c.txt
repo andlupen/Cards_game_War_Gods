@@ -1,0 +1,93 @@
+ФР-02 || Grey-Maned Wolf || Pounce. Pack: also has Dash.
+ФР-03 || Blood of the Forest || A friendly Beast gains Growth 2. Draw 1 card.
+ФР-04 || Wolfskin Cloak || After your god attacks: a friendly Beast gains Growth 1.
+ФР-05 || Giant Aurochs || Pounce. Pack: +2 Attack.
+ФР-06 || Wild Hunt Rush || Summon three Wolf Pups. They have Pounce. Your Beasts gain +1 Attack until end of turn.
+ФР-07 || Rhino Wrecker || Dash. Overkill.
+ФР-08 || Wolf's Wrath || Your Beasts gain +2 Attack this turn. Empower 3: and Overkill.
+ФР-09 || Full Moon Werewolf || Empower 3: Growth 3.
+ФР-10 || Beastmaster's Charm || Transform an enemy creature into a Wolf Pup (1/1).
+ФР-11 || Ramhead Bison || Pounce. Fury.
+ФР-12 || Night Owl || Shadow. Last Breath: draw 1 card.
+ФР-13 || Wind in the Treetops || Return an enemy creature costing 3 or less to its owner's hand.
+ФР-14 || Ancient Mammoth || Pounce. Rally: deal 2 damage to all other creatures.
+ФЛ-01 || Feron, Lord of Beasts || Dash. Rally: all your other Beasts gain Growth 2.
+ФЛ-02 || Forefather Oak || Guardian. At the end of your turn: all your other creatures gain Growth 1.
+ФЛ-03 || Fang of the First Wolf || Whenever you play a Beast: it gains Pounce and Growth 1.
+ФЛ-04 || Feron, Father of the Fang || Dash. Overkill. Your other Beasts have Overkill.
+ФЛ-05 || Forest Serpent || Shadow. Venom.
+ФЛ-06 || Primeval Beast || Dash. Overkill. Rally: summon two Wolf Pups.
+СЗ-01 || Stargazer's Apprentice || Spellcraft +1
+СЗ-02 || Astrologer of the Silver Tower || Rally: draw 1 card.
+СЗ-03 || Rune Golem || Guardian
+СЗ-04 || Constellation Arrow || Deal 2 damage to any target.
+СЗ-05 || Stormcaller || Whenever you play a spell: this creature gains Growth 1.
+СЗ-06 || Mage of the Crescent Moon || Spellcraft +1. Rally: deal 1 damage to all enemy creatures.
+СЗ-07 || Aether Whirl || Draw 2 cards.
+СЗ-08 || Starfire || Deal 5 damage to a creature and inflict Burn 2.
+СЗ-09 || Meteor Shower || Deal 3 damage to all enemy creatures.
+СЗ-10 || Skyline Golem || Guardian. Spellcraft +1
+СЗ-11 || Archmage of Midnight || Spellcraft +2. Rally: draw 1 card.
+СЗ-12 || Dragon of Constellations || Rally: deal 3 damage to any target.
+СЗ-13 || Apprentice of Chaos || Confusion
+СЗ-14 || Spark of Amplification || Deal 1 damage to any target. Empower 2: 3 instead.
+СЗ-15 || Star Seeker || Empower 2: draw 1 card.
+СЗ-16 || Frog Curse || Transform an enemy creature into an Enchanted Frog (1/1).
+СЗ-17 || Unstable Elemental || Confusion
+СЗ-18 || Chain Lightning Bolt || Deal 2 damage to all enemy creatures. Empower 4: 3 instead.
+СЗ-19 || Fire Golem || Overkill. Spellcraft +1
+СЗ-20 || Whirlwind of Disorder || All enemy creatures gain Confusion. Draw 1 card.
+СЗ-21 || Enchanted Owl || Shadow. Spellcraft +1
+СЗ-22 || Tower Apprentice || Rally: Lull an enemy creature with Attack 2 or less.
+СЗ-23 || Wind Spirit || Pounce
+СЗ-24 || Arcane Golem || Spellcraft +1
+СЗ-25 || Magic Missile || Deal 1 damage to any target. Draw 1 card.
+СЗ-26 || Arcane Barrier || A friendly creature gains Shield and +2 health.
+СЗ-27 || Clairvoyance || Foresight 2, then Foresight 2 again.
+СР-01 || Stargazer's Owl || Spellcraft +1. Last Breath: draw 1 card.
+СР-02 || Time Trap || Trap. When an enemy creature attacks: Lull all enemy creatures.
+СР-03 || Arcane Blast || Deal 2 damage to all enemy creatures. If you have Spellcraft — draw 1 card.
+СР-04 || Astral Colossus || Guardian. Your spells cost 1 less.
+СР-05 || Cloak of Constellations || Cannot attack. Spellcraft +2. Whenever you play a spell: Durability −1.
+СР-06 || Falling Star Archer || Rally: deal 2 damage to an enemy creature.
+СР-07 || Transmuting Wizard || Empower 2: transform an enemy creature into an Enchanted Frog.
+СР-08 || Distortion || Transform a friendly creature into a random Celestor creature costing 3 more.
+СР-09 || Archmage of Amplification || Spellcraft +1. Empower 3: draw 2 cards.
+СР-10 || Frost Mage || Spellcraft +1. After it attacks: Lull the target.
+СР-11 || Burning Sphere || Deal 6 damage to an enemy creature.
+СР-12 || Storm Titan || Rally: deal 2 damage to all enemy creatures.
+СР-13 || Crystal Tower || Guardian. Spellcraft +1.
+СЛ-01 || Celestor the All-Seeing || Spellcraft +2. Rally: draw 3 cards.
+СЛ-02 || Comet of the End || Deal 6 damage to the enemy god and 3 to all enemy creatures.
+СЛ-03 || Astral Tower || Cannot attack. At the start of your turn: deal 2 damage to any target (with Spellcraft), Durability −1.
+СЛ-04 || Celestor, Master of Metamorphosis || Rally: transform all enemy creatures into Enchanted Frogs.
+СЛ-05 || Lord of Ice || Rally: Lull all enemy creatures.
+СЛ-06 || Starfall || Deal 4 damage to all enemy creatures and 4 to the enemy god. Draw 2 cards.
+КЛ-01 || Kaliksar, the Last Deal || Rally: all enemy creatures with Debt switch to your side. Other enemy creatures gain Debt 1.
+КЛ-02 || Masked Envoy || Rally: an enemy creature switches to your side, and your weakest goes to the opponent.
+НЗ-01 || Wandering Sellsword || Pounce
+НЗ-02 || Treasure Hunter || Last Breath: draw 1 card.
+НЗ-03 || Fair Juggler || Confusion
+НЗ-04 || Hired Crossbowman || Rally: deal 2 damage to an enemy creature.
+НЗ-05 || Stone Troll || Regeneration 2
+НЗ-06 || Ram Golem || Overkill
+НЗ-07 || Wandering Bard || Empower 2: draw 1 card.
+НЗ-08 || Desert Scorpion || Venom
+НЗ-09 || Bog Giant || Confusion
+НЗ-10 || Potion of Might || A friendly creature gains Growth 1. Empower 2: Growth 2.
+НЗ-11 || Trapper's Net || Trap. When an enemy creature attacks: Lull it, the attack is cancelled.
+НЗ-12 || Enchanted Ring || Spellcraft +1
+НР-01 || Hired Captain || Rally: another friendly creature gains +1 Attack and Overkill.
+НР-02 || Transmuting Alchemist || Rally: transform an enemy creature costing 2 or less into an Enchanted Frog.
+НР-03 || Iron Golem || Guardian. Armor 2.
+НР-04 || Drakeling || Pounce. Empower 3: Dash.
+НР-05 || Furious Minotaur || Confusion. Overkill.
+НР-06 || Enchanted Casket || Transform a friendly creature into a random neutral creature costing 2 more.
+НР-07 || Crossbow Tower || At the end of your turn: deal 1 damage to a random enemy creature.
+НЛ-01 || Wandering Dragon || Pounce. Overkill. Rally: deal 3 damage to an enemy creature.
+НЛ-02 || Sorceress of the Crossroads || Rally: transform an enemy creature into an Enchanted Frog, and another friendly creature into a random neutral creature costing 2 more.
+Т1 || Sentinel || Guardian
+Т2 || Skeleton ||
+Т3 || Wolf Pup ||
+Т4 || Enchanted Frog ||
+Т5 || Mercenary || Pounce

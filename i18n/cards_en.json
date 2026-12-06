@@ -1,0 +1,2097 @@
+{
+ "lang": "en",
+ "cards": {
+  "А1-01": {
+   "name": "Novice of Solmar",
+   "text": "Guardian"
+  },
+  "А1-02": {
+   "name": "Dawn Shieldbearer",
+   "text": "Shield. Pair: if you already have the same creature, both gain Growth 1."
+  },
+  "А1-03": {
+   "name": "Warden of the Radiant Gate",
+   "text": "Guardian. Command (3): give a friendly creature Shield."
+  },
+  "А1-04": {
+   "name": "Archer of the Morning Tower",
+   "text": "Rally: Heal 2 to your god."
+  },
+  "А1-05": {
+   "name": "Golden-Quill Griffin",
+   "text": "Shield. Pounce."
+  },
+  "А1-06": {
+   "name": "Paladin of the Radiant Shield",
+   "text": "Guardian. Shield."
+  },
+  "А1-07": {
+   "name": "Archangel of the First Ray",
+   "text": "Guardian. Rally: all your other creatures gain Shield."
+  },
+  "А1-08": {
+   "name": "Blessing of Solmar",
+   "text": "Give a friendly creature Shield. Draw 1 card."
+  },
+  "А1-09": {
+   "name": "Wall of Radiance",
+   "text": "Summon two Sentinels. Heal 3 to your god."
+  },
+  "А1-10": {
+   "name": "Verdict of Dawn",
+   "text": "Destroy an enemy creature with Attack 5 or more."
+  },
+  "А1-11": {
+   "name": "Mace of the Sworn",
+   "text": "After your god attacks: Heal 2 to your god."
+  },
+  "А2-01": {
+   "name": "Zealous Neophyte",
+   "text": "Shield"
+  },
+  "А2-02": {
+   "name": "Priestess of the Sacred Fire",
+   "text": "Whenever your god restores health, deal 1 damage to the enemy god."
+  },
+  "А2-03": {
+   "name": "Blade of the Morning Star",
+   "text": "Rally: Heal 2 to your god."
+  },
+  "А2-04": {
+   "name": "Sunmane Steed",
+   "text": "Pounce. Rally: Heal 2 to your god."
+  },
+  "А2-05": {
+   "name": "Knight of the Burning Circle",
+   "text": "Shield. Vampirism."
+  },
+  "А2-06": {
+   "name": "High Priestess of Solmar",
+   "text": "At the end of your turn: Heal 2 to your god and all your creatures."
+  },
+  "А2-07": {
+   "name": "Seraph of Retribution",
+   "text": "Dash. Vampirism."
+  },
+  "А2-08": {
+   "name": "Punishing Ray",
+   "text": "Deal 2 damage to any target. Heal 2 to your god."
+  },
+  "А2-09": {
+   "name": "Morning Litany",
+   "text": "Heal 4 to your god. Draw 2 cards."
+  },
+  "А2-10": {
+   "name": "Noon Flare",
+   "text": "Deal 2 damage to all enemy creatures. Heal 4 to your god."
+  },
+  "А2-11": {
+   "name": "Sword of the Solstice",
+   "text": "Vampirism."
+  },
+  "А3-01": {
+   "name": "Squire of the Order",
+   "text": "Adjacency. Rally: adjacent friendly creatures gain Shield."
+  },
+  "А3-02": {
+   "name": "Rider of the Golden Mane",
+   "text": "Whenever a friendly creature loses Shield: this creature gains Growth 1."
+  },
+  "А3-03": {
+   "name": "Sworn Knight",
+   "text": "Shield. Adjacency: adjacent friendly creatures have +1 Attack."
+  },
+  "А3-04": {
+   "name": "Captain of the Radiant Guard",
+   "text": "Rally: all your other creatures gain Growth 1."
+  },
+  "А3-05": {
+   "name": "Herald of the Heavens",
+   "text": "Shield. Rally: give another friendly creature Shield."
+  },
+  "А3-06": {
+   "name": "Grand Master of the Order",
+   "text": "Guardian. Shield. Ward."
+  },
+  "А3-07": {
+   "name": "Rite of Dedication",
+   "text": "A friendly creature gains Growth 1 and Shield."
+  },
+  "А3-08": {
+   "name": "Circle of Shields",
+   "text": "Up to three of your creatures gain Shield."
+  },
+  "А3-09": {
+   "name": "Verdict of Light",
+   "text": "Deal 4 damage to a creature."
+  },
+  "А3-10": {
+   "name": "Holy Vow",
+   "text": "Heal 2 to any target. Draw 1 card."
+  },
+  "А3-11": {
+   "name": "Spear of the Oath",
+   "text": "After your god attacks: give a friendly creature Shield."
+  },
+  "М1-01": {
+   "name": "Carrion Rat",
+   "text": "Last Breath: summon a Skeleton."
+  },
+  "М1-02": {
+   "name": "Nameless-Grave Digger",
+   "text": "Last Breath: draw 1 card."
+  },
+  "М1-03": {
+   "name": "Warden of the Bone Gate",
+   "text": "Guardian. Last Breath: summon a Skeleton."
+  },
+  "М1-04": {
+   "name": "Mourner of Morven",
+   "text": "Last Breath: deal 2 damage to an enemy creature and inflict Rot."
+  },
+  "М1-05": {
+   "name": "Necromancer of Morven",
+   "text": "At the end of your turn: summon a Skeleton."
+  },
+  "М1-06": {
+   "name": "Gravestone Golem",
+   "text": "Last Breath: summon two Skeletons."
+  },
+  "М1-07": {
+   "name": "Bone Wyrm",
+   "text": "Rally: summon a Skeleton for each creature in your Crypt (up to 3)."
+  },
+  "М1-08": {
+   "name": "Touch of Frost",
+   "text": "Deal 1 damage to an enemy creature and inflict Rot."
+  },
+  "М1-09": {
+   "name": "Call from the Grave",
+   "text": "Return a creature from your Crypt to your hand."
+  },
+  "М1-10": {
+   "name": "Legion of the Nameless",
+   "text": "Summon three Skeletons."
+  },
+  "М1-11": {
+   "name": "Scythe of the Last Winter",
+   "text": "When your god destroys a creature: summon a Skeleton."
+  },
+  "М2-01": {
+   "name": "Blackdew Spider",
+   "text": "Venom"
+  },
+  "М2-02": {
+   "name": "Night Bloodsucker",
+   "text": "Vampirism"
+  },
+  "М2-03": {
+   "name": "Witch of the Crimson Book",
+   "text": "Rally: your god takes 2 damage. Draw 2 cards."
+  },
+  "М2-04": {
+   "name": "Deadmarsh Viper",
+   "text": "Venom. Pounce."
+  },
+  "М2-05": {
+   "name": "Hungry Count",
+   "text": "Vampirism. Absorb: destroy a friendly creature — this gains its Attack and health."
+  },
+  "М2-06": {
+   "name": "Crimson Prince",
+   "text": "Vampirism. Rally: deal 2 damage to all other creatures."
+  },
+  "М2-07": {
+   "name": "Blood Pact",
+   "text": "Your god takes 4 damage. Gain 2 mana this turn."
+  },
+  "М2-08": {
+   "name": "Viper's Tear",
+   "text": "A friendly creature gains Venom and +1 Attack until end of turn."
+  },
+  "М2-09": {
+   "name": "Lullaby of Mortessa",
+   "text": "Destroy a creature."
+  },
+  "М2-10": {
+   "name": "Vampire's Kiss",
+   "text": "Deal 3 damage to any target. Heal 3 to your god."
+  },
+  "М2-11": {
+   "name": "Poisoner's Dagger",
+   "text": "Venom."
+  },
+  "М3-01": {
+   "name": "Meek Corpse",
+   "text": "Rebirth"
+  },
+  "М3-02": {
+   "name": "Altar Priest",
+   "text": "Whenever another friendly creature dies: this creature gains Growth 1."
+  },
+  "М3-03": {
+   "name": "Lost Soul",
+   "text": "Shadow. Last Breath: deal 1 damage to all enemy creatures."
+  },
+  "М3-04": {
+   "name": "Glutton Ghoul",
+   "text": "Absorb: destroy a friendly creature — this gains its Attack and health."
+  },
+  "М3-05": {
+   "name": "Demon of a Thousand Souls",
+   "text": "Rally: you may sacrifice another friendly creature. If you do, deal 4 damage to any target."
+  },
+  "М3-06": {
+   "name": "Bone Colossus",
+   "text": "Guardian. Last Breath: summon two Skeletons."
+  },
+  "М3-07": {
+   "name": "Black Sacrifice",
+   "text": "Sacrifice a friendly creature. Draw 2 cards."
+  },
+  "М3-08": {
+   "name": "Darkness of Morven",
+   "text": "Sacrifice a friendly creature. Destroy an enemy creature."
+  },
+  "М3-09": {
+   "name": "Rite of Uprising",
+   "text": "Summon a creature costing 5 or less from your Crypt."
+  },
+  "М3-10": {
+   "name": "Altar Sickle",
+   "text": "Vampirism."
+  },
+  "Ф1-01": {
+   "name": "Grey Pack Scout",
+   "text": "Adjacency: adjacent friendly creatures have +1 Attack."
+  },
+  "Ф1-02": {
+   "name": "Huntress of Wolf Ravine",
+   "text": "Rally: summon a Wolf Pup."
+  },
+  "Ф1-03": {
+   "name": "Scarred Packleader",
+   "text": "Pack: +1 Attack."
+  },
+  "Ф1-04": {
+   "name": "Raging Aurochs",
+   "text": "Dash"
+  },
+  "Ф1-05": {
+   "name": "Black Pack Alpha",
+   "text": "Your other Beasts have +1 Attack."
+  },
+  "Ф1-06": {
+   "name": "Bear of Winter Fury",
+   "text": "Pounce. Whenever this creature damages a creature: inflict Bleed on it."
+  },
+  "Ф1-07": {
+   "name": "Full Moon Werewolf",
+   "text": "Dash"
+  },
+  "Ф1-08": {
+   "name": "Full Moon Howl",
+   "text": "Your creatures gain +1 Attack until end of turn. Draw 1 card."
+  },
+  "Ф1-09": {
+   "name": "Driven Hunt",
+   "text": "A friendly Beast deals damage to an enemy creature equal to its Attack (no retaliation). Inflict Bleed on it."
+  },
+  "Ф1-10": {
+   "name": "Summon the Fangs",
+   "text": "Summon three Wolf Pups. They have Pounce."
+  },
+  "Ф1-11": {
+   "name": "Werewolf Gauntlets",
+   "text": "After your god attacks a creature: inflict Bleed on it."
+  },
+  "Ф2-01": {
+   "name": "Primeval Sprout",
+   "text": "At the end of your turn: this creature gains Growth 1."
+  },
+  "Ф2-02": {
+   "name": "Druid of the Horned Circle",
+   "text": "Rally: another friendly creature gains Growth 1."
+  },
+  "Ф2-03": {
+   "name": "Mossguard",
+   "text": "Guardian. Thorns 1."
+  },
+  "Ф2-04": {
+   "name": "Spirit of the Old Grove",
+   "text": "At the end of your turn: another friendly creature gains Growth 1."
+  },
+  "Ф2-05": {
+   "name": "Primeval Bison",
+   "text": "Guardian. Regeneration 2."
+  },
+  "Ф2-06": {
+   "name": "Grove Elder",
+   "text": "Guardian. Rally: Heal 3 to your god."
+  },
+  "Ф2-07": {
+   "name": "Mother of Bears",
+   "text": "Pounce. Rally: all your other creatures gain Growth 1."
+  },
+  "Ф2-08": {
+   "name": "Primeval Sap",
+   "text": "A friendly creature gains Growth 1. Draw 1 card."
+  },
+  "Ф2-09": {
+   "name": "Thorn Snare",
+   "text": "Destroy an enemy creature with Attack 3 or less."
+  },
+  "Ф2-10": {
+   "name": "March of the Wildwood",
+   "text": "Gain 1 empty mana crystal (permanently). Draw 1 card."
+  },
+  "Ф2-11": {
+   "name": "Staff of the Living Root",
+   "text": "Cannot attack. At the start of your turn: a friendly creature gains Growth 1, Durability −1."
+  },
+  "Ф3-01": {
+   "name": "Storm Moth",
+   "text": "Rally: deal 1 damage to any target."
+  },
+  "Ф3-02": {
+   "name": "Leaf-Fall Lynx",
+   "text": "Pounce"
+  },
+  "Ф3-03": {
+   "name": "Stag of Thunder Antlers",
+   "text": "Rally: Lull an enemy creature."
+  },
+  "Ф3-04": {
+   "name": "Shaman of the Thunder Drum",
+   "text": "Spellcraft +1"
+  },
+  "Ф3-05": {
+   "name": "Totem of Seven Winds",
+   "text": "Guardian. At the end of your turn: deal 1 damage to the enemy god."
+  },
+  "Ф3-06": {
+   "name": "Storm Falcon",
+   "text": "Pounce. Rally: another friendly Beast gains Growth 1."
+  },
+  "Ф3-07": {
+   "name": "Cloud Eagle",
+   "text": "Pounce. Rally: deal 2 damage to an enemy creature."
+  },
+  "Ф3-08": {
+   "name": "Squall",
+   "text": "Deal 2 damage to two different enemy creatures."
+  },
+  "Ф3-09": {
+   "name": "Wrath of the Sky",
+   "text": "Deal 5 damage to a creature."
+  },
+  "Ф3-10": {
+   "name": "Eye of the Tempest",
+   "text": "Deal 3 damage to all enemy creatures."
+  },
+  "Ф3-11": {
+   "name": "Horn of the Wild Hunt",
+   "text": "Cannot attack. Whenever you play a Beast: it gains Growth 1, Durability −1."
+  },
+  "С1-01": {
+   "name": "Astral Tower Apprentice",
+   "text": "Spellcraft +1"
+  },
+  "С1-02": {
+   "name": "Aether Serpent",
+   "text": "Whenever you play a spell: this creature gains Growth 1."
+  },
+  "С1-03": {
+   "name": "Watchtower Golem",
+   "text": "Guardian. Ward."
+  },
+  "С1-04": {
+   "name": "Mage of the Silver Spheres",
+   "text": "Rally: Foresight 3."
+  },
+  "С1-05": {
+   "name": "Archmage of the Skyline",
+   "text": "Spellcraft +1. Rally: deal 3 damage to any target."
+  },
+  "С1-06": {
+   "name": "Spark Bolt",
+   "text": "Deal 2 damage to any target."
+  },
+  "С1-07": {
+   "name": "Silver Lightning",
+   "text": "Deal 5 damage to a creature."
+  },
+  "С1-08": {
+   "name": "Arcane Knowledge",
+   "text": "Draw 2 cards."
+  },
+  "С1-09": {
+   "name": "Rain of Falling Stars",
+   "text": "Deal 2 damage to all enemy creatures."
+  },
+  "С1-10": {
+   "name": "Wrath of the Constellation",
+   "text": "Deal 6 damage to a creature and 2 to the enemy god."
+  },
+  "С1-11": {
+   "name": "Stargazer's Rod",
+   "text": "Cannot attack. Your spells cost 1 less. Whenever you play a spell: Durability −1."
+  },
+  "С2-01": {
+   "name": "Mirror Sentinel",
+   "text": "Guardian. Command (3): Lull an enemy creature."
+  },
+  "С2-02": {
+   "name": "Dream Weaver",
+   "text": "Rally: Lull an enemy creature."
+  },
+  "С2-03": {
+   "name": "Runescribe",
+   "text": "Whenever your Trap triggers: draw 1 card."
+  },
+  "С2-04": {
+   "name": "Sister of Silence",
+   "text": "Rally: Curse a creature."
+  },
+  "С2-05": {
+   "name": "Seer of the Silver Eye",
+   "text": "Rally: draw 2 cards."
+  },
+  "С2-06": {
+   "name": "Mirror Serpent",
+   "text": "Rally: Lull all enemy creatures."
+  },
+  "С2-07": {
+   "name": "Banishment Beyond",
+   "text": "Return an enemy creature to its owner's hand. Draw 1 card."
+  },
+  "С2-08": {
+   "name": "Frost Spear",
+   "text": "Lull an enemy creature. Draw 1 card."
+  },
+  "С2-09": {
+   "name": "Rune of the Watch",
+   "text": "Trap. When the opponent plays a creature costing 3+: Lull it. Draw 1 card."
+  },
+  "С2-10": {
+   "name": "Rune of Rupture",
+   "text": "Trap. When an enemy creature attacks: deal 4 damage to it before combat."
+  },
+  "С2-11": {
+   "name": "Mirror Trap",
+   "text": "Trap. When an enemy creature attacks your god: return it to its owner's hand. The attack is cancelled."
+  },
+  "С2-12": {
+   "name": "Echo of the Soul",
+   "text": "Trap. When your creature (not a token) dies: return it to your hand."
+  },
+  "С2-13": {
+   "name": "Staff of Mirrors",
+   "text": "After your god attacks: Lull the target if it survived."
+  },
+  "С3-01": {
+   "name": "Ember Imp",
+   "text": "Last Breath: deal 1 damage to the enemy god."
+  },
+  "С3-02": {
+   "name": "Wind Sylph",
+   "text": "Spellcraft +1"
+  },
+  "С3-03": {
+   "name": "Forge Salamander",
+   "text": "Whenever this creature damages a creature: Burn 2."
+  },
+  "С3-04": {
+   "name": "Granite Warden",
+   "text": "Guardian. Command (2): deal 1 damage to any target."
+  },
+  "С3-05": {
+   "name": "Spirit of the Frozen Spring",
+   "text": "Whenever this creature damages a creature: Lull that creature."
+  },
+  "С3-06": {
+   "name": "Firestorm",
+   "text": "Rally: inflict Burn 2 on all enemy creatures."
+  },
+  "С3-07": {
+   "name": "Phoenix of the Eternal Flame",
+   "text": "Last Breath: deal 3 damage to the enemy god."
+  },
+  "С3-08": {
+   "name": "Avatar of the Elements",
+   "text": "Guardian. Shield."
+  },
+  "С3-09": {
+   "name": "Red-Hot Brand",
+   "text": "Deal 3 damage to an enemy creature and inflict Burn 2."
+  },
+  "С3-10": {
+   "name": "Chain Lightning",
+   "text": "Deal 2 damage to an enemy creature and 1 to all other enemy creatures."
+  },
+  "С3-11": {
+   "name": "Sun in the Palm",
+   "text": "Deal 5 damage to any target."
+  },
+  "С3-12": {
+   "name": "Aether Crystal",
+   "text": "Cannot attack. Spellcraft +1. Whenever you play a spell: Durability −1."
+  },
+  "А1-12": {
+   "name": "Scales of Aurelia",
+   "text": "Roll a die. 1 — your god takes 2 damage. 2–3 — Heal 3 to your god. 4–5 — an ally gains Shield and Growth 1. 6 — destroy an enemy creature."
+  },
+  "А3-12": {
+   "name": "Neophyte of the Trial",
+   "text": "Rally: roll a die. 1 — this creature takes 1 damage. 2–5 — it gains Shield. 6 — Shield and Growth 2."
+  },
+  "М1-12": {
+   "name": "Lot of the Dead",
+   "text": "Roll a die. 1 — your god takes 2 damage. 2 — summon a Skeleton. 3–4 — two Skeletons. 5–6 — three."
+  },
+  "М2-12": {
+   "name": "Crimson Roulette",
+   "text": "Roll a die. 1 — your god takes 4 damage. 2–4 — draw 1 card. 5–6 — draw 2 cards, Heal 2 to your god."
+  },
+  "Ф1-12": {
+   "name": "Wolf's Lot",
+   "text": "A friendly Beast: roll a die. 1 — it takes 2 damage. 2–3 — Growth 1. 4–5 — Growth 2. 6 — Growth 3."
+  },
+  "Ф2-12": {
+   "name": "Rabid Boar",
+   "text": "Rally: roll a die. 1 — Lull this creature. 2–4 — Growth 1. 5–6 — Growth 2."
+  },
+  "С1-12": {
+   "name": "Wheel of Constellations",
+   "text": "Roll a die. 1 — discard the cheapest card in your hand. 2–3 — draw 1 card. 4–5 — 2 cards. 6 — 3 cards."
+  },
+  "С3-13": {
+   "name": "Untamed Magic",
+   "text": "Roll a die. 1 — your god takes 2 damage. 2–6 — deal damage to an enemy creature equal to the number rolled."
+  },
+  "Н1-01": {
+   "name": "Night Thief",
+   "text": "Shadow"
+  },
+  "Н1-02": {
+   "name": "Free Blade",
+   "text": "Command (2): this creature gains +2 Attack until end of turn."
+  },
+  "Н1-03": {
+   "name": "Shield for a Coin",
+   "text": "Guardian"
+  },
+  "Н1-04": {
+   "name": "Wall Crossbowwoman",
+   "text": "Rally: deal 2 damage to an enemy creature."
+  },
+  "Н1-05": {
+   "name": "Veteran of the Blood Arena",
+   "text": "Pounce"
+  },
+  "Н1-06": {
+   "name": "Captain of Hirelings",
+   "text": "Adjacency. Rally: adjacent friendly creatures gain Growth 1."
+  },
+  "Н1-07": {
+   "name": "Raging Berserker",
+   "text": "Dash. Fury."
+  },
+  "Н1-08": {
+   "name": "Iron Footman",
+   "text": "Guardian"
+  },
+  "Н1-09": {
+   "name": "Chief of the Black Band",
+   "text": "Pounce. Rally: your other creatures gain +1 Attack until end of turn."
+  },
+  "Н1-10": {
+   "name": "Payment in Advance",
+   "text": "Draw 1 card. A friendly creature gains +1 Attack until end of turn."
+  },
+  "Н1-11": {
+   "name": "Highway Ambush",
+   "text": "Deal 3 damage to an enemy creature."
+  },
+  "Н1-12": {
+   "name": "King of the Free Blades",
+   "text": "Dash"
+  },
+  "Н2-01": {
+   "name": "Copper Spider Sentry",
+   "text": "Guardian. Thorns 1."
+  },
+  "Н2-02": {
+   "name": "Clockwork Soldier",
+   "text": "Armor 2"
+  },
+  "Н2-03": {
+   "name": "Carved Gate Warden",
+   "text": "Guardian. Armor 2."
+  },
+  "Н2-04": {
+   "name": "Gearmaster",
+   "text": "Rally: another friendly creature gains +1 Armor. Draw 1 card."
+  },
+  "Н2-05": {
+   "name": "Spark Bomb",
+   "text": "Last Breath: deal 2 damage to an enemy creature."
+  },
+  "Н2-06": {
+   "name": "Forge Golem",
+   "text": "Armor 3"
+  },
+  "Н2-07": {
+   "name": "Battering Tower",
+   "text": "Guardian. At the end of your turn: deal 2 damage to the enemy god."
+  },
+  "Н2-08": {
+   "name": "Steam Dragon",
+   "text": "Shield"
+  },
+  "Н2-09": {
+   "name": "Wall Ballista",
+   "text": ""
+  },
+  "Н2-10": {
+   "name": "Forgemaster's Hammer",
+   "text": "After your god attacks: Heal 2 to your god."
+  },
+  "Н2-11": {
+   "name": "New Rivets",
+   "text": "A friendly creature: Heal 3 and +2 Armor."
+  },
+  "Н2-12": {
+   "name": "Copper Colossus",
+   "text": "Guardian. Shield."
+  },
+  "Н3-01": {
+   "name": "Roadside Healer",
+   "text": "Rally: Heal 2 to your god."
+  },
+  "Н3-02": {
+   "name": "Herbalist of Three Valleys",
+   "text": "At the end of your turn: Heal 1 to your god."
+  },
+  "Н3-03": {
+   "name": "Sorcerer for Hire",
+   "text": "Rally: deal 1 damage to any target."
+  },
+  "Н3-04": {
+   "name": "Scroll of Flame",
+   "text": "Deal 3 damage to a creature. Echo."
+  },
+  "Н3-05": {
+   "name": "Elixir of Recovery",
+   "text": "Heal 4 to your god. Draw 1 card."
+  },
+  "Н3-06": {
+   "name": "Wall of Fire",
+   "text": "Deal 2 damage to all enemy creatures."
+  },
+  "Н3-07": {
+   "name": "Traveler's Notebook",
+   "text": "Draw 2 cards."
+  },
+  "Н3-08": {
+   "name": "Silvery Fetters",
+   "text": "Lull an enemy creature. Draw 1 card."
+  },
+  "Н3-09": {
+   "name": "Seal of the Curse",
+   "text": "Curse an enemy creature. Draw 1 card."
+  },
+  "Н3-10": {
+   "name": "Roadworn Mage",
+   "text": "Whenever you play a spell: this creature gains Growth 1."
+  },
+  "Н3-11": {
+   "name": "Hermit of Grey Mountain",
+   "text": "Rally: deal 3 damage to an enemy creature."
+  },
+  "Н3-12": {
+   "name": "Ash of All Things",
+   "text": "Destroy all creatures on the board (yours and the enemy's)."
+  },
+  "Н4-01": {
+   "name": "Goblin Skinner",
+   "text": "Pair: if you already have the same creature, both gain Growth 1."
+  },
+  "Н4-02": {
+   "name": "Cliff Harpy",
+   "text": "Pounce"
+  },
+  "Н4-03": {
+   "name": "Rotmarsh Troll",
+   "text": "Regeneration 2"
+  },
+  "Н4-04": {
+   "name": "Minotaur of the Labyrinth",
+   "text": "Pounce"
+  },
+  "Н4-05": {
+   "name": "Three-Headed Chimera",
+   "text": "Rally: deal 2 damage to any target."
+  },
+  "Н4-06": {
+   "name": "Ogre Maneater",
+   "text": ""
+  },
+  "Н4-07": {
+   "name": "Stone-Eyed Basilisk",
+   "text": "Whenever this creature damages a creature: Lull that creature."
+  },
+  "Н4-08": {
+   "name": "Desert Manticore",
+   "text": "Venom"
+  },
+  "Н4-09": {
+   "name": "Bog Hydra",
+   "text": "At the end of your turn: this creature gains Growth 1."
+  },
+  "Н4-10": {
+   "name": "Awakening of the Monster",
+   "text": "A friendly creature gains Growth 2."
+  },
+  "Н4-11": {
+   "name": "Mountain Giant",
+   "text": "Guardian"
+  },
+  "Н4-12": {
+   "name": "Dragon of the Ashen Peaks",
+   "text": "Rally: deal 3 damage to all other creatures."
+  },
+  "А1-13": {
+   "name": "Keeper of the Vow",
+   "text": "Ward. Rally: give another friendly creature Ward."
+  },
+  "М1-13": {
+   "name": "Knight Who Never Fell",
+   "text": "Rebirth"
+  },
+  "М2-13": {
+   "name": "Night Wraith",
+   "text": "Shadow. Vampirism."
+  },
+  "Ф1-13": {
+   "name": "Wounded Wolf",
+   "text": "Fury"
+  },
+  "Ф2-13": {
+   "name": "Giant Hedgehog of the Wildwood",
+   "text": "Thorns 2"
+  },
+  "С1-13": {
+   "name": "Star Chart",
+   "text": "Foresight 4."
+  },
+  "Н4-13": {
+   "name": "Two-Headed Ogre",
+   "text": "Double Strike"
+  },
+  "А2-12": {
+   "name": "Phoenix of Dawn",
+   "text": "Rebirth"
+  },
+  "А3-13": {
+   "name": "Sunlit Swordsman",
+   "text": "Double Strike"
+  },
+  "М3-11": {
+   "name": "Altar Fanatic",
+   "text": "Fury. Absorb: destroy a friendly creature — this gains its Attack and health."
+  },
+  "Ф3-12": {
+   "name": "Lightning Marten",
+   "text": "Pounce. Double Strike."
+  },
+  "С2-14": {
+   "name": "Reflection in the Mirror",
+   "text": "Shadow. Rally: Foresight 2."
+  },
+  "С3-14": {
+   "name": "Fiery Echo",
+   "text": "Deal 2 damage to an enemy creature and inflict Burn 1. Echo."
+  },
+  "Н1-13": {
+   "name": "Scar-Bearing Veteran",
+   "text": "Fury"
+  },
+  "Н2-13": {
+   "name": "Spiked Golem",
+   "text": "Armor 2. Thorns 1."
+  },
+  "Н3-13": {
+   "name": "Wandering Oracle",
+   "text": "Ward. Rally: Foresight 2."
+  },
+  "К1-01": {
+   "name": "Promissory Scribe",
+   "text": "Rally: give an enemy creature Debt 1."
+  },
+  "К1-02": {
+   "name": "Interest Collector",
+   "text": "At the end of your turn: each enemy creature with Debt takes 1 damage."
+  },
+  "К1-03": {
+   "name": "Moneylender of the Copper Row",
+   "text": "Rally: give an enemy creature Debt 2."
+  },
+  "К1-04": {
+   "name": "Debt Collector",
+   "text": "Rally: deal 2 damage to an enemy creature with Debt for each Debt mark on it."
+  },
+  "К1-05": {
+   "name": "Treasurer of Kaliksar",
+   "text": "Guardian. Rally: give Debt 1 to all enemy creatures."
+  },
+  "К1-06": {
+   "name": "Grand Creditor",
+   "text": "Rally: give Debt 2 to two random enemy creatures."
+  },
+  "К1-07": {
+   "name": "Promissory Note",
+   "text": "Give an enemy creature Debt 1. Draw 1 card."
+  },
+  "К1-08": {
+   "name": "Loan Against the Heart",
+   "text": "Your god takes 2 damage. Give an enemy creature Debt 2."
+  },
+  "К1-09": {
+   "name": "Bankruptcy",
+   "text": "An enemy creature with Attack 4 or less switches to your side."
+  },
+  "К1-10": {
+   "name": "Collateral",
+   "text": "Lull an enemy creature and give it Debt 1."
+  },
+  "К1-11": {
+   "name": "Note Trap",
+   "text": "Trap. When the opponent plays a creature: give it Debt 2."
+  },
+  "К1-12": {
+   "name": "The Mint",
+   "text": "Cannot attack. At the start of your turn: give Debt 1 to a random enemy creature, Durability −1."
+  },
+  "К2-01": {
+   "name": "Hired Crossbowman",
+   "text": "Pounce. Pair: if you already have the same creature, both gain Growth 1."
+  },
+  "К2-02": {
+   "name": "Golden Shieldbearer",
+   "text": "Guardian"
+  },
+  "К2-03": {
+   "name": "Tavern Recruiter",
+   "text": "Rally: Hire an enemy creature with Attack 2 or less."
+  },
+  "К2-04": {
+   "name": "Warlord for Gold",
+   "text": "Rally: Hire an enemy creature with Attack 3 or less. This turn it has +1 Attack."
+  },
+  "К2-05": {
+   "name": "Turncoat Broker",
+   "text": "Rally: Hire an enemy creature with Attack 4 or less."
+  },
+  "К2-06": {
+   "name": "Captain of Mercenaries",
+   "text": "Dash"
+  },
+  "К2-07": {
+   "name": "Commander of the Golden Company",
+   "text": "Rally: Hire all enemy creatures with Attack 2 or less."
+  },
+  "К2-08": {
+   "name": "Seal of Loyalty",
+   "text": "Your hired creature stays with you permanently."
+  },
+  "К2-09": {
+   "name": "Settlement",
+   "text": "Destroy your hired creature. Draw 2 cards."
+  },
+  "К2-10": {
+   "name": "Double Pay",
+   "text": "Hire an enemy creature with Attack 3 or less. Draw 1 card."
+  },
+  "К2-11": {
+   "name": "Legion for Gold",
+   "text": "Summon two Mercenaries (2/1, Pounce)."
+  },
+  "К3-01": {
+   "name": "Masked Spy",
+   "text": "Shadow. Rally: give an enemy creature Debt 1."
+  },
+  "К3-02": {
+   "name": "Poisonous Advisor",
+   "text": "Venom"
+  },
+  "К3-03": {
+   "name": "Double Agent",
+   "text": "Last Breath: give a random enemy creature Debt 2."
+  },
+  "К3-04": {
+   "name": "Court Schemer",
+   "text": "Rally: Lull an enemy creature and give it Debt 1."
+  },
+  "К3-05": {
+   "name": "Shadow Treasurer",
+   "text": "Shadow. At the end of your turn: give Debt 1 to a random enemy creature."
+  },
+  "К3-06": {
+   "name": "Puppeteer",
+   "text": "Rally: Hire an enemy creature. This turn it has +2 Attack."
+  },
+  "К3-07": {
+   "name": "Traitor's Kiss",
+   "text": "Hire an enemy creature with Attack 1 or less. Draw 1 card."
+  },
+  "К3-08": {
+   "name": "Broken Oath",
+   "text": "An enemy creature deals damage equal to its Attack to another random enemy creature."
+  },
+  "К3-09": {
+   "name": "Poisoned Chalice",
+   "text": "Destroy an enemy creature with Debt."
+  },
+  "К3-10": {
+   "name": "Hostage Exchange",
+   "text": "An enemy creature with Attack 4 or less switches to your side, and your weakest goes to the opponent."
+  },
+  "К3-11": {
+   "name": "False Contract",
+   "text": "Trap. When an enemy creature attacks your god: the attack is cancelled, it gains Debt 2."
+  },
+  "К3-12": {
+   "name": "Villain's Mask",
+   "text": "After your god attacks: give the target Debt 1."
+  },
+  "АЗ-01": {
+   "name": "Sister of Morning Service",
+   "text": "Rally: Heal 1 to your god."
+  },
+  "АЗ-02": {
+   "name": "Guard of the Golden Gate",
+   "text": "Guardian"
+  },
+  "АЗ-03": {
+   "name": "Lightbearer of the Order",
+   "text": "Shield"
+  },
+  "АЗ-04": {
+   "name": "Archer of the Radiant Wall",
+   "text": "Rally: deal 1 damage to any target."
+  },
+  "АЗ-05": {
+   "name": "Lion of the Solmar Temple",
+   "text": "Guardian"
+  },
+  "АЗ-06": {
+   "name": "Paladin of the Oath",
+   "text": "Shield. Rally: Heal 3 to your god."
+  },
+  "АЗ-07": {
+   "name": "Noon Rider",
+   "text": "Pounce. Shield."
+  },
+  "АЗ-08": {
+   "name": "Wall of Shields",
+   "text": "Summon two Sentinels."
+  },
+  "АЗ-09": {
+   "name": "Strike of Dawn",
+   "text": "Deal 2 damage to a creature. Heal 2 to your god."
+  },
+  "АЗ-10": {
+   "name": "Gift of the Watch",
+   "text": "A friendly creature gains Shield. Draw 1 card."
+  },
+  "АЗ-11": {
+   "name": "Warden of the Celestial Stairs",
+   "text": "Guardian. Rally: give another friendly creature Shield."
+  },
+  "АЗ-12": {
+   "name": "Angel of the Noon Sun",
+   "text": "Shield. Vampirism."
+  },
+  "АЗ-13": {
+   "name": "Dawn Recruit",
+   "text": "Empower 2: gains Shield."
+  },
+  "АЗ-14": {
+   "name": "Noon Retribution",
+   "text": "Deal 2 damage to an enemy creature. Empower 3: 4 instead."
+  },
+  "АЗ-15": {
+   "name": "Battering-Ram Knight",
+   "text": "Overkill"
+  },
+  "АЗ-16": {
+   "name": "Radiant Rider",
+   "text": "Pounce. Overkill."
+  },
+  "АЗ-17": {
+   "name": "Confessor of Dawn",
+   "text": "Rally: Heal 2 to your god. Empower 3: also give another friendly creature Shield."
+  },
+  "АЗ-18": {
+   "name": "Penance",
+   "text": "Transform an enemy creature into a Sentinel (0/2, Guardian)."
+  },
+  "АЗ-19": {
+   "name": "Angel Breaker",
+   "text": "Overkill. Empower 3: gains Shield."
+  },
+  "АЗ-20": {
+   "name": "Morning Novice",
+   "text": "Rally: Heal 2 to a friendly creature."
+  },
+  "АЗ-21": {
+   "name": "Portico Guard",
+   "text": "Guardian. Armor 1."
+  },
+  "АЗ-22": {
+   "name": "Messenger Angel",
+   "text": "Shield. Last Breath: draw 1 card."
+  },
+  "АЗ-23": {
+   "name": "Bright Swordsman",
+   "text": "Shield. Fury."
+  },
+  "АЗ-24": {
+   "name": "Healing Monk",
+   "text": "At the end of your turn: Heal 2 to a damaged friendly creature."
+  },
+  "АЗ-25": {
+   "name": "Light of Dawn",
+   "text": "A friendly creature gains +1 Attack and +2 health."
+  },
+  "АЗ-26": {
+   "name": "Holy Word",
+   "text": "Curse an enemy creature. Heal 2 to your god. Draw 1 card."
+  },
+  "АР-01": {
+   "name": "Veteran of a Hundred Battles",
+   "text": "Guardian. Rally: summon a Sentinel."
+  },
+  "АР-02": {
+   "name": "Pilgrim of Light",
+   "text": "Rally: give another friendly creature Shield. Heal 2 to your god."
+  },
+  "АР-03": {
+   "name": "Retribution of the Order",
+   "text": "Deal 3 damage to a creature. If it dies, give a friendly creature Shield."
+  },
+  "АР-04": {
+   "name": "Shield of the First Knights",
+   "text": "Cannot attack. At the start of your turn: give a friendly creature Shield, Durability −1."
+  },
+  "АР-05": {
+   "name": "Winged Cavalry",
+   "text": "Pounce. Shield. Rally: summon a Sentinel."
+  },
+  "АР-06": {
+   "name": "Hymn of Solmar",
+   "text": "Heal 3 to your god. All your creatures gain Growth 1."
+  },
+  "АР-07": {
+   "name": "Burning Crusader",
+   "text": "Overkill. Vampirism."
+  },
+  "АР-08": {
+   "name": "Judgment of Light",
+   "text": "Destroy an enemy creature with Attack 3 or less. Empower 4: any enemy creature."
+  },
+  "АР-09": {
+   "name": "Blind Zealot",
+   "text": "Confusion. Rally: Heal 2 to your god."
+  },
+  "АР-10": {
+   "name": "Radiant Rebirth",
+   "text": "Transform a friendly creature into a random Aurelia creature costing 2 more."
+  },
+  "АР-11": {
+   "name": "Bright Verdict",
+   "text": "Destroy an enemy creature. Its owner draws 1 card."
+  },
+  "АР-12": {
+   "name": "Consecration",
+   "text": "A friendly creature gains Growth 2. If it has Shield — Growth 3."
+  },
+  "АР-13": {
+   "name": "Celestial Judge",
+   "text": "Rally: destroy all enemy creatures with Attack 6 or more."
+  },
+  "АР-14": {
+   "name": "Divine Shield",
+   "text": "All your creatures gain Shield."
+  },
+  "АЛ-01": {
+   "name": "Aurelia, Maiden of Battle",
+   "text": "Guardian. Shield. Rally: Heal 6 to your god. All your other creatures gain Shield."
+  },
+  "АЛ-02": {
+   "name": "Colossus of Solmar",
+   "text": "Guardian. Whenever a friendly creature loses Shield: deal 2 damage to the enemy god."
+  },
+  "АЛ-03": {
+   "name": "Crown of the First Light",
+   "text": "Vampirism. After your god attacks: summon a Sentinel."
+  },
+  "АЛ-04": {
+   "name": "Aurelia, Sword of Dawn",
+   "text": "Shield. Overkill. Empower 3: all your other creatures gain Shield and Overkill."
+  },
+  "АЛ-05": {
+   "name": "First Paladin",
+   "text": "Shield. Dash. Whenever it attacks: give Shield to all your other creatures."
+  },
+  "АЛ-06": {
+   "name": "Sun at Zenith",
+   "text": "Guardian. Shield. Vampirism. Rally: Heal 8 to your god."
+  },
+  "МЗ-01": {
+   "name": "Wandering Skeleton",
+   "text": ""
+  },
+  "МЗ-02": {
+   "name": "Morven Gravekeeper",
+   "text": "Last Breath: summon a Skeleton."
+  },
+  "МЗ-03": {
+   "name": "Blizzard Phantom",
+   "text": "Rally: inflict Rot on an enemy creature."
+  },
+  "МЗ-04": {
+   "name": "Raven of Morven",
+   "text": "Last Breath: draw 1 card."
+  },
+  "МЗ-05": {
+   "name": "Countess of Midnight",
+   "text": "Vampirism"
+  },
+  "МЗ-06": {
+   "name": "Knight of Eternal Winter",
+   "text": "Guardian"
+  },
+  "МЗ-07": {
+   "name": "Giant of Opened Graves",
+   "text": "Last Breath: summon two Skeletons."
+  },
+  "МЗ-08": {
+   "name": "Breath of Frost",
+   "text": "Deal 1 damage to an enemy creature and Lull it."
+  },
+  "МЗ-09": {
+   "name": "Harvest of Souls",
+   "text": "Deal 2 damage to an enemy creature. If it dies, summon a Skeleton."
+  },
+  "МЗ-10": {
+   "name": "Pact of Silence",
+   "text": "Your god takes 2 damage. Draw 2 cards."
+  },
+  "МЗ-11": {
+   "name": "Phantom of the Snow Crypt",
+   "text": "Vampirism. Rally: Lull an enemy creature."
+  },
+  "МЗ-12": {
+   "name": "Blizzard Dragon",
+   "text": "Rally: deal 2 damage to all enemy creatures."
+  },
+  "МЗ-13": {
+   "name": "Maddened Ghoul",
+   "text": "Confusion"
+  },
+  "МЗ-14": {
+   "name": "Bone Ram",
+   "text": "Overkill. Last Breath: summon a Skeleton."
+  },
+  "МЗ-15": {
+   "name": "Whisper of the Grave",
+   "text": "Your god takes 1 damage. Draw 1 card. Empower 2: draw 2."
+  },
+  "МЗ-16": {
+   "name": "Curse of Bones",
+   "text": "Transform an enemy creature into a Skeleton (1/1)."
+  },
+  "МЗ-17": {
+   "name": "Corpse Devourer",
+   "text": "Empower 3: Growth 2."
+  },
+  "МЗ-18": {
+   "name": "Plague Delirium",
+   "text": "An enemy creature gains Confusion and Rot."
+  },
+  "МЗ-19": {
+   "name": "Frostbitten Madman",
+   "text": "Confusion. Vampirism."
+  },
+  "МЗ-20": {
+   "name": "Bone Warband",
+   "text": "Summon two Skeletons. Empower 2: three."
+  },
+  "МЗ-21": {
+   "name": "Crypt Watchman",
+   "text": "Last Breath: summon a Skeleton."
+  },
+  "МЗ-22": {
+   "name": "Shadow Cat",
+   "text": "Shadow"
+  },
+  "МЗ-23": {
+   "name": "Bone Archer",
+   "text": "Rally: deal 1 damage to an enemy creature."
+  },
+  "МЗ-24": {
+   "name": "Corpse-Eating Ghoul",
+   "text": "Whenever another friendly creature dies: Growth 1."
+  },
+  "МЗ-25": {
+   "name": "Winter Cobra",
+   "text": "Venom"
+  },
+  "МЗ-26": {
+   "name": "Frozen Giant",
+   "text": "After it attacks: Lull the target."
+  },
+  "МЗ-27": {
+   "name": "Funeral Bell",
+   "text": "Destroy an enemy creature with health 2 or less."
+  },
+  "МР-01": {
+   "name": "Bone Spinner",
+   "text": "Whenever another friendly creature (not a token) dies: summon a Skeleton."
+  },
+  "МР-02": {
+   "name": "Vampire of Frosty Nights",
+   "text": "Vampirism. Last Breath: Lull an enemy creature."
+  },
+  "МР-03": {
+   "name": "Blood for Blood",
+   "text": "Your god takes 3 damage. Destroy an enemy creature with Attack 5 or less."
+  },
+  "МР-04": {
+   "name": "Crypt Witch",
+   "text": "At the end of your turn: your god takes 1 damage. Draw 1 card."
+  },
+  "МР-05": {
+   "name": "Crown of the Dead Kings",
+   "text": "After your god attacks: summon a Skeleton."
+  },
+  "МР-06": {
+   "name": "White Plague",
+   "text": "Deal 2 damage to all creatures. Heal your god for 1 for each enemy creature that died."
+  },
+  "МР-07": {
+   "name": "Reaper of Excess",
+   "text": "Overkill. Whenever this creature's Overkill hits the enemy god: summon a Skeleton."
+  },
+  "МР-08": {
+   "name": "Blood Sacrifice",
+   "text": "Your god takes 2 damage. Transform a friendly creature into a random Mortessa creature costing 3 more."
+  },
+  "МР-09": {
+   "name": "Frenzied Lich",
+   "text": "Empower 3: transform an enemy creature into a Skeleton."
+  },
+  "МР-10": {
+   "name": "Weeping Banshee",
+   "text": "Last Breath: deal 2 damage to all enemy creatures."
+  },
+  "МР-11": {
+   "name": "Shadow Assassin",
+   "text": "Shadow. Venom."
+  },
+  "МР-12": {
+   "name": "Plague Barrel",
+   "text": "Guardian. Last Breath: inflict Rot on all enemy creatures."
+  },
+  "МР-13": {
+   "name": "Eternal Rest",
+   "text": "Your god takes 2 damage. Destroy an enemy creature."
+  },
+  "МЛ-01": {
+   "name": "Mortessa the Undying",
+   "text": "Vampirism. Rally: summon up to two creatures costing 4 or less from your Crypt."
+  },
+  "МЛ-02": {
+   "name": "King Beneath the Ice",
+   "text": "Rally: summon three Skeletons."
+  },
+  "МЛ-03": {
+   "name": "Eternal Hunger",
+   "text": "Destroy all enemy creatures with Attack 3 or less. Your god takes 3 damage."
+  },
+  "МЛ-04": {
+   "name": "Mortessa, Lady of Madness",
+   "text": "Rally: all enemy creatures gain Confusion and Rot."
+  },
+  "МЛ-05": {
+   "name": "Horseman of Plague",
+   "text": "Pounce. At the start of your turn: inflict Rot on all enemy creatures."
+  },
+  "МЛ-06": {
+   "name": "Mortessa, Reaper of Worlds",
+   "text": "Rally: destroy all other creatures. For each enemy creature destroyed, summon a Skeleton."
+  },
+  "ФЗ-01": {
+   "name": "Wildwood Wolf",
+   "text": ""
+  },
+  "ФЗ-02": {
+   "name": "Shadow Lynx",
+   "text": "Pounce"
+  },
+  "ФЗ-03": {
+   "name": "Tusker Boar",
+   "text": ""
+  },
+  "ФЗ-04": {
+   "name": "Brown Grove Bear",
+   "text": "Guardian"
+  },
+  "ФЗ-05": {
+   "name": "Huntsman of the Wild Hunt",
+   "text": "Rally: a friendly Beast gains Growth 1."
+  },
+  "ФЗ-06": {
+   "name": "Night Pack Wolf",
+   "text": "Rally: summon two Wolf Pups."
+  },
+  "ФЗ-07": {
+   "name": "Fogmarsh Elk",
+   "text": "Pounce"
+  },
+  "ФЗ-08": {
+   "name": "Horn of the Pack",
+   "text": "Summon two Wolf Pups."
+  },
+  "ФЗ-09": {
+   "name": "Strength of the Fang",
+   "text": "A friendly creature gains Growth 2."
+  },
+  "ФЗ-10": {
+   "name": "Rend",
+   "text": "Deal 2 damage to an enemy creature and inflict Bleed."
+  },
+  "ФЗ-11": {
+   "name": "Deep Cave Bear",
+   "text": "Guardian"
+  },
+  "ФЗ-12": {
+   "name": "Great Alpha",
+   "text": "Dash. Rally: summon a Wolf Pup."
+  },
+  "ФЗ-13": {
+   "name": "Rabid Badger",
+   "text": "Confusion"
+  },
+  "ФЗ-14": {
+   "name": "Fanged Lynx",
+   "text": "Pounce. Overkill."
+  },
+  "ФЗ-15": {
+   "name": "Breakthrough Boar",
+   "text": "Overkill"
+  },
+  "ФЗ-16": {
+   "name": "Call of the Predator",
+   "text": "A friendly creature gains +2 Attack this turn and Overkill."
+  },
+  "ФЗ-17": {
+   "name": "Wolf Leader",
+   "text": "Rally: summon a Wolf Pup. Empower 3: two."
+  },
+  "ФЗ-18": {
+   "name": "Wild Evolution",
+   "text": "Transform a friendly creature into a random Feron creature costing 2 more."
+  },
+  "ФЗ-19": {
+   "name": "Furious Bear",
+   "text": "Confusion"
+  },
+  "ФЗ-20": {
+   "name": "Cunning Fox",
+   "text": "Shadow"
+  },
+  "ФЗ-21": {
+   "name": "Wildcat",
+   "text": "Pounce. Pack: +1 Attack."
+  },
+  "ФЗ-22": {
+   "name": "Hawk",
+   "text": "Dash"
+  },
+  "ФЗ-23": {
+   "name": "Dryad",
+   "text": "At the end of your turn: Heal 2 to a damaged friendly Beast."
+  },
+  "ФЗ-24": {
+   "name": "Lone Wolf",
+   "text": "Fury"
+  },
+  "ФЗ-25": {
+   "name": "Entangle",
+   "text": "Lull an enemy creature. A friendly creature gains Growth 1."
+  },
+  "ФЗ-26": {
+   "name": "Brown Bear",
+   "text": ""
+  },
+  "ФР-01": {
+   "name": "Mother Wolf",
+   "text": "At the end of your turn: summon a Wolf Pup."
+  },
+  "ФР-02": {
+   "name": "Grey-Maned Wolf",
+   "text": "Pounce. Pack: also has Dash."
+  },
+  "ФР-03": {
+   "name": "Blood of the Forest",
+   "text": "A friendly Beast gains Growth 2. Draw 1 card."
+  },
+  "ФР-04": {
+   "name": "Wolfskin Cloak",
+   "text": "After your god attacks: a friendly Beast gains Growth 1."
+  },
+  "ФР-05": {
+   "name": "Giant Aurochs",
+   "text": "Pounce. Pack: +2 Attack."
+  },
+  "ФР-06": {
+   "name": "Wild Hunt Rush",
+   "text": "Summon three Wolf Pups. They have Pounce. Your Beasts gain +1 Attack until end of turn."
+  },
+  "ФР-07": {
+   "name": "Rhino Wrecker",
+   "text": "Dash. Overkill."
+  },
+  "ФР-08": {
+   "name": "Wolf's Wrath",
+   "text": "Your Beasts gain +2 Attack this turn. Empower 3: and Overkill."
+  },
+  "ФР-09": {
+   "name": "Full Moon Werewolf",
+   "text": "Empower 3: Growth 3."
+  },
+  "ФР-10": {
+   "name": "Beastmaster's Charm",
+   "text": "Transform an enemy creature into a Wolf Pup (1/1)."
+  },
+  "ФР-11": {
+   "name": "Ramhead Bison",
+   "text": "Pounce. Fury."
+  },
+  "ФР-12": {
+   "name": "Night Owl",
+   "text": "Shadow. Last Breath: draw 1 card."
+  },
+  "ФР-13": {
+   "name": "Wind in the Treetops",
+   "text": "Return an enemy creature costing 3 or less to its owner's hand."
+  },
+  "ФР-14": {
+   "name": "Ancient Mammoth",
+   "text": "Pounce. Rally: deal 2 damage to all other creatures."
+  },
+  "ФЛ-01": {
+   "name": "Feron, Lord of Beasts",
+   "text": "Dash. Rally: all your other Beasts gain Growth 2."
+  },
+  "ФЛ-02": {
+   "name": "Forefather Oak",
+   "text": "Guardian. At the end of your turn: all your other creatures gain Growth 1."
+  },
+  "ФЛ-03": {
+   "name": "Fang of the First Wolf",
+   "text": "Whenever you play a Beast: it gains Pounce and Growth 1."
+  },
+  "ФЛ-04": {
+   "name": "Feron, Father of the Fang",
+   "text": "Dash. Overkill. Your other Beasts have Overkill."
+  },
+  "ФЛ-05": {
+   "name": "Forest Serpent",
+   "text": "Shadow. Venom."
+  },
+  "ФЛ-06": {
+   "name": "Primeval Beast",
+   "text": "Dash. Overkill. Rally: summon two Wolf Pups."
+  },
+  "СЗ-01": {
+   "name": "Stargazer's Apprentice",
+   "text": "Spellcraft +1"
+  },
+  "СЗ-02": {
+   "name": "Astrologer of the Silver Tower",
+   "text": "Rally: draw 1 card."
+  },
+  "СЗ-03": {
+   "name": "Rune Golem",
+   "text": "Guardian"
+  },
+  "СЗ-04": {
+   "name": "Constellation Arrow",
+   "text": "Deal 2 damage to any target."
+  },
+  "СЗ-05": {
+   "name": "Stormcaller",
+   "text": "Whenever you play a spell: this creature gains Growth 1."
+  },
+  "СЗ-06": {
+   "name": "Mage of the Crescent Moon",
+   "text": "Spellcraft +1. Rally: deal 1 damage to all enemy creatures."
+  },
+  "СЗ-07": {
+   "name": "Aether Whirl",
+   "text": "Draw 2 cards."
+  },
+  "СЗ-08": {
+   "name": "Starfire",
+   "text": "Deal 5 damage to a creature and inflict Burn 2."
+  },
+  "СЗ-09": {
+   "name": "Meteor Shower",
+   "text": "Deal 3 damage to all enemy creatures."
+  },
+  "СЗ-10": {
+   "name": "Skyline Golem",
+   "text": "Guardian. Spellcraft +1"
+  },
+  "СЗ-11": {
+   "name": "Archmage of Midnight",
+   "text": "Spellcraft +2. Rally: draw 1 card."
+  },
+  "СЗ-12": {
+   "name": "Dragon of Constellations",
+   "text": "Rally: deal 3 damage to any target."
+  },
+  "СЗ-13": {
+   "name": "Apprentice of Chaos",
+   "text": "Confusion"
+  },
+  "СЗ-14": {
+   "name": "Spark of Amplification",
+   "text": "Deal 1 damage to any target. Empower 2: 3 instead."
+  },
+  "СЗ-15": {
+   "name": "Star Seeker",
+   "text": "Empower 2: draw 1 card."
+  },
+  "СЗ-16": {
+   "name": "Frog Curse",
+   "text": "Transform an enemy creature into an Enchanted Frog (1/1)."
+  },
+  "СЗ-17": {
+   "name": "Unstable Elemental",
+   "text": "Confusion"
+  },
+  "СЗ-18": {
+   "name": "Chain Lightning Bolt",
+   "text": "Deal 2 damage to all enemy creatures. Empower 4: 3 instead."
+  },
+  "СЗ-19": {
+   "name": "Fire Golem",
+   "text": "Overkill. Spellcraft +1"
+  },
+  "СЗ-20": {
+   "name": "Whirlwind of Disorder",
+   "text": "All enemy creatures gain Confusion. Draw 1 card."
+  },
+  "СЗ-21": {
+   "name": "Enchanted Owl",
+   "text": "Shadow. Spellcraft +1"
+  },
+  "СЗ-22": {
+   "name": "Tower Apprentice",
+   "text": "Rally: Lull an enemy creature with Attack 2 or less."
+  },
+  "СЗ-23": {
+   "name": "Wind Spirit",
+   "text": "Pounce"
+  },
+  "СЗ-24": {
+   "name": "Arcane Golem",
+   "text": "Spellcraft +1"
+  },
+  "СЗ-25": {
+   "name": "Magic Missile",
+   "text": "Deal 1 damage to any target. Draw 1 card."
+  },
+  "СЗ-26": {
+   "name": "Arcane Barrier",
+   "text": "A friendly creature gains Shield and +2 health."
+  },
+  "СЗ-27": {
+   "name": "Clairvoyance",
+   "text": "Foresight 2, then Foresight 2 again."
+  },
+  "СР-01": {
+   "name": "Stargazer's Owl",
+   "text": "Spellcraft +1. Last Breath: draw 1 card."
+  },
+  "СР-02": {
+   "name": "Time Trap",
+   "text": "Trap. When an enemy creature attacks: Lull all enemy creatures."
+  },
+  "СР-03": {
+   "name": "Arcane Blast",
+   "text": "Deal 2 damage to all enemy creatures. If you have Spellcraft — draw 1 card."
+  },
+  "СР-04": {
+   "name": "Astral Colossus",
+   "text": "Guardian. Your spells cost 1 less."
+  },
+  "СР-05": {
+   "name": "Cloak of Constellations",
+   "text": "Cannot attack. Spellcraft +2. Whenever you play a spell: Durability −1."
+  },
+  "СР-06": {
+   "name": "Falling Star Archer",
+   "text": "Rally: deal 2 damage to an enemy creature."
+  },
+  "СР-07": {
+   "name": "Transmuting Wizard",
+   "text": "Empower 2: transform an enemy creature into an Enchanted Frog."
+  },
+  "СР-08": {
+   "name": "Distortion",
+   "text": "Transform a friendly creature into a random Celestor creature costing 3 more."
+  },
+  "СР-09": {
+   "name": "Archmage of Amplification",
+   "text": "Spellcraft +1. Empower 3: draw 2 cards."
+  },
+  "СР-10": {
+   "name": "Frost Mage",
+   "text": "Spellcraft +1. After it attacks: Lull the target."
+  },
+  "СР-11": {
+   "name": "Burning Sphere",
+   "text": "Deal 6 damage to an enemy creature."
+  },
+  "СР-12": {
+   "name": "Storm Titan",
+   "text": "Rally: deal 2 damage to all enemy creatures."
+  },
+  "СР-13": {
+   "name": "Crystal Tower",
+   "text": "Guardian. Spellcraft +1."
+  },
+  "СЛ-01": {
+   "name": "Celestor the All-Seeing",
+   "text": "Spellcraft +2. Rally: draw 3 cards."
+  },
+  "СЛ-02": {
+   "name": "Comet of the End",
+   "text": "Deal 6 damage to the enemy god and 3 to all enemy creatures."
+  },
+  "СЛ-03": {
+   "name": "Astral Tower",
+   "text": "Cannot attack. At the start of your turn: deal 2 damage to any target (with Spellcraft), Durability −1."
+  },
+  "СЛ-04": {
+   "name": "Celestor, Master of Metamorphosis",
+   "text": "Rally: transform all enemy creatures into Enchanted Frogs."
+  },
+  "СЛ-05": {
+   "name": "Lord of Ice",
+   "text": "Rally: Lull all enemy creatures."
+  },
+  "СЛ-06": {
+   "name": "Starfall",
+   "text": "Deal 4 damage to all enemy creatures and 4 to the enemy god. Draw 2 cards."
+  },
+  "КЛ-01": {
+   "name": "Kaliksar, the Last Deal",
+   "text": "Rally: all enemy creatures with Debt switch to your side. Other enemy creatures gain Debt 1."
+  },
+  "КЛ-02": {
+   "name": "Masked Envoy",
+   "text": "Rally: an enemy creature switches to your side, and your weakest goes to the opponent."
+  },
+  "НЗ-01": {
+   "name": "Wandering Sellsword",
+   "text": "Pounce"
+  },
+  "НЗ-02": {
+   "name": "Treasure Hunter",
+   "text": "Last Breath: draw 1 card."
+  },
+  "НЗ-03": {
+   "name": "Fair Juggler",
+   "text": "Confusion"
+  },
+  "НЗ-04": {
+   "name": "Hired Crossbowman",
+   "text": "Rally: deal 2 damage to an enemy creature."
+  },
+  "НЗ-05": {
+   "name": "Stone Troll",
+   "text": "Regeneration 2"
+  },
+  "НЗ-06": {
+   "name": "Ram Golem",
+   "text": "Overkill"
+  },
+  "НЗ-07": {
+   "name": "Wandering Bard",
+   "text": "Empower 2: draw 1 card."
+  },
+  "НЗ-08": {
+   "name": "Desert Scorpion",
+   "text": "Venom"
+  },
+  "НЗ-09": {
+   "name": "Bog Giant",
+   "text": "Confusion"
+  },
+  "НЗ-10": {
+   "name": "Potion of Might",
+   "text": "A friendly creature gains Growth 1. Empower 2: Growth 2."
+  },
+  "НЗ-11": {
+   "name": "Trapper's Net",
+   "text": "Trap. When an enemy creature attacks: Lull it, the attack is cancelled."
+  },
+  "НЗ-12": {
+   "name": "Enchanted Ring",
+   "text": "Spellcraft +1"
+  },
+  "НР-01": {
+   "name": "Hired Captain",
+   "text": "Rally: another friendly creature gains +1 Attack and Overkill."
+  },
+  "НР-02": {
+   "name": "Transmuting Alchemist",
+   "text": "Rally: transform an enemy creature costing 2 or less into an Enchanted Frog."
+  },
+  "НР-03": {
+   "name": "Iron Golem",
+   "text": "Guardian. Armor 2."
+  },
+  "НР-04": {
+   "name": "Drakeling",
+   "text": "Pounce. Empower 3: Dash."
+  },
+  "НР-05": {
+   "name": "Furious Minotaur",
+   "text": "Confusion. Overkill."
+  },
+  "НР-06": {
+   "name": "Enchanted Casket",
+   "text": "Transform a friendly creature into a random neutral creature costing 2 more."
+  },
+  "НР-07": {
+   "name": "Crossbow Tower",
+   "text": "At the end of your turn: deal 1 damage to a random enemy creature."
+  },
+  "НЛ-01": {
+   "name": "Wandering Dragon",
+   "text": "Pounce. Overkill. Rally: deal 3 damage to an enemy creature."
+  },
+  "НЛ-02": {
+   "name": "Sorceress of the Crossroads",
+   "text": "Rally: transform an enemy creature into an Enchanted Frog, and another friendly creature into a random neutral creature costing 2 more."
+  },
+  "Т1": {
+   "name": "Sentinel",
+   "text": "Guardian"
+  },
+  "Т2": {
+   "name": "Skeleton",
+   "text": ""
+  },
+  "Т3": {
+   "name": "Wolf Pup",
+   "text": ""
+  },
+  "Т4": {
+   "name": "Enchanted Frog",
+   "text": ""
+  },
+  "Т5": {
+   "name": "Mercenary",
+   "text": "Pounce"
+  }
+ },
+ "gods": {
+  "Аурелія": {
+   "name": "Aurelia",
+   "title": "Lady of Dawn",
+   "domain": "Light / Protection",
+   "power": "Dawn Sentinel",
+   "power_text": "Summon a 0/2 Sentinel token with Guardian."
+  },
+  "Мортесса": {
+   "name": "Mortessa",
+   "title": "Queen of Winter",
+   "domain": "Death / Necromancy",
+   "power": "Soul Harvest",
+   "power_text": "Your god takes 1 damage. Draw 1 card."
+  },
+  "Ферон": {
+   "name": "Feron",
+   "title": "Lord of Beasts",
+   "domain": "Nature / Beasts",
+   "power": "Wild Call",
+   "power_text": "A friendly creature gains Growth 1."
+  },
+  "Селестор": {
+   "name": "Celestor",
+   "title": "Starweaver",
+   "domain": "Magic / Control",
+   "power": "Star Spark",
+   "power_text": "Deal 1 damage to any target."
+  },
+  "Каліксар": {
+   "name": "Kaliksar",
+   "title": "Lord of Deals",
+   "domain": "Gold / Deals",
+   "power": "Offer",
+   "power_text": "Give an enemy creature Debt 1."
+  }
+ },
+ "packs": {
+  "А1": {
+   "name": "Heavenly Watch",
+   "theme": "Guardians & Shields"
+  },
+  "А2": {
+   "name": "Sacred Flame",
+   "theme": "Healing that strikes back"
+  },
+  "А3": {
+   "name": "Order of the Sun",
+   "theme": "Shields & buffs"
+  },
+  "М1": {
+   "name": "Bone Legion",
+   "theme": "Skeletons & Last Breaths"
+  },
+  "М2": {
+   "name": "Black Blood",
+   "theme": "Venom, Vampirism, paying in blood"
+  },
+  "М3": {
+   "name": "Sacrificial Altar",
+   "theme": "Sacrificing your own creatures"
+  },
+  "Ф1": {
+   "name": "Wolf Pack",
+   "theme": "Fast assault, Pack"
+  },
+  "Ф2": {
+   "name": "Ancient Grove",
+   "theme": "Growth & big beasts"
+  },
+  "Ф3": {
+   "name": "Forest Storm",
+   "theme": "Elemental spirits & thunder"
+  },
+  "С1": {
+   "name": "Starvault",
+   "theme": "Spells & Spellcraft"
+  },
+  "С2": {
+   "name": "Mirror Tower",
+   "theme": "Traps & control"
+  },
+  "С3": {
+   "name": "Fire Elementals",
+   "theme": "Elementals & flame"
+  },
+  "К1": {
+   "name": "Golden Notes",
+   "theme": "Debt: enemy creatures come over to you"
+  },
+  "К2": {
+   "name": "Mercenary Legion",
+   "theme": "Hire enemy creatures for one turn"
+  },
+  "К3": {
+   "name": "Masks & Conspiracies",
+   "theme": "Exchange, betrayal & traps"
+  },
+  "Н1": {
+   "name": "Sellswords",
+   "theme": "Cheap fighters & assault"
+  },
+  "Н2": {
+   "name": "Mechanisms",
+   "theme": "Constructs, defense & weapons"
+  },
+  "Н3": {
+   "name": "Wandering Mages",
+   "theme": "General spells & healing"
+  },
+  "Н4": {
+   "name": "Monsters",
+   "theme": "Big late-game creatures"
+  }
+ },
+ "sub": {
+  "Людина": "Human",
+  "Звір": "Beast",
+  "Нежить": "Undead",
+  "Конструкт": "Construct",
+  "Дух": "Spirit",
+  "Елементаль": "Elemental",
+  "Чудовисько": "Monster",
+  "Небожитель": "Celestial",
+  "Дракон": "Dragon",
+  "Богиня": "Goddess",
+  "Бог": "God",
+  "Ангел": "Angel",
+  "Велетень": "Giant",
+  "Демон": "Demon",
+  "Тотем": "Totem",
+  "Гоблін": "Goblin"
+ },
+ "type": {
+  "creature": "Creature",
+  "spell": "Spell",
+  "trap": "Trap",
+  "relic": "Relic",
+  "banner": "Banner"
+ },
+ "flavor": {
+  "Нічний злодюжка": "“Your purse was heavy. I helped.”",
+  "Вільний клинок": "Serves whoever pays. Today, that is you.",
+  "Заводний солдат": "Tick-tock. Step. Tick-tock. Strike.",
+  "Голем горнила": "Forged of copper and heat. Knows neither pain nor fear.",
+  "Самостріл мурів": "It needs no sleep. Only fresh bolts.",
+  "Гоблін-шкуродер": "Small, mean, and always hungry.",
+  "Огр-людожер": "Hits first. Thinks later. Sometimes.",
+  "Вивідач Сірої зграї": "First to scent the prey. First to call the pack.",
+  "Саламандра горнила": "Small, but the heat is real.",
+  "Рукавиці перевертня": "Taken from one who never returned from the full moon.",
+  "Кістяк": "The Crypt never lets go of its own.",
+  "Вовченя": "He will grow soon."
+ },
+ "ui": {
+  "trap_prefix": "Trap. ",
+  "trap_note": "Face down · triggers on the opponent's turn",
+  "durability": "durability",
+  "token": "Token",
+  "game": "Banners of the Gods",
+  "game_caps": "BANNERS OF THE GODS",
+  "god_power": "Divine power · once per turn",
+  "mana": "MANA",
+  "health": "HEALTH",
+  "debt_note": "Debt: at 3 marks the creature becomes yours.",
+  "debt_short": "Debt: at 3 marks the creature switches to you."
+ },
+ "remind": {
+  "Наказ": "Command N: once per N turns, attack stays",
+  "Сусідство": "Adjacency: affects neighbors left and right",
+  "Поглин": "Absorb: its Attack and health become yours",
+  "Пара:": "Pair: same creature on board — both +1/+1",
+  "Охоронець": "Guardian: enemies must hit it first",
+  "Брон": "Armor N: only hits above N get through",
+  "Щит": "Shield: blocks the first hit",
+  "Ривок": "Dash: may hit anything right away",
+  "Наскок": "Pounce: may hit creatures right away",
+  "Отрут": "Venom: kills any creature it hurts",
+  "Вампіризм": "Vampirism: heals your god",
+  "Клич": "Rally: when played from hand",
+  "Передсмертний хрип": "Last Breath: when this creature dies",
+  "Зграя": "Pack: if another Beast is in play",
+  "Зростання": "Growth X: +X/+X permanently",
+  "Чари": "Spellcraft +X: spells deal X more",
+  "Присп": "Lull: skips its next attack",
+  "Прокляти": "Curse: loses all abilities",
+  "Склеп": "Crypt: your discard pile and the dead",
+  "Пожертв": "Sacrifice: destroy your own creature",
+  "Міцність": "Durability: uses left",
+  "Борг": "Debt: at 3 marks the creature is yours",
+  "найм": "Hire: serves you until end of turn",
+  "Найм": "Hire: serves you until end of turn"
+ },
+ "remind_long": {
+  "Наказ": "Command — tap the creature on your turn (not the turn it was played); then it recharges for N turns.",
+  "Сусідство": "Adjacency — affects the creatures directly to the left and right.",
+  "Поглин": "Absorb — pick your creature: it dies and this one gains its Attack and health.",
+  "Пара:": "Pair — the same creature is already on board: both gain +1/+1 permanently.",
+  "Борг": "Debt — marks on an enemy creature; at 3 marks it comes over to you.",
+  "найм": "Hire — an enemy creature serves you until end of turn and can attack at once.",
+  "кубик": "Die — roll a D6 and follow the line for the number rolled.",
+  "Опік": "Burn X — at the start of its owner's turn the creature takes 1 damage; for X turns.",
+  "Гниль": "Rot — at the start of its owner's turn the creature loses 1 Attack.",
+  "Кровотеч": "Bleed — after each of its attacks the creature takes 1 damage.",
+  "Охоронець": "Guardian — while it is on board, enemies can only hit it.",
+  "Брон": "Armor N — only a hit with Attack greater than N gets through.",
+  "Щит": "Shield — the first hit does no damage, it only removes the Shield.",
+  "Шипи": "Thorns N — whoever hits this creature takes N damage.",
+  "Оберіг": "Ward — the first enemy spell has no effect on this creature.",
+  "Тінь": "Shadow — it cannot be attacked until it strikes.",
+  "Лють": "Fury — while the creature is wounded it has +2 Attack.",
+  "Подвійний удар": "Double Strike — attacks twice per turn.",
+  "Регенерація": "Regeneration N — at the end of your turn it heals N damage.",
+  "Відродження": "Rebirth — the first time it dies, it returns with 1 health.",
+  "Передбачення": "Foresight N — look at the top N cards, take one, put the rest on the bottom.",
+  "Відлуння": "Echo — put the card sideways into the Crypt: it can be played from there once more.",
+  "Ривок": "Dash — hits at once, the same turn: a creature or a god.",
+  "Наскок": "Pounce — hits at once, the same turn, but only creatures.",
+  "Отрут": "Venom — a creature it wounds dies.",
+  "Вампіризм": "Vampirism — your god heals as much as the damage dealt.",
+  "Клич": "Rally — triggers when you play this card from your hand.",
+  "Передсмертний хрип": "Last Breath — triggers when this creature dies.",
+  "Зграя": "Pack — works while another Beast is on your board.",
+  "Зростання": "Growth N — gains a permanent +N/+N.",
+  "Зцілення": "Heal N — restores N health, but not above the starting amount.",
+  "Чари": "Spellcraft +X — your spells deal X more damage.",
+  "Присп": "Lull — the creature falls asleep and skips its next attack.",
+  "Прокляти": "Curse — the creature permanently loses all text and abilities.",
+  "Склеп": "Crypt — your pile of discarded and dead cards.",
+  "Пожертв": "Sacrifice — destroy your own creature.",
+  "Міцність": "Durability — how many more times it can be used.",
+  "Сум'яття": "Confusion — attacks a random valid target on its own.",
+  "Надмір": "Overkill — excess damage from a killing blow goes to the enemy god.",
+  "Посилення": "Empower N — works if you have already spent N mana this turn.",
+  "Перетвор": "Transform — the creature becomes another one, without Last Breath; Ward protects."
+ },
+ "bold": [
+  "Last Breath",
+  "Overkill",
+  "Confusion",
+  "Empower",
+  "Transform",
+  "Guardian",
+  "Thorns",
+  "Ward",
+  "Shadow",
+  "Fury",
+  "Double Strike",
+  "Regeneration",
+  "Rebirth",
+  "Foresight",
+  "Echo",
+  "Armor",
+  "Shield",
+  "Dash",
+  "Pounce",
+  "Venom",
+  "Vampirism",
+  "Rally",
+  "Pack",
+  "Growth",
+  "Spellcraft",
+  "Lull",
+  "Curse",
+  "Heal",
+  "Trap",
+  "Sacrifice",
+  "Cannot attack",
+  "Durability",
+  "Debt",
+  "Hire",
+  "Burn",
+  "Rot",
+  "Bleed",
+  "Roll a die",
+  "roll a die"
+ ],
+ "growth": "Growth",
+ "die": "roll a die",
+ "neutral": "Neutral"
+}
