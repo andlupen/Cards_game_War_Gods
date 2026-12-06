@@ -108,7 +108,46 @@ def play_phase(g, p):
                 s -= 100          # Посилення: спершу витратити ману на інше
             return s
         c, ech = max(opts, key=lambda o: score(o[0]) - (1 if o[1] else 0))
-        g.play(p, c, None, from_echo=ech)
+        g.play(p, c, None, from_echo=ech, pos=choose_pos(g, p, c))
+
+
+def choose_pos(g, p, c):
+    """Сусідство: ставимо істоту поруч із найціннішими друзями (інакше — у кінець)."""
+    if c['type'] != 'creature' or not c.get('adj') or not p.board:
+        return None
+    n = len(p.board)
+    best, bp = -1, None
+    for pos in range(n, -1, -1):          # з кінця: за рівних — правий край
+        s = 0
+        for j in (pos - 1, pos):
+            if 0 <= j < n and not p.board[j].dead:
+                x = p.board[j]
+                v = x.value(g)
+                if c.get('aura_adj_atk') and not x.can_attack() and x.exhausted is False and x.attacked:
+                    v *= 0.5
+                if c.get('bc') is not None and x.shield:
+                    v *= 0.2           # Щит ще раз давати марно
+                s += v
+        if s > best:
+            best, bp = s, pos
+    return bp
+
+
+def use_orders(g, p):
+    """Наказ: ШІ віддає накази перед атаками."""
+    for m in list(p.board):
+        if m.dead or not g.order_ok(m):
+            continue
+        k = m.card.get('order_kind')
+        if k == 'friend' and not any(not x.shield for x in friends(g, p)):
+            continue
+        if k == 'enemy':
+            es = [e for e in enemies(g, p) if not e.frozen]
+            if not es or max(e.value(g) for e in es) < 4:
+                continue
+        if k is None and not (m.can_attack() and enemies(g, p) + [1]):
+            continue
+        g.use_order(p, m)
 
 
 def threat(g, p):
@@ -159,6 +198,7 @@ def choose_target(g, p, a, targets):
 
 
 def attack_phase(g, p):
+    use_orders(g, p)
     guard = 0
     while guard < 20:
         guard += 1

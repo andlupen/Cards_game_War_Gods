@@ -85,6 +85,10 @@ h2{color:var(--gold);font-size:16px;margin:10px 0 6px}
 .mn.sel{transform:translateY(-6px);border-color:#f3d27a;box-shadow:0 0 0 1px #6b4a10,0 0 12px #f3d27a99}
 .mn.tgt{border-color:#ff5a4f;box-shadow:0 0 12px #ff5a4f}
 .mn.new{animation:pop .35s}
+.mn .ord{position:absolute;right:-4px;top:6px;min-width:19px;height:19px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;
+  border:2px solid #d9b25a;background:#26324f;color:#f3d37a;z-index:3;pointer-events:none;box-shadow:0 1px 3px #000}
+.mn .ord.ready{background:#a02a22;color:#fff2c4;box-shadow:0 0 7px #ff7a5aaa}
+#insmark{position:fixed;width:4px;border-radius:2px;background:#f3d27a;box-shadow:0 0 8px #f3d27a;z-index:30;pointer-events:none;display:none}
 @keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
 .mn .a,.mn .h,.mn .ar{position:absolute;bottom:-9px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#fff;
   text-shadow:0 0 3px #000,0 0 3px #000}
@@ -422,7 +426,7 @@ const DK = () => (CAT && CAT.deck) || {packs: 2, size: 30, leg: 1, other: 3, hp:
 let PROF = null, chestQ = [], chestDone = [], ADMIN = false, RECON = false, everOpen = false;
 let mullSel = new Set();
 const $ = id => document.getElementById(id);
-const ASSET_V = 5;   // збільшуйте після оновлення картинок — обходить кеш Cloudflare і браузера
+const ASSET_V = 6;   // збільшуйте після оновлення картинок — обходить кеш Cloudflare і браузера
 const img = id => `/static/cards/${String(id).replace('GOD:', 'GOD_')}.webp?v=${ASSET_V}`;
 const art = id => `/static/art/${String(id).replace('GOD:', 'GOD_')}.webp?v=${ASSET_V}`;
 // «обличчя» колоди: найдорожча істота знамена
@@ -777,7 +781,9 @@ function mnHtml(m, own) {
     return `<b>${esc(x)}</b>`;
   }).join('');
   const kw = (m.kw || []).map(k => kwIcon(k)).join('');
-  return `<div class="${cls.join(' ')}" id="m${m.uid}" data-uid="${m.uid}" style="background-image:url('${art(m.id)}')" onclick="clickMinion(${m.uid},${own})">
+  const od = m.order ? (m.order.ok ? '<span class="ord ready" title="Наказ готовий">⚑</span>'
+    : m.order.cd > 0 ? `<span class="ord" title="Наказ: перезарядка">${m.order.cd}</span>` : '') : '';
+  return `<div class="${cls.join(' ')}" id="m${m.uid}" data-uid="${m.uid}" style="background-image:url('${art(m.id)}')" onclick="clickMinion(${m.uid},${own})">${od}
      ${kw ? `<div class="kw">${kw}</div>` : ''}<div class="st${armor ? ' up' : ''}">${st}</div>
      ${armor ? `<span class="ar">${armor}</span>` : ''}<span class="a">${m.atk}</span><span class="h ${m.hp < m.maxhp ? 'hurt' : ''}">${m.hp}</span></div>`;
 }
@@ -796,6 +802,10 @@ const KW_SVG = {
   'Відродження': '<path d="M12 4a8 8 0 1 1-7.4 5H2l4-5 4 5H7.3A5.5 5.5 0 1 0 12 6.5z"/>',
   'Надмір': '<path d="M2 11h12V6l8 6-8 6v-5H2z"/>',
   "Сум'яття": '<path d="M12 3a9 9 0 1 0 9 9h-3a6 6 0 1 1-6-6 3 3 0 1 1-3 3H6a6 6 0 1 0 6-6z"/>',
+  'Наказ': '<path d="M5 2h2v20H5zM8 3h12l-3 5 3 5H8z"/>',
+  'Сусідство': '<path d="M2 7h6v10H2zm14 0h6v10h-6zM9 10h6v4H9z"/>',
+  'Пара': '<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>',
+  'Поглинання': '<path d="M10 2h4v8h4l-6 7-6-7h4zM4 19h16v3H4z"/>',
 };
 const ST_IMG = {'Щит': 'st_shield', 'Сон': 'st_sleep', 'Прокляття': 'st_curse', 'Тінь': 'st_shadow', 'Оберіг': 'st_ward',
   'Гниль': 'st_poison', 'Кровотеча': 'st_poison', 'Опік': 'st_burn', 'Броня': 'armor'};
@@ -804,6 +814,10 @@ const HELP = {
   'Найм': 'Ворожа істота служить вам до кінця ходу й може одразу атакувати, потім повертається до власника.',
   'Найнятий': 'Найм: до кінця ходу служить іншому богові й може одразу атакувати, потім повертається.',
   'Перекуплений': 'Перейшла на інший бік назавжди. Якщо загине, карта піде у Склеп справжнього власника.',
+  'Наказ': 'Свій хід: торкніться істоти й оберіть «Наказ» — вона виконає наказ, а її атака лишиться. Не в хід розіграшу; потім перезарядка — стільки своїх ходів, скільки вказано в дужках. Червоний значок ⚑ — наказ готовий, число — скільки ходів до нього.',
+  'Сусідство': 'Важливо, де стоїть істота: ефект діє лише на сусідів — тих, що стоять безпосередньо ліворуч і праворуч. Перетягуючи істоту на поле, відпустіть її між потрібними сусідами.',
+  'Поглинання': 'Клич: оберіть свою іншу істоту — вона гине (її Передсмертний хрип спрацює), а ця істота назавжди отримує її Атаку й здоров\'я.',
+  'Пара': 'Якщо ви кладете таку саму істоту, що вже є на вашому полі, обидві назавжди отримують +1 Атаки й +1 здоров\'я.',
   'Охоронець': 'Поки він на полі, вороги атакують тільки його.',
   'Ривок': 'Може атакувати вже в тому ході, коли її зіграли.',
   'Наскок': 'Може атакувати одразу, але лише істот, не бога.',
@@ -837,6 +851,10 @@ const TERMS = [
   ['Приспати', /Присп/, 'Істота пропускає свою наступну атаку.'],
   ['Прокляти', /Проклят/, 'Істота втрачає всі вміння й стани (Щит, Броню, Тінь, Оберіг…).'],
   ['Передбачення N', /Передбачен/, 'Подивіться N верхніх карт колоди: одну візьміть у руку, решту — під низ колоди.'],
+  ['Наказ (N)', /Наказ/, 'Свій хід: торкніться істоти й оберіть «Наказ» (не в хід розіграшу). Атака істоти лишається. Потім перезарядка N ваших ходів.'],
+  ['Сусідство', /Сусідств/, 'Діє на істот, що стоять поруч — безпосередньо ліворуч і праворуч. Перетягуючи істоту на поле, відпустіть її між потрібними сусідами.'],
+  ['Поглинання', /Поглин/, 'Ви обираєте свою іншу істоту: вона гине (її Передсмертний хрип спрацює), а ця отримує її Атаку й здоров\'я назавжди.'],
+  ['Пара', /Пара:/, 'Якщо така сама істота вже є на вашому полі — обидві назавжди отримують +1 Атаки й +1 здоров\'я.'],
   ['Відлуння', /Відлунн/, 'Після розіграшу закляття можна зіграти ще раз (за ману) — потім воно йде в Склеп.'],
   ['Чари +N', /Чари/, 'Ваші закляття завдають на N пошкоджень більше.'],
   ['Зграя', /Зграя/, 'Бонус діє, поки поруч є інший ваш Звір.'],
@@ -852,12 +870,14 @@ function cardHelpRows(id) {
   const c = CAT && CAT.cards[id]; if (!c) return '';
   const t = c.text || '', rows = [], seen = new Set();
   const add = (ic, k, h) => { if (!seen.has(k) && h) { seen.add(k); rows.push(`<div class="row">${ic}<div><b>${esc(k)}</b> — ${h}</div></div>`); } };
-  ['Охоронець', 'Ривок', 'Наскок', 'Вампіризм', 'Лють', 'Подвійний удар', 'Шипи', 'Регенерація', 'Відродження', 'Надмір', "Сум'яття"].forEach(k => {
-    if (new RegExp(k).test(t)) add(kwIcon(k), k, HELP[k]); });
+  ['Охоронець', 'Ривок', 'Наскок', 'Вампіризм', 'Лють', 'Подвійний удар', 'Шипи', 'Регенерація', 'Відродження', 'Надмір', "Сум'яття",
+    'Наказ', 'Сусідство', 'Поглинання', 'Пара:'].forEach(k => {
+    const b = k.replace(':', '');
+    if (new RegExp(k).test(t)) add(kwIcon(b), b, HELP[b]); });
   Object.entries(ST_RX).forEach(([k, rx]) => { if (rx.test(t)) {
     const ic = ST_IMG[k] ? `<span class="ic" style="background-image:url('/static/ui/${ST_IMG[k]}.webp')"></span>` : kwIcon(k);
     add(ic, k, HELP[k]); } });
-  TERMS.forEach(([k, rx, h]) => { if (rx.test(t)) add('<span class="ic"></span>', k, h); });
+  TERMS.forEach(([k, rx, h]) => { if (rx.test(t) && !/^(Наказ|Сусідство|Поглинання|Пара)/.test(k)) add('<span class="ic"></span>', k, h); });
   if (c.type === 'relic') add('<span class="ic"></span>', 'Реліквія', 'Кладеться біля бога й діє, поки є Міцність.');
   return rows.join('');
 }
@@ -922,6 +942,10 @@ function guideHtml(tab) {
       ${R('<span class="ic"></span>', 'Відлуння', 'Після розіграшу закляття можна зіграти ще раз (за ману) — потім воно йде в Склеп.')}
       ${R('<span class="ic"></span>', 'Чари +N', 'Ваші закляття завдають на N пошкоджень більше.')}
       ${R('<span class="ic"></span>', 'Зграя', 'Бонус діє, поки поруч є інший ваш Звір.')}
+      ${R(kwIcon('Наказ'), 'Наказ (N)', HELP['Наказ'])}
+      ${R(kwIcon('Сусідство'), 'Сусідство', HELP['Сусідство'])}
+      ${R(kwIcon('Поглинання'), 'Поглинання', HELP['Поглинання'])}
+      ${R(kwIcon('Пара'), 'Пара', HELP['Пара'])}
       ${R('<span class="ic"></span>', 'Склеп', 'Скид: туди йдуть загиблі істоти та зіграні закляття.')}
       ${GODS.includes('Каліксар') ? R('<span class="ic"></span>', 'Борг', HELP['Борг']) + R('<span class="ic"></span>', 'Найм', HELP['Найм']) : ''}`;
   }
@@ -1009,7 +1033,7 @@ function introOnce() {
 }
 
 let COACH = localStorage.getItem('vb_coach') !== '0', coachKey = null;
-const TIP_KEYS = ['mull', 'play', 'attack', 'guard', 'power', 'end', 'wait', 'zoom'];
+const TIP_KEYS = ['mull', 'play', 'attack', 'guard', 'power', 'order', 'end', 'wait', 'zoom'];
 function coachDone(k) { return localStorage.getItem('vb_tip_' + k) === '1'; }
 function coachMark(k) { localStorage.setItem('vb_tip_' + k, '1'); }
 function coachAct(a) {
@@ -1035,6 +1059,7 @@ function coachTip() {
     if (S.opp.board.some(m => (m.kw || []).includes('Охоронець'))) T.push(['guard', '🛡 У суперника є <b>Охоронець</b>. Поки він живий, твої істоти можуть бити тільки його.']);
     T.push(['attack', '⚔️ Твоя істота із <b>зеленою рамкою</b> може бити! Потягни її на ворожу істоту або на портрет ворожого бога вгорі.']);
   }
+  if (me.board.some(m => m.order && m.order.ok)) T.push(['order', '⚑ Істота з <b>червоним значком ⚑</b> може виконати <b>Наказ</b>: торкніться її й натисніть «Наказ». Атака від цього не зникає.']);
   if (me.power.ok) T.push(['power', '🔮 Круглий медальйон біля «Кінець ходу» — <b>сила твого бога</b>. Затисни його, щоб прочитати, що він робить, а натисни — щоб використати.']);
   T.push(['zoom', '👆 Не знаєш, що робить карта? <b>Затисни її пальцем</b> — побачиш велику карту з поясненнями.']);
   return T.find(([k]) => !coachDone(k)) || null;
@@ -1111,7 +1136,9 @@ function minionInfo(uid) {
     return `<div class="row">${ic}<div><b>${esc(x)}</b> — ${HELP[base] || ''}</div></div>`;
   }).join('');
   const own = S.me.board.some(x => x.uid === uid);
-  const btn = own && m.can_attack && m.targets.length ? `<button onclick="closeOv();clickMinion(${uid},true)">Атакувати</button>` : '';
+  const btn = (own && m.order && m.order.ok ? `<button onclick="closeOv();startOrder(${uid})">Наказ</button>` : '') +
+    (own && m.can_attack && m.targets.length ? `<button onclick="closeOv();startAttack(${uid})">Атакувати</button>` : '');
+  if (m.order) rows += `<div class="row">${kwIcon('Наказ')}<div><b>Наказ (${m.order.n})</b> — ${m.order.ok ? 'готовий: торкніться «Наказ».' : m.order.cd > 0 ? 'перезарядка: ще ' + m.order.cd + ' ' + (m.order.cd === 1 ? 'хід' : 'ходи') + '.' : m.order.fresh ? 'з наступного ходу.' : 'недоступний зараз.'} ${HELP['Наказ']}</div></div>`;
   zoom(m.id, btn);
   const ov = $('ov'); ov.querySelector('img.big').classList.add('lp');
   ov.querySelector('.btns').insertAdjacentHTML('beforebegin', `<div class="minfo"><div class="stats">
@@ -1219,25 +1246,38 @@ function clickCard(i, echo) {
   if (rows) { const ov = $('ov'); ov.querySelector('img.big').classList.add('lp');
     ov.querySelector('.btns').insertAdjacentHTML('beforebegin', `<div class="minfo">${rows}</div>`); }
 }
-function playCard(i, echo) {
+function playCard(i, echo, pos) {
   const c = (echo ? S.me.echo : S.me.hand)[i];
   if (c.target && c.targets.length) {
-    startTarget({kind: 'play', i, echo, targets: c.targets},
+    startTarget({kind: 'play', i, echo, pos, targets: c.targets},
+      /Поглин/.test(c.text || '') ? 'Поглинання: оберіть свою істоту' :
       c.target === 'friend' ? 'Виберіть свою істоту' : c.target === 'enemy' ? 'Виберіть ворожу істоту' : 'Виберіть ціль');
-  } else act('play', {i, echo});
+  } else act('play', {i, echo, pos});
 }
 function clickMinion(uid, own) {
   if (window.__lpDone && Date.now() - window.__lpDone < 700) return;   // це було довге натискання — клік ігноруємо
   if (sel) { const t = {kind: 'minion', uid}; if (isTarget(t)) return fire(t); if (!(own && sel.kind === 'attack')) return; }
   const m = findMinion(S, uid);
+  if (own && m.order && m.order.ok) return minionInfo(uid);      // є Наказ: показуємо вибір «Наказ» / «Атакувати»
   if (own && m.can_attack && m.targets.length) {
     if (sel && sel.uid === uid) return cancelTarget();
-    if ((m.kw || []).includes("Сум'яття")) { toast("Сум'яття: б'є випадкову ціль"); return act('attack', {uid, target: m.targets[0]}); }
-    startTarget({kind: 'attack', uid, targets: m.targets}, m.rushing ? 'Атака: лише істоти (Наскок)' : 'Кого атакуємо?');
-    document.getElementById('m' + uid).classList.add('sel');
-    return;
+    return startAttack(uid);
   }
   minionInfo(uid);
+}
+function startAttack(uid) {
+  const m = findMinion(S, uid); if (!m) return;
+  if ((m.kw || []).includes("Сум'яття")) { toast("Сум'яття: б'є випадкову ціль"); return act('attack', {uid, target: m.targets[0]}); }
+  startTarget({kind: 'attack', uid, targets: m.targets}, m.rushing ? 'Атака: лише істоти (Наскок)' : 'Кого атакуємо?');
+  const el = document.getElementById('m' + uid); if (el) el.classList.add('sel');
+}
+function startOrder(uid) {
+  const m = findMinion(S, uid); if (!m || !m.order || !m.order.ok) return;
+  const k = m.order.kind;
+  if (k && m.order.targets.length) {
+    startTarget({kind: 'order', uid, targets: m.order.targets}, k === 'friend' ? 'Наказ: оберіть свою істоту' : k === 'enemy' ? 'Наказ: оберіть ворожу істоту' : 'Наказ: оберіть ціль');
+    const el = document.getElementById('m' + uid); if (el) el.classList.add('sel');
+  } else act('order', {uid});
 }
 function clickHero(seat) {
   if (sel) { const t = {kind: 'hero', seat}; if (isTarget(t)) return fire(t); return; }
@@ -1349,6 +1389,19 @@ function diceOutcome(t, r) {
     const mx = (sx + x) / 2, my = Math.min(sy, y) - Math.abs(x - sx) * .25 - 30;
     $('arrowp').setAttribute('d', `M${sx},${sy} Q${mx},${my} ${x},${y}`);
   }
+  // Сусідство: де в ряду стане істота — за x-координатою пальця відносно міні-карт; тонка золота риска показує місце
+  function insMark(x, st) {
+    let mk = $('insmark');
+    if (!mk) { mk = document.createElement('div'); mk.id = 'insmark'; document.body.appendChild(mk); }
+    const mns = [...document.querySelectorAll('#myboard .mn')];
+    if (x === null || !mns.length) { mk.style.display = 'none'; st.pos = undefined; return; }
+    const rs = mns.map(m => m.getBoundingClientRect());
+    let idx = 0; rs.forEach(r => { if (x > r.left + r.width / 2) idx++; });
+    st.pos = idx;
+    const r0 = rs[Math.min(idx, rs.length - 1)], gap = 7;
+    const lx = idx < rs.length ? r0.left - gap : r0.right + gap;
+    mk.style.cssText = `display:block;left:${lx - 2}px;top:${r0.top - 4}px;height:${r0.height + 8}px`;
+  }
   function targetAt(x, y) {
     const el = document.elementFromPoint(x, y); if (!el) return null;
     const mn = el.closest('.mn'); if (mn) return {kind: 'minion', uid: +mn.dataset.uid};
@@ -1378,6 +1431,7 @@ function diceOutcome(t, r) {
       if (st.kind === 'card') {
         const g = document.createElement('div'); g.className = 'dragghost'; g.innerHTML = st.el.querySelector('img').outerHTML;
         document.body.appendChild(g); st.ghost = g; st.el.classList.add('dragging'); $('game').classList.add('dropzone'); haptic('light');
+        const cc = (st.echo ? S.me.echo : S.me.hand)[st.i]; st.isCreature = !!cc && cc.type === 'creature';
       } else {
         if (st.kind === 'attack') startTarget({kind: 'attack', uid: st.uid, targets: st.m.targets}, st.m.rushing ? 'Атака: лише істоти (Наскок)' : 'Тягніть до цілі');
         else startTarget({kind: 'hero', targets: S.me.hero_targets}, 'Тягніть до цілі');
@@ -1386,7 +1440,9 @@ function diceOutcome(t, r) {
     }
     if (st.kind === 'card') {
       st.ghost.style.left = e.clientX + 'px'; st.ghost.style.top = e.clientY + 'px';
-      st.ghost.classList.toggle('drop', e.clientY < handTop() - 10);
+      const dropOn = e.clientY < handTop() - 10;
+      st.ghost.classList.toggle('drop', dropOn);
+      insMark(dropOn && st.isCreature ? e.clientX : null, st);
     } else arrowTo(e.clientX, e.clientY);
   }, {passive: true});
   function end(e) {
@@ -1394,8 +1450,8 @@ function diceOutcome(t, r) {
     if (!s.active) return;
     window.__dragDone = Date.now();
     if (s.kind === 'card') {
-      s.ghost.remove(); s.el.classList.remove('dragging'); $('game').classList.remove('dropzone');
-      if (e.type === 'pointerup' && e.clientY < handTop() - 10) playCard(s.i, s.echo);
+      s.ghost.remove(); s.el.classList.remove('dragging'); $('game').classList.remove('dropzone'); insMark(null, s);
+      if (e.type === 'pointerup' && e.clientY < handTop() - 10) playCard(s.i, s.echo, s.isCreature ? s.pos : undefined);
     } else {
       $('arrow').classList.remove('on');
       const t = e.type === 'pointerup' ? targetAt(e.clientX, e.clientY) : null;
@@ -1426,6 +1482,7 @@ function ownHarm(s, t) {
   const own = t.kind === 'hero' ? t.seat === S.me.seat : S.me.board.some(m => m.uid === t.uid);
   if (!own) return false;
   if (s.kind === 'power') return S.me.power.target === 'any';
+  if (s.kind === 'order') return (findMinion(S, s.uid) || {order: {}}).order.kind === 'any';
   if (s.kind !== 'play') return false;
   const c = (s.echo ? S.me.echo : S.me.hand)[s.i];
   return !!c && c.target === 'any' && /пошкодж/i.test(c.text || '');
@@ -1433,7 +1490,8 @@ function ownHarm(s, t) {
 function fire(t) {
   if (ownHarm(sel, t) && !confirm(t.kind === 'hero' ? 'Завдати шкоди своєму богові?' : 'Завдати шкоди своїй істоті?')) return;
   const s = sel; cancelTarget();
-  if (s.kind === 'play') act('play', {i: s.i, echo: s.echo, target: t});
+  if (s.kind === 'play') act('play', {i: s.i, echo: s.echo, target: t, pos: s.pos});
+  else if (s.kind === 'order') act('order', {uid: s.uid, target: t});
   else if (s.kind === 'attack') act('attack', {uid: s.uid, target: t});
   else if (s.kind === 'hero') act('hero', {target: t});
   else if (s.kind === 'power') act('power', {target: t});

@@ -471,7 +471,9 @@ async def handle(room, uid, msg, ws):
         if a == 'mulligan':
             m.mulligan(seat, msg.get('idx') or [])
         elif a == 'play':
-            m.play(seat, int(msg['i']), msg.get('target'), echo=bool(msg.get('echo')))
+            m.play(seat, int(msg['i']), msg.get('target'), echo=bool(msg.get('echo')), pos=msg.get('pos'))
+        elif a == 'order':
+            m.order(seat, int(msg['uid']), msg.get('target'))
         elif a == 'attack':
             m.attack(seat, int(msg['uid']), msg.get('target'))
         elif a == 'hero':
