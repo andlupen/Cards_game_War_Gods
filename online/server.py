@@ -14,6 +14,7 @@ import random
 import string
 import hashlib
 import asyncio
+import contextlib
 import sqlite3
 from urllib.parse import parse_qsl, unquote
 
@@ -154,8 +155,27 @@ def get_catalog(lang: str = 'uk'):
 
 
 # ------------------------------------------------------------------ «Літопис» у SQLite
+_SCHEMA_OK = False
+
+
+@contextlib.contextmanager
 def db():
-    con = sqlite3.connect(DB)
+    """`with db() as con:` — комміт (або відкат при помилці) і ОБОВ'ЯЗКОВЕ закриття з'єднання.
+    Голий sqlite3 `with con:` лише коммітить, а не закриває: на Python 3.14 з'єднання накопичувались,
+    і за кілька годин процес упирався в ліміт 1024 відкритих файлів (не відкривались ні база, ні картинки)."""
+    global _SCHEMA_OK
+    con = sqlite3.connect(DB, timeout=10)
+    try:
+        with con:
+            if not _SCHEMA_OK:
+                _schema(con)
+                _SCHEMA_OK = True
+            yield con
+    finally:
+        con.close()
+
+
+def _schema(con):
     con.execute('CREATE TABLE IF NOT EXISTS games(ts REAL, room TEXT, p0 TEXT, p1 TEXT, g0 TEXT, g1 TEXT, winner INTEGER, turns INTEGER)')
     con.execute('CREATE TABLE IF NOT EXISTS profile(uid TEXT PRIMARY KEY, wins INTEGER NOT NULL DEFAULT 0, streak INTEGER NOT NULL DEFAULT 0)')
     con.execute('CREATE TABLE IF NOT EXISTS coll(uid TEXT, card TEXT, why TEXT, ts REAL, opened INTEGER NOT NULL DEFAULT 0)')
@@ -164,7 +184,6 @@ def db():
     con.execute('CREATE TABLE IF NOT EXISTS players(uid TEXT PRIMARY KEY, name TEXT, first_seen REAL, last_seen REAL, visits INTEGER NOT NULL DEFAULT 0)')
     # запрошення друзів: rewarded 0 = чекає першої партії, 1 = скриню видано, 2 = зараховано без скрині (ліміт за день)
     con.execute('CREATE TABLE IF NOT EXISTS referrals(uid TEXT PRIMARY KEY, ref_uid TEXT NOT NULL, ts REAL, rewarded INTEGER NOT NULL DEFAULT 0, rday TEXT)')
-    return con
 
 
 def seen(uid, name):
