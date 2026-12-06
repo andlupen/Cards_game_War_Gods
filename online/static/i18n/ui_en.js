@@ -431,5 +431,6 @@ window.UI = {
  "Знамена Богів": "Banners of the Gods",
  "{n} легендарних": ["{n} legendary", "{n} legendary"],
  "{n} карт": ["{n} card", "{n} cards"],
+ "{n} легендарні": ["{n} legendary", "{n} legendary"],
  "{n} ходів": ["{n} turn", "{n} turns"]
 };

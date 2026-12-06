@@ -23,7 +23,7 @@ def norm(lang):
     l = (lang or '').lower().replace('_', '-').split('-')[0]
     if l in LANGS:
         return l
-    if l in ('be', 'kk', 'ky', 'tg', 'uz', 'hy', 'az', 'tk', 'mo'):
+    if l in ('be', 'kk'):
         return 'ru'
     return 'en' if l else DEFAULT
 

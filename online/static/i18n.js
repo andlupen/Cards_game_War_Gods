@@ -8,7 +8,7 @@
   function norm(l) {
     l = String(l || '').toLowerCase().split(/[-_]/)[0];
     if (LANGS.includes(l)) return l;
-    if (['be', 'kk', 'ky', 'tg', 'uz', 'hy', 'az', 'tk', 'mo'].includes(l)) return 'ru';
+    if (['be', 'kk'].includes(l)) return 'ru';
     return l ? 'en' : 'uk';
   }
   function detect() {

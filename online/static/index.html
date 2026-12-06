@@ -819,7 +819,7 @@ function toggleReward(id, fromInfo) {
   if (j >= 0) deck.rewards.splice(j, 1);
   else {
     const leg = deck.rewards.filter(x => CAT.cards[x].rarity === 'Л').length, oth = deck.rewards.length - leg;
-    if (CAT.cards[id].rarity === 'Л' ? leg >= DK().leg : oth >= DK().other) { toast(t('У колоді: до {a} нагород і {b} (★★)', {a: DK().other, b: tn(['{n} легендарну', '{n} легендарні', '{n} легендарних'], DK().leg)})); return; }
+    if (CAT.cards[id].rarity === 'Л' ? leg >= DK().leg : oth >= DK().other) { toast(t('У колоді: до {a} нагород і {b} (★★)', {a: DK().other, b: tn(['{n} легендарна', '{n} легендарні', '{n} легендарні'], DK().leg)})); return; }
     deck.rewards.push(id);
   }
   deck.aside = []; renderLobby(); haptic();
@@ -959,7 +959,7 @@ const GUIDE_TABS = ['Основи', 'Хід', 'Бій', 'Вміння', 'Бог�
 function guideHtml(tab) {
   const R = (ic, nm, d) => `<div class="row">${ic}<div><b>${nm}</b> — ${d}</div></div>`;
   const stIc = n => `<span class="ic" style="background-image:url('/static/ui/${n}.webp')"></span>`;
-  const LEGS = ['{n} легендарну', '{n} легендарні', '{n} легендарних'];
+  const LEGS = ['{n} легендарні', '{n} легендарні', '{n} легендарні'];       // у правилах — завжди «легендарні» (як було)
   if (tab === 'Основи') return `
     <h3>${t('Мета')}</h3><p>${t("Ви — один із богів. Здоров'я кожного бога — <b>{n}</b>. Хто першим доведе здоров'я суперника до 0, той переміг.", {n: DK().hp || 25})}</p>
     <h3>${t('Колода')}</h3><ul>${DK().packs === 3 ? `<li>${t('Оберіть <b>одного бога</b> і <b>три знамена</b>: усі три свого бога або два свого + одне нейтральне (Найманці, Механізми, Мандрівні Маги, Чудовиська).')}</li>
@@ -1647,7 +1647,7 @@ function fgCan(id) {   // чи можна додати ще одну; інакш
   if (fgIsRew(id)) {
     if (fgCount(id)) return t('Нагороду можна взяти лише один раз');
     const leg = fg.cards.filter(x => fgIsRew(x) && CAT.cards[x].rarity === 'Л').length, oth = fg.cards.filter(fgIsRew).length - leg;
-    if (CAT.cards[id].rarity === 'Л' ? leg >= DK().leg : oth >= DK().other) return t('У колоді: до {a} нагород і {b} (★★)', {a: DK().other, b: tn(['{n} легендарну', '{n} легендарні', '{n} легендарних'], DK().leg)});
+    if (CAT.cards[id].rarity === 'Л' ? leg >= DK().leg : oth >= DK().other) return t('У колоді: до {a} нагород і {b} (★★)', {a: DK().other, b: tn(['{n} легендарна', '{n} легендарні', '{n} легендарні'], DK().leg)});
   } else if (fgCount(id) >= fgMax(id)) return fgMax(id) > 1 ? t('Не більше {n} однакових карт', {n: fgMax(id)}) : t('Цієї карти в грі лише одна');
   if (fgIsNeu(id) && fg.cards.filter(fgIsNeu).length >= F.max_neu) return t('Нейтральних карт — не більше {n}', {n: F.max_neu});
   return '';
@@ -1708,7 +1708,7 @@ function forgeBuilder() {
   let ids = fg.tab === 'own' ? Object.keys(p.own) : fg.tab === 'neu' ? Object.keys(p.neu) : rew;
   ids = ids.filter(id => { const c = CAT.cards[id].cost; return fg.cost === null || (fg.cost === 1 ? c <= 1 : fg.cost === 6 ? c >= 6 : c === fg.cost); })
     .sort((a, b) => CAT.cards[a].cost - CAT.cards[b].cost || CAT.cards[a].name.localeCompare(CAT.cards[b].name, LANG));
-  if (fg.tab === 'rew') h += `<div class="mute" style="margin-bottom:6px">${t('Нагороди зі Скарбниці: до {a} і {b} (★★). Затисніть карту, щоб прочитати.', {a: DK().other, b: tn(['{n} легендарну', '{n} легендарні', '{n} легендарних'], DK().leg)})}</div>`;
+  if (fg.tab === 'rew') h += `<div class="mute" style="margin-bottom:6px">${t('Нагороди зі Скарбниці: до {a} і {b} (★★). Затисніть карту, щоб прочитати.', {a: DK().other, b: tn(['{n} легендарна', '{n} легендарні', '{n} легендарні'], DK().leg)})}</div>`;
   h += '<div class="grid cardgrid fggrid">';
   ids.forEach(id => { const n = fgCount(id), mxc = fgIsRew(id) ? 1 : fgMax(id), blocked = !!fgCan(id);
     h += `<div class="fgc ${n ? 'in' : ''} ${blocked && !n ? 'off' : ''}"><img class="fg ${fgIsRew(id) ? 'rw' : ''}" data-id="${id}" src="${img(id)}" loading="lazy" onclick="fgAdd('${id}')"><span class="fgn">${n}/${mxc}</span></div>`; });

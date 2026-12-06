@@ -141,43 +141,67 @@ def t_ui_no_literals():
     s = open(K.HTML, encoding='utf-8').read()
     a = s.index('<script>', s.index('id="coachtx"'))
     js = s[a:]
-    bad = []
+    bad, adm = [], False
+    # канонічні українські ідентифікатори (рарність, бог, вміння) і навмисно українська адмін-панель — не показуються як є
+    CANON = set(K.EXTRA) | {'Л', 'Р', 'Гість', 'Основи', 'Хід', 'Бій', 'Вміння', 'Боги', 'Керування'}
+    canon = re.compile(r"rarity === '[ЛР]'|'Нейтральні'|adminPanel\(\)|TERMS\.forEach|dev=Гість|\"Сум'яття\"|\['[^']+', ,|'Реліквія'|LEGS = |\['Клич'|М2-02|EMOTES = |kwIcon\('|includes\(\"Сум'яття\"\)|HELP\['|\[k, rx, h\]|GUIDE_TABS|тощо")
     for n, line in enumerate(js.split('\n'), 1):
-        if line.lstrip().startswith('//'):
+        if 'async function adminPanel' in line:
+            adm = True
+        elif line.startswith('function guide('):
+            adm = False
+        if adm or line.lstrip().startswith('//'):
             continue
-        # вирізати t('…'), t("…"), коментарі, адмін-панель
+        # вирізати t('…'), t("…"), tn([…]), коментарі
         l = re.sub(r"(?<![\w$.])t\(\s*('(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\")", '', line)
-        l = re.sub(r'//.*$', '', l)
-        if CYR.search(l) and re.search(r'>[^<>]*[А-Яа-яІіЇїЄє][^<>]*<|toast\(|textContent\s*=|innerHTML\s*=\s*[\'"`][^`]*[А-Яа-я]', l):
-            bad.append(n)
-    check('index.html: немає непереданих через t() українських повідомлень', len(bad) <= 40, str(bad[:30]))
+        l = re.sub(r"(?<![\w$.])tn\(\s*\[[^\]]*\]", '', l)
+        l = re.sub(r'\s//.*$', '', l)
+        l = re.sub(r"""(['"])([^'"\n]*)\1""", lambda m: '' if m.group(2).rstrip(':') in CANON else m.group(0), l)   # 'Охоронець', 'Л', …
+        l = re.sub(r"/[^/\n *][^/\n]*[А-Яа-яІіЇїЄє][^/\n]*/[gimsu]*", '', l)                                          # регулярні вирази з кирилицею
+        if CYR.search(l) and not canon.search(l):
+            bad.append((n, l.strip()[:90]))
+    check('index.html: немає непереданих через t() українських рядків', not bad, str(bad[:6]))
 
 
 def t_server_messages():
-    src = ''
-    for f in glob.glob('online/*.py'):
-        src += open(f, encoding='utf-8').read() + '\n'
-    lits = sorted(set(re.findall(r"raise ValueError\(\s*'((?:[^'\\\n]|\\.)+)'\s*\)", src)))
-    lits = [x.replace("\\'", "'") for x in lits if CYR.search(x)]
-    check('сервер: літеральних ValueError знайдено', len(lits) > 20, str(len(lits)))
+    """Усі тексти ValueError (літерали й f-рядки; engine.py, game_core.py, server.py, forge.py…) мають переклад без кирилиці."""
+    lits = set()
+    for f in glob.glob('online/*.py') + ['engine.py']:
+        for line in open(f, encoding='utf-8').read().split('\n'):
+            if 'raise ValueError(' not in line:
+                continue
+            for m in re.finditer(r"""(f?)(?:'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)")""", line.split('raise ValueError(', 1)[1]):
+                txt = m.group(2) if m.group(2) is not None else m.group(3)
+                if not CYR.search(txt):
+                    continue
+                if m.group(1):
+                    txt = re.sub(r"\{'і' if[^}]*\}", 'і', txt)
+                    txt = re.sub(r'\{[^}]*\}', '2', txt)
+                lits.add(txt.replace("\\'", "'"))
+    check('сервер: тексти ValueError знайдено', len(lits) > 35, str(len(lits)))
     for lang in ('en', 'ru'):
-        miss = [x for x in lits if R.tr_msg(lang, x) == x]
-        check(f'сервер {lang}: усі літеральні помилки перекладаються ({len(lits)})', not miss, str(miss[:6]))
+        bad = []
+        for x in sorted(lits):
+            tl = R.tr_msg(lang, x)
+            if tl == x or (CYR.search(tl) if lang == 'en' else UKR.search(tl)):
+                bad.append((x, tl))
+        check(f'сервер {lang}: усі помилки рушія/сервера/Кузні перекладаються ({len(lits)})', not bad, str(bad[:5]))
 
 
 def t_quests():
     import quests as Q
     for lang in ('en', 'ru'):
-        bad = []
-        for g in C.GODS:
-            for kind in ('god', 'win', 'play', 'bot', 'streak'):
-                try:
-                    t = R.quest_title(lang, kind, g)
-                except Exception:
-                    continue
-                if t and (CYR.search(t) if lang == 'en' else UKR.search(t)):
-                    bad.append((kind, g, t))
-        check(f'завдання {lang}: назви перекладені', not bad, str(bad[:3]))
+        bad, n = [], 0
+        for qid in Q.POOL:
+            for arg in (list(C.GODS) if qid == 'god' else ['']):
+                n += 1
+                t = R.quest_title(lang, qid, arg)
+                if not t or (CYR.search(t) if lang == 'en' else UKR.search(t)):
+                    bad.append((qid, arg, t))
+        check(f'завдання {lang}: усі назви з пулу ({len(Q.POOL)}) перекладені', not bad and n >= len(Q.POOL), str(bad[:3]))
+
+
+LABELS = set()      # усі стани й вміння, що траплялись на полі (для перевірки словників)
 
 
 def play_games(n, names=('Alice', 'Bob')):
@@ -203,6 +227,9 @@ def play_games(n, names=('Alice', 'Bob')):
         while m.phase == 'play' and steps < 1500:
             steps += 1
             s = m.active_seat(); v = m.view(s); me = v['me']
+            for side in ('me', 'opp'):
+                for mn in v[side]['board']:
+                    LABELS.update(mn['status']); LABELS.update(mn.get('kw', []))
             acts = [('play', c) for c in me['hand'] if c['playable']] + [('attack', x) for x in me['board'] if x['can_attack'] and x['targets']]
             if m.power_info(m.P(s))['ok']:
                 acts.append(('power', None))
@@ -273,6 +300,16 @@ def t_log_lines():
     for lang in ('en', 'ru'):
         miss = [e for e in errs if R.tr_msg(lang, e) == e]
         check(f'відхилені дії {lang}: тексти перекладаються ({len(errs)})', not miss, str(miss[:4]))
+
+
+def t_status_labels():
+    play_games(25)
+    bases = {re.sub(r'\s+[\d+/\-]+$', '', x) for x in LABELS if not x.startswith('+')}
+    check('стани/вміння: знайдено в партіях', len(bases) >= 15, str(sorted(bases)))
+    for lang in ('en', 'ru'):
+        d = ui_dict(lang)
+        miss = sorted(b for b in bases if b not in d)
+        check(f'стани/вміння {lang}: усі {len(bases)} назв є у словнику', not miss, str(miss))
 
 
 def t_view_localized():
