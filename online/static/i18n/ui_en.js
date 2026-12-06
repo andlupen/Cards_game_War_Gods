@@ -1,6 +1,7 @@
 // Інтерфейс «Знамен Богів»: словник English. Ключ — українська фраза з t('…'); у множині — третя українська форма, значення — масив форм.
 // Перевіряється tests/test_i18n.py: усі ключі з index.html мають бути тут.
 window.UI = {
+ "Нагороди додано в колоду: {n}": "Rewards added to the deck: {n}",
  "Правила": "Rules",
  "Навчання": "Tutorial",
  "Ідеї": "Ideas",
@@ -84,7 +85,7 @@ window.UI = {
  "Обидва свого бога або одне свого + одне нейтральне.": "Both of your god's, or one of your god's + one neutral.",
  "нейтральне": "neutral",
  "3. Нагороди зі Скарбниці": "3. Treasury rewards",
- "Затисніть карту, щоб прочитати її з поясненнями. Додайте до {a} нагород і {b} (★★) — замість кожної відкладете одну карту знамен ({c} вибрано).": "Press and hold a card to read it with explanations. Add up to {a} rewards and {b} (★★) — each one replaces one banner card ({c} chosen).",
+ "Найкращі нагороди вже в колоді. Торкніться карти, щоб прибрати чи додати, затисніть — щоб прочитати. До {a} нагород і {b} (★★), замість кожної відкладається одна карта знамен ({c} вибрано).": "Your best rewards are already in the deck. Tap a card to remove or add it, hold to read it. Up to {a} rewards and {b} (★★); each one replaces a banner card ({c} selected).",
  "Відкладіть": "Set aside",
  "Торкніться карт, які не братимете ({a}/{b}). Можна не вибирати — тоді навмання.": "Tap the cards you won't take ({a}/{b}). You can skip this — they will be chosen at random.",
  "Не вийшло — оберіть самі": "Didn't work — choose yourself",

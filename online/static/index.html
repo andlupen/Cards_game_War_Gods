@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Знамена Богів</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="/static/i18n.js?v=5"></script><!-- ?v= — як V в i18n.js: міняти разом, інакше телефон візьме старий файл з кешу -->
+<script src="/static/i18n.js?v=6"></script><!-- ?v= — як V в i18n.js: міняти разом, інакше телефон візьме старий файл з кешу -->
 <style>
 @font-face{font-family:'Philosopher';src:url('/static/fonts/Philosopher-Regular.woff') format('woff');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Philosopher';src:url('/static/fonts/Philosopher-Bold.woff') format('woff');font-weight:600 900;font-style:normal;font-display:swap}
@@ -823,9 +823,10 @@ function deckBuilder() {
   }
   if (deck.god && deck.packs.length === DK().packs) {
     const mine = ((PROF && PROF.coll) || []).filter(id => CAT.cards[id] && (CAT.cards[id].god === deck.god || CAT.cards[id].god === 'Нейтральні'));
+    if (!deck.rwAuto) { deck.rwAuto = true; deck.rewards = pickRewards(bestRewards(deck.god)); deck.aside = []; }   // нагороди стають у колоду самі; прибрати — торкнутися
     deck.rewards = deck.rewards.filter(id => mine.includes(id));
     if (mine.length) {
-      h += `<h2>${t('3. Нагороди зі Скарбниці')}</h2><div class="mute" style="margin-bottom:6px">${t('Затисніть карту, щоб прочитати її з поясненнями. Додайте до {a} нагород і {b} (★★) — замість кожної відкладете одну карту знамен ({c} вибрано).', {a: DK().other, b: tn(['{n} легендарну', '{n} легендарні', '{n} легендарних'], DK().leg), c: deck.rewards.length})}</div><div class="grid cardgrid">`;
+      h += `<h2>${t('3. Нагороди зі Скарбниці')}</h2><div class="mute" style="margin-bottom:6px">${t('Найкращі нагороди вже в колоді. Торкніться карти, щоб прибрати чи додати, затисніть — щоб прочитати. До {a} нагород і {b} (★★), замість кожної відкладається одна карта знамен ({c} вибрано).', {a: DK().other, b: tn(['{n} легендарну', '{n} легендарні', '{n} легендарних'], DK().leg), c: deck.rewards.length})}</div><div class="grid cardgrid">`;
       mine.forEach(id => h += `<img src="${img(id)}" class="rw ${deck.rewards.includes(id) ? 'on' : ''}" data-id="${id}" onclick="toggleReward('${id}')" loading="lazy">`);
       h += '</div>';
     }
@@ -836,6 +837,19 @@ function deckBuilder() {
     h += '</div>'; }
   }
   return h;
+}
+// найкращі нагороди гравця для бога: спершу свого бога, далі легендарні → рідкісні → звичайні, дорожчі вище; у межах лімітів колоди
+function bestRewards(god, skip) {
+  const rk = r => r === 'Л' ? 0 : r === 'Р' ? 1 : 2;      // легендарна, рідкісна, звичайна
+  const mine = ((PROF && PROF.coll) || []).filter((id, i, a) => a.indexOf(id) === i && CAT.cards[id] && (CAT.cards[id].god === god || CAT.cards[id].god === 'Нейтральні') && !(skip && skip.has(id)));
+  mine.sort((a, b) => { const x = CAT.cards[a], y = CAT.cards[b];
+    return (x.god === 'Нейтральні') - (y.god === 'Нейтральні') || rk(x.rarity) - rk(y.rarity) || y.cost - x.cost; });
+  return mine;
+}
+function pickRewards(list, leg0, oth0) {
+  let leg = leg0 || 0, oth = oth0 || 0; const out = [];
+  list.forEach(id => { if (CAT.cards[id].rarity === 'Л') { if (leg < DK().leg) { out.push(id); leg++; } } else if (oth < DK().other) { out.push(id); oth++; } });
+  return out;
 }
 function randomDeck() {
   const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -1737,9 +1751,32 @@ function fgRemove(id, fromInfo) {
   const i = fg.cards.lastIndexOf(id); if (i < 0) return;
   fg.cards.splice(i, 1); fgSave(); renderLobby(); haptic();
 }
+// Кузня: нові нагороди (яких ще не пропонували для цього бога) самі стають у колоду; прибрані вручну — не повертаються
+function fgAutoRewards() {
+  if (!fg.god || !PROF) return;
+  const key = 'vb_forge_rw_' + fg.god;
+  let seen; try { seen = new Set(JSON.parse(localStorage.getItem(key) || '[]')); } catch (e) { seen = new Set(); }
+  const fresh = bestRewards(fg.god, seen).filter(id => !fg.cards.includes(id));
+  if (!fresh.length) return;
+  let added = 0;
+  fresh.forEach(id => {
+    seen.add(id);
+    if (fg.cards.length >= CAT.forge.size) {     // колода повна: нагорода замінює найдешевшу другу копію карти знамен
+      const dup = fg.cards.filter(x => !fgIsRew(x) && fgCount(x) > 1).sort((a, b) => CAT.cards[a].cost - CAT.cards[b].cost)[0];
+      if (!dup) return;
+      const saved = fg.cards.slice(); fg.cards.splice(fg.cards.lastIndexOf(dup), 1);
+      if (fgCan(id)) { fg.cards = saved; return; }
+    } else if (fgCan(id)) return;
+    fg.cards.push(id); added++;
+  });
+  try { localStorage.setItem(key, JSON.stringify([...seen])); } catch (e) {}
+  if (added) { fgSave(); setTimeout(() => toastOk(t('Нагороди додано в колоду: {n}', {n: added})), 300); }
+}
 function fgClear() { fg.cards = []; fgSave(); renderLobby(); }
 function fgAuto() {
   if (!fg.god) { toast(t('Спершу оберіть бога')); return; }
+  const have = fg.cards.filter(fgIsRew), leg = have.filter(x => CAT.cards[x].rarity === 'Л').length;      // «зібрати за мене» — з найкращими нагородами
+  pickRewards(bestRewards(fg.god, new Set(have)), leg, have.length - leg).forEach(id => { if (!fgCan(id)) fg.cards.push(id); });
   sendm({t: 'forgeauto', god: fg.god, cards: fg.cards});
 }
 function fgReady() { sendm({t: 'deck', mode: 'forge', god: fg.god, cards: fg.cards}); haptic('medium'); }
@@ -1756,6 +1793,7 @@ function forgeInfo(id) {   // довге натискання: велика ка
   haptic('medium');
 }
 function forgeBuilder() {
+  fgAutoRewards();
   const F = CAT.forge;
   let h = `<button class="ghost" style="width:100%;margin:4px 0" onclick="fgAuto()">🎲 ${t('Зібрати за мене')}</button>`;
   h += `<h2>${t('1. Оберіть бога')}</h2><div class="grid gods" style="grid-template-columns:repeat(${GODS.length},1fr)">`;
