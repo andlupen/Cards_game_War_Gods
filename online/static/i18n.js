@@ -2,7 +2,7 @@
 // Словники ru/en лежать у /static/i18n/ui_<lang>.js (window.UI = {ключ: переклад}); завантажуються синхронно до основного скрипта.
 // Множина: tn(['…карту','…карти','…карт'], n) — три українські форми; у словнику ключ — третя форма, значення — масив форм мови.
 (function () {
-  const LANGS = ['uk', 'ru', 'en'], V = 2;     // V — збільшуйте після зміни словників (обхід кешу)
+  const LANGS = ['uk', 'ru', 'en'], V = 3;     // V — збільшуйте після зміни словників (обхід кешу)
   const tg = window.Telegram && Telegram.WebApp;
   // uk → uk; ru, be, kk → ru; решта → en (Telegram language_code; поза Telegram — мова браузера)
   function norm(l) {
@@ -54,6 +54,7 @@
   };
   // перемикач мови (лобі й меню ☰)
   window.langBar = () => '<div class="langbar">' + LANGS.map(l => `<button class="${l === LANG ? '' : 'ghost'}" onclick="setLang('${l}')">${{uk: 'Українська', ru: 'Русский', en: 'English'}[l]}</button>`).join('') + '</div>';
+  window.LANG_SHORT = {uk: 'УКР', ru: 'РУС', en: 'ENG'}[LANG];     // підпис кнопки мови в лобі
   window.i18nQuery = () => 'lang=' + LANG;
   // рядок для JS у HTML-атрибуті onclick="…": в одинарних лапках, зі зведеними символами
   window.jsq = s => "'" + String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;') + "'";
