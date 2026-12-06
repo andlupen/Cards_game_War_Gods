@@ -287,6 +287,7 @@ body:has(#ov.on) #coach{display:none}
 @keyframes coachin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .coachline{background:#14204acc;border:1px solid #c9a24a88;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:14px;line-height:1.4;color:#fff}
 .coachline b{color:#f3d37a}
+.coachline .x{float:right;margin:-6px -6px 0 6px;width:30px;height:30px;padding:0;border:0;background:none;color:#f3d37a;font-size:18px;line-height:30px;cursor:pointer;box-shadow:none}
 .fb textarea{width:100%;min-height:120px;resize:vertical;background:#0006;color:var(--txt);border:1px solid #c9a24a88;border-radius:10px;padding:8px;font:inherit;font-size:15px;box-sizing:border-box}
 .fb .kinds{display:flex;gap:6px;margin:6px 0 8px}.fb .kinds button{flex:1;padding:8px 4px;font-size:13px}
 .fb .cnt{text-align:right;font-size:12px;color:var(--mute)}
@@ -796,7 +797,7 @@ function newbieHint() {
 }
 function deckBuilder() {
   let h = '';
-  if (COACH && !deck.god && newbieHint()) h += `<div class="coachline">💡 <b>${t('Новачок?')}</b> ${t("Натисни «🎲 Обери за мене» — колода збереться сама. Потім «Готово» і «🤖 Грати з комп'ютером», щоб спокійно навчитись.")}</div>`;
+  if (COACH && !deck.god && newbieHint()) h += `<div class="coachline"><button class="x" onclick="NEWBIE_HINT=false;renderLobby()" aria-label="${esc(t('Закрити'))}">✕</button>💡 <b>${t('Новачок?')}</b> ${t("Натисни «🎲 Обери за мене» — колода збереться сама. Потім «Готово» і «🤖 Грати з комп'ютером», щоб спокійно навчитись.")}</div>`;
   h += `<button class="ghost" style="width:100%;margin:4px 0" onclick="randomDeck()">🎲 ${t('Обери за мене')}</button>`;
   h += `<h2>${t('1. Оберіть бога')}</h2><div class="grid gods" style="grid-template-columns:repeat(${GODS.length},1fr)">`;
   GODS.forEach(g => {
