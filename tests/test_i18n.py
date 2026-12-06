@@ -226,8 +226,37 @@ def play_games(n, names=('Alice', 'Bob')):
     return logs, errs
 
 
+def bot_games(n):
+    """Партії, де обидва боки грає ШІ комп'ютера (sim.py): його рядки журналу відрізняються від рушія."""
+    import itertools
+    decks = [(g, list(c)) for g in C.GODS for c in itertools.combinations(GC.packs_of(g) + GC.neutral_packs(), GC.DECK['packs']) if GC.deck_ok(g, list(c))]
+    logs = []
+    for k in range(n):
+        rng = random.Random(100 + k)
+        while True:
+            (g1, p1), (g2, p2) = rng.sample(decks, 2)
+            if g1 != g2 and not set(p1) & set(p2):
+                break
+        m = GC.Match(["Комп'ютер", 'Bob'], [g1, g2], [rng.sample(GC.deck_cards(p1), GC.DECK_SIZE), rng.sample(GC.deck_cards(p2), GC.DECK_SIZE)], seed=k)
+        m.bot_mulligan(0); m.bot_mulligan(1)
+        steps = 0
+        while m.phase == 'play' and steps < 400:
+            steps += 1
+            s = m.active_seat()
+            for st in range(m.BOT_STAGES):
+                if m.phase != 'play':
+                    break
+                try:
+                    m.bot_step(s, st)
+                except Exception:
+                    break
+        logs += m.view(0)['log']
+    return logs
+
+
 def t_log_lines():
     logs, errs = play_games(25)
+    logs += bot_games(12)
     uniq = sorted(set(re.sub(r'\d+', '#', l) for l in logs))
     check('журнал: зібрано рядків', len(logs) > 500, str(len(logs)))
     for lang in ('en', 'ru'):
