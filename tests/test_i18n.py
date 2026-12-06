@@ -358,6 +358,16 @@ def t_fonts():
             check(f'шрифт {fn}: покриває назви карт {lang}', not miss, ''.join(miss))
 
 
+def t_cache_version():
+    """i18n.js підключається з ?v=N; N має дорівнювати V у самому i18n.js — інакше телефони беруть старий файл з кешу."""
+    import re
+    js = open(os.path.join(ROOT, 'online/static/i18n.js'), encoding='utf-8').read()
+    html = open(os.path.join(ROOT, 'online/static/index.html'), encoding='utf-8').read()
+    v = re.search(r', V = (\d+)', js).group(1)
+    q = re.search(r'i18n\.js\?v=(\d+)', html).group(1)
+    check('кеш: i18n.js?v= в index.html дорівнює V в i18n.js', v == q, f'V={v}, ?v={q}')
+
+
 for n, f in list(globals().items()):
     if n.startswith('t_') and callable(f):
         try:
