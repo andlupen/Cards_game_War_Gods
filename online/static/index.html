@@ -598,7 +598,7 @@ function renderLobby() {
   if (mine && mine.ready) b += `<button class="ghost" onclick="sendm({t:'undeck'})">Змінити колоду</button>`;
   else b += `<button id="readybtn" onclick="ready()" ${deck.god && deck.packs.length === DK().packs ? '' : 'disabled'}>Готово</button>`;
   $('lobbybar').innerHTML = b;
-  if (!localStorage.getItem('vb_intro') && !$('ov').dataset.kind) intro(0);
+  introOnce();
 }
 function profHtml() {
   if (!PROF) return '';
@@ -988,7 +988,25 @@ function learn() {   // заново: слайди + підказки під ч�
   TIP_KEYS.forEach(k => localStorage.removeItem('vb_tip_' + k));
   intro(0); coach();
 }
-function introDone() { localStorage.setItem('vb_intro', '1'); closeOv(); }
+function introDone() {
+  localStorage.setItem('vb_intro', '1');
+  try { tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9') && tg.CloudStorage.setItem('vb_intro', '1'); } catch (e) {}   // пам'ятаємо в акаунті Telegram — на інших пристроях не покажемо вдруге
+  closeOv();
+}
+// навчання само відкривається один раз — кожному, хто ще його не бачив; далі — кнопкою «🎓 Пройти навчання»
+let introAsked = false;
+function introOnce() {
+  if (introAsked || localStorage.getItem('vb_intro')) return;
+  introAsked = true;
+  const go = () => { if (!$('ov').dataset.kind) intro(0); };
+  const cs = tg && tg.CloudStorage;
+  if (!cs || !tg.isVersionAtLeast || !tg.isVersionAtLeast('6.9')) return go();
+  let done = false; const t = setTimeout(() => { if (!done) { done = true; go(); } }, 1500);
+  try {
+    cs.getItem('vb_intro', (err, v) => { if (done) return; done = true; clearTimeout(t);
+      if (v === '1') localStorage.setItem('vb_intro', '1'); else go(); });
+  } catch (e) { done = true; clearTimeout(t); go(); }
+}
 
 let COACH = localStorage.getItem('vb_coach') !== '0', coachKey = null;
 const TIP_KEYS = ['mull', 'play', 'attack', 'guard', 'power', 'end', 'wait', 'zoom'];
