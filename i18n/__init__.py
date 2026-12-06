@@ -4,7 +4,7 @@
 Правило: рушій, дані гри й БД лишаються українськими (uk — «канонічна» мова). Перекладаємо лише на межі виводу:
   * картки (design/design2/god_card/back_card): i18n.set_lang('en') перед рендером;
   * сервер: i18n.localize_view(...), i18n.tr_error(...), i18n.log_line(...) — для кожного гравця за його мовою;
-  * клієнт: online/static/i18n/ui_<lang>.json (ключ — українська фраза).
+  * клієнт: online/static/i18n.js + i18n/ui_<lang>.js (ключ — українська фраза; ключі збирає i18n/ui_keys.py).
 Дані карт: i18n/cards_<lang>.json (id → name/text), збираються з i18n/src/*.txt скриптом build_json.py.
 """
 import json

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Знамена Богів</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="/static/i18n.js?v=1"></script>
 <style>
 @font-face{font-family:'Philosopher';src:url('/static/fonts/Philosopher-Regular.woff') format('woff');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Philosopher';src:url('/static/fonts/Philosopher-Bold.woff') format('woff');font-weight:600 900;font-style:normal;font-display:swap}
@@ -40,6 +41,7 @@ h2{color:var(--gold);font-size:16px;margin:10px 0 6px}
   border:2px solid var(--gold2);box-shadow:0 0 0 2px #0b0e1c,0 0 8px #000;background:#121a33}
 .pack.sel .pk{border-color:var(--gold);box-shadow:0 0 0 2px #0b0e1c,0 0 10px #f3d27a99}
 .pack.sel{filter:drop-shadow(0 0 8px #f3d27a)}
+.langbar{display:flex;gap:6px;margin:8px 0}.langbar button{flex:1;padding:8px 4px;font-size:13px}
 .pack.sel::after{content:"✓";position:absolute;right:4px;top:50%;transform:translateY(-50%);color:var(--gold);font-size:22px;font-weight:900}
 .pack.off{opacity:.35}
 .pack b{color:var(--gold)}
@@ -407,11 +409,11 @@ body:has(#ov.on) #coach{display:none}
 <div class="toast" id="toast"></div>
 
 <!-- Підключення -->
-<div class="screen on" id="s-load"><h1>ЗНАМЕНА БОГІВ</h1><p class="mute" style="text-align:center" id="loadmsg">З'єднання…</p></div>
+<div class="screen on" id="s-load"><h1 data-i18n="ЗНАМЕНА БОГІВ">ЗНАМЕНА БОГІВ</h1><p class="mute" style="text-align:center" id="loadmsg" data-i18n="З'єднання…">З'єднання…</p></div>
 
 <!-- Лобі + вибір колоди -->
 <div class="screen" id="s-lobby">
-  <h1>ЗНАМЕНА БОГІВ</h1>
+  <h1 data-i18n="ЗНАМЕНА БОГІВ">ЗНАМЕНА БОГІВ</h1>
   <div class="scroll" id="lobbybody"></div>
   <div class="bar" id="lobbybar"></div>
 </div>
@@ -423,21 +425,21 @@ body:has(#ov.on) #coach{display:none}
   <div class="mid"><span id="turninfo" class="turn"></span>
     <span class="midline"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".5" stop-color="#d9b25a"/><stop offset="1" stop-color="#8a6420"/></linearGradient></defs>
       <path fill="url(#sg)" d="M20 1l3.2 13.3L36 8l-6.3 12.8L39 20l-9.3 3.2L36 32l-12.8-6.3L20 39l-3.2-13.3L4 32l6.3-8.8L1 20l9.3-3.2L4 8l12.8 6.3z"/><circle cx="20" cy="20" r="4.2" fill="#3a2a0c" stroke="#f3d27a" stroke-width="1.4"/></svg></span>
-    <span class="midbtns"><button class="mbtn ico" onclick="toggleLog()" aria-label="Хроніка" title="Хроніка"><svg viewBox="0 0 24 24"><path d="M6 3h11a3 3 0 0 1 3 3v1h-3v11a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-1h3V6a3 3 0 0 1 1-3zm1.5 1.6A1.6 1.6 0 0 0 7 6v12h7.5V6c0-.6.2-1 .4-1.4zM17 4.6c-.6 0-1 .5-1 1.4v.4h2.4V6c0-.8-.6-1.4-1.4-1.4zM8.5 8h5v1.4h-5zm0 3h5v1.4h-5zm0 3h4v1.4h-4z"/></svg></button><button class="mbtn" onclick="emoPop()" aria-label="Емоції" title="Емоції">💬</button><button class="mbtn" onclick="menu()" aria-label="Меню">☰</button></span></div>
+    <span class="midbtns"><button class="mbtn ico" onclick="toggleLog()" data-i18n-aria="Хроніка" data-i18n-title="Хроніка" aria-label="Хроніка" title="Хроніка"><svg viewBox="0 0 24 24"><path d="M6 3h11a3 3 0 0 1 3 3v1h-3v11a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-1h3V6a3 3 0 0 1 1-3zm1.5 1.6A1.6 1.6 0 0 0 7 6v12h7.5V6c0-.6.2-1 .4-1.4zM17 4.6c-.6 0-1 .5-1 1.4v.4h2.4V6c0-.8-.6-1.4-1.4-1.4zM8.5 8h5v1.4h-5zm0 3h5v1.4h-5zm0 3h4v1.4h-4z"/></svg></button><button class="mbtn" onclick="emoPop()" data-i18n-aria="Емоції" data-i18n-title="Емоції" aria-label="Емоції" title="Емоції">💬</button><button class="mbtn" onclick="menu()" data-i18n-aria="Меню" aria-label="Меню">☰</button></span></div>
   <div class="board" id="myboard"></div>
   <div class="hero" id="me"></div>
   <div class="hand" id="hand"></div>
 </div>
 
-<div class="banner" id="banner"><span id="bannertxt">Виберіть ціль</span></div>
-<button class="ghost cancel" id="cancelbtn" onclick="cancelTarget()">Скасувати</button>
-<div id="coach"><span class="tx" id="coachtx"></span><button class="ghost" onclick="coachOk()">Зрозуміло</button></div>
+<div class="banner" id="banner"><span id="bannertxt" data-i18n="Виберіть ціль">Виберіть ціль</span></div>
+<button class="ghost cancel" id="cancelbtn" onclick="cancelTarget()" data-i18n="Скасувати">Скасувати</button>
+<div id="coach"><span class="tx" id="coachtx"></span><button class="ghost" onclick="coachOk()" data-i18n="Зрозуміло">Зрозуміло</button></div>
 <div class="overlay" id="ov"></div>
 <svg id="arrow"><defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
   <path d="M0 0 10 5 0 10z" fill="#ff6a4f"/></marker></defs>
   <path id="arrowp" d="" fill="none" stroke="#ff6a4f" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 13" marker-end="url(#ah)" opacity=".95"/></svg>
-<div class="netbad" id="netbad">Немає зв'язку · перепідключення…</div>
-<div id="log"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Хроніка</h2><button class="ghost" onclick="toggleLog()">✕</button></div><div class="lines" id="loglines"></div></div>
+<div class="netbad" id="netbad" data-i18n="Немає зв'язку · перепідключення…">Немає зв'язку · перепідключення…</div>
+<div id="log"><div class="row" style="justify-content:space-between"><h2 style="margin:0" data-i18n="Хроніка">Хроніка</h2><button class="ghost" onclick="toggleLog()">✕</button></div><div class="lines" id="loglines"></div></div>
 
 <script>
 const tg = window.Telegram && Telegram.WebApp;
@@ -459,7 +461,7 @@ let PROF = null, chestQ = [], chestDone = [], ADMIN = false, RECON = false, ever
 let mullSel = new Set();
 const $ = id => document.getElementById(id);
 const ASSET_V = 6;   // збільшуйте після оновлення картинок — обходить кеш Cloudflare і браузера
-const img = id => `/static/cards/${String(id).replace('GOD:', 'GOD_')}.webp?v=${ASSET_V}`;
+const img = id => `/static/cards/${LANG === 'uk' ? '' : LANG + '/'}${String(id).replace('GOD:', 'GOD_')}.webp?v=${ASSET_V}`;     // ru/en — у підпапках
 const art = id => `/static/art/${String(id).replace('GOD:', 'GOD_')}.webp?v=${ASSET_V}`;
 // «обличчя» колоди: найдорожча істота знамена
 const packFace = k => { const ids = CAT.packs[k].cards, cr = ids.filter(i => CAT.cards[i] && CAT.cards[i].type === 'creature');
@@ -500,7 +502,8 @@ function show(id) { document.querySelectorAll('.screen').forEach(s => s.classLis
 function esc(s) { return String(s ?? '').replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c])); }
 
 async function boot() {
-  CAT = await (await fetch('/catalog.json')).json();
+  applyStatic();
+  CAT = await (await fetch('/catalog.json?lang=' + LANG)).json();
   if (CAT.gods) GODS = Object.keys(CAT.gods);
   CFG = await (await fetch('/config.json')).json();
   connect();
@@ -519,6 +522,7 @@ function connect() {
   const p = new URLSearchParams();
   if (tg && tg.initData) p.set('init', tg.initData);
   if (qs.get('dev')) p.set('dev', qs.get('dev'));
+  p.set('lang', LANG);
   const rc = roomCode(); if (rc) p.set('room', rc);
   const rf = parseStart().ref; if (rf) p.set('ref', rf);      // хто запросив (сервер зарахує лише новому гравцю)
   ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws?' + p);
@@ -526,14 +530,14 @@ function connect() {
   ws.onmessage = e => { $('netbad').classList.remove('on'); onMsg(JSON.parse(e.data)); };
   ws.onclose = () => {
     if (fatal) return;      // не затирати повідомлення «кімнату не знайдено»
-    $('loadmsg').textContent = 'Зв\'язок втрачено. Перепідключення…';
+    $('loadmsg').textContent = t('Зв\'язок втрачено. Перепідключення…');
     if (!fatal) { if (S || L) $('netbad').classList.add('on'); setTimeout(connect, 1500); }
   };
 }
 let fatal = false;
 function sendm(m) {
   if (ws && ws.readyState === 1) { ws.send(JSON.stringify(m)); return true; }
-  if (m.t !== 'ping') toast('Немає зв’язку з сервером. Перепідключення…');
+  if (m.t !== 'ping') toast(t('Немає зв’язку з сервером. Перепідключення…'));
   return false;
 }
 function mainMenu() { closeOv(); newRoom(); }
@@ -541,9 +545,9 @@ function act(a, extra) { coachAct(a); if (a === 'play') sfx('play'); sendm(Objec
 
 function onMsg(m) {
   if (m.t === 'hello') { localStorage.setItem('vb_room', m.code); ADMIN = !!m.admin; MYREF = m.ref || ''; return; }
-  if (m.t === 'refnote') { toastOk(m.msg || 'Твій друг зіграв першу партію — ось скриня!'); return; }
+  if (m.t === 'refnote') { toastOk(m.msg || t('Твій друг зіграв першу партію — ось скриня!')); return; }
   if (m.t === 'fatal') {
-    fatal = true; closeOv(); $('loadmsg').innerHTML = esc(m.msg) + '<br><br><button onclick="newRoom()">Створити нову кімнату</button>'; show('s-load'); return;
+    fatal = true; closeOv(); $('loadmsg').innerHTML = esc(m.msg) + '<br><br><button onclick="newRoom()">' + t('Створити нову кімнату') + '</button>'; show('s-load'); return;
   }
   if (m.t === 'error') { toast(m.msg); return; }
   if (m.t === 'history') { showHistory(m.games); return; }
@@ -576,9 +580,9 @@ function missedSummary(m) {
   const lines = m.log.slice(-k).filter(l => l.trim() && !/^\s*$/.test(l));
   if (!lines.length) return false;
   const ov = $('ov'); ov.dataset.kind = 'missed'; ov.classList.add('guideov');
-  ov.innerHTML = `<div class="guide"><h2>Поки вас не було</h2><div class="gbody"><p class="mute">Ваше здоров'я: ${m.me.hp} · суперника: ${m.opp.hp}${m.phase === 'over' ? ' · партію завершено' : m.active === m.me.seat ? ' · зараз ваш хід' : ''}</p>
+  ov.innerHTML = `<div class="guide"><h2>${t('Поки вас не було')}</h2><div class="gbody"><p class="mute">${t("Ваше здоров'я: {a} · суперника: {b}", {a: m.me.hp, b: m.opp.hp})}${m.phase === 'over' ? ' · ' + t('партію завершено') : m.active === m.me.seat ? ' · ' + t('зараз ваш хід') : ''}</p>
     <div class="missed">${lines.slice(-25).map(l => `<div>${esc(l)}</div>`).join('')}</div></div>
-    <button class="close" onclick="closeOv()">Зрозуміло</button></div>`;
+    <button class="close" onclick="closeOv()">${t('Зрозуміло')}</button></div>`;
   ov.classList.add('on'); ov.onclick = e => { if (e.target === ov) closeOv(); };
   return true;
 }
@@ -623,36 +627,37 @@ function inviteLink(code) {
 }
 function invite(code, text) {
   const url = inviteLink(code);
-  text = text || 'Зіграймо у «Знамена Богів»! ⚔️';
+  text = text || t('Зіграймо у «Знамена Богів»! ⚔️');
   if (tg && CFG.bot) tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text));
-  else { navigator.clipboard && navigator.clipboard.writeText(url); toastOk('Посилання скопійовано'); }
+  else { navigator.clipboard && navigator.clipboard.writeText(url); toastOk(t('Посилання скопійовано')); }
 }
 function renderLobby() {
   show('s-lobby');
   const you = L.you, mine = L.seats[you], other = L.seats[1 - you];
   let h = '';
-  h += `<div class="mute" style="text-align:center">Код кімнати</div><div class="code">${L.code}</div>`;
-  h += `<div class="btns" style="display:flex;gap:6px"><button class="ghost rulesbtn" style="flex:1" onclick="guide()">Як грати · Правила</button><button class="ghost rulesbtn small" onclick="learn()">🎓 Пройти навчання</button></div>`;
+  h += `<div class="mute" style="text-align:center">${t('Код кімнати')}</div><div class="code">${L.code}</div>`;
+  h += `<div class="btns" style="display:flex;gap:6px"><button class="ghost rulesbtn" style="flex:1" onclick="guide()">${t('Як грати · Правила')}</button><button class="ghost rulesbtn small" onclick="learn()">🎓 ${t('Пройти навчання')}</button></div>`;
+  h += langBar();
   h += modeHtml();
   h += profHtml();
-  if (ADMIN) h += `<button class="ghost rulesbtn" onclick="adminPanel()">📊 Адмін-панель</button>`;
-  if (L.seats.length === 2) h += `<div class="mute" style="text-align:center">Рахунок: ${esc(L.seats[0].name)} ${L.score[0]} : ${L.score[1]} ${esc(L.seats[1].name)}</div>`;
-  L.seats.forEach((s, i) => h += `<div class="seat"><span>${i === you ? '🫵 ' : ''}${esc(s.name)} ${s.online ? '' : '<span class="mute">(не в мережі)</span>'}</span>
-     <span>${s.ready ? '✅ ' + esc(s.god) : '<span class="mute">збирає колоду…</span>'}</span></div>`);
-  if (L.seats.length < 2) h += `<div class="seat"><span class="mute">Очікуємо суперника…</span><span>⏳</span></div>`;
+  if (ADMIN) h += `<button class="ghost rulesbtn" onclick="adminPanel()">📊 Адмін-панель</button>`;       // адмін-панель лишається українською
+  if (L.seats.length === 2) h += `<div class="mute" style="text-align:center">${t('Рахунок')}: ${esc(L.seats[0].name)} ${L.score[0]} : ${L.score[1]} ${esc(L.seats[1].name)}</div>`;
+  L.seats.forEach((s, i) => h += `<div class="seat"><span>${i === you ? '🫵 ' : ''}${esc(s.name)} ${s.online ? '' : '<span class="mute">' + t('(не в мережі)') + '</span>'}</span>
+     <span>${s.ready ? '✅ ' + esc(gn(s.god)) : '<span class="mute">' + t('збирає колоду…') + '</span>'}</span></div>`);
+  if (L.seats.length < 2) h += `<div class="seat"><span class="mute">${t('Очікуємо суперника…')}</span><span>⏳</span></div>`;
   if (mine && mine.ready) {
-    h += `<h2>Ваша колода</h2><div class="mute">${esc(mine.god)}: ${L.mode === 'forge' ? 'Кузня колод · ' + CAT.forge.size + ' карт' : mine.packs.map(p => esc(CAT.packs[p].name)).join(' + ')}</div>
-          <p class="mute">Чекаємо, поки суперник збере колоду. Партія почнеться автоматично.</p>`;
+    h += `<h2>${t('Ваша колода')}</h2><div class="mute">${esc(gn(mine.god))}: ${L.mode === 'forge' ? t('Кузня колод · {n} карт', {n: CAT.forge.size}) : mine.packs.map(p => esc(CAT.packs[p].name)).join(' + ')}</div>
+          <p class="mute">${t('Чекаємо, поки суперник збере колоду. Партія почнеться автоматично.')}</p>`;
   } else h += L.mode === 'forge' ? forgeBuilder() : deckBuilder();
   const sc = $('lobbybody').scrollTop;
   $('lobbybody').innerHTML = h;
   $('lobbybody').scrollTop = sc;
   let b = '';
-  if (L.seats.length < 2) b += `<button onclick="invite()">Запросити суперника</button><button class="ghost" onclick="sendm({t:'bot'})">🤖 Грати з комп'ютером</button>`;
-  if (other && other.bot && !L.in_match) b += `<button class="ghost" onclick="sendm({t:'nobot'})">Прибрати комп'ютера</button>`;
-  if (mine && mine.ready) b += `<button class="ghost" onclick="sendm({t:'undeck'})">Змінити колоду</button>`;
-  else if (L.mode === 'forge') b += `<button id="readybtn" onclick="fgReady()" ${fg.god && fg.cards.length === CAT.forge.size ? '' : 'disabled'}>Готово · ${fg.cards.length}/${CAT.forge.size}</button>`;
-  else b += `<button id="readybtn" onclick="ready()" ${deck.god && deck.packs.length === DK().packs ? '' : 'disabled'}>Готово</button>`;
+  if (L.seats.length < 2) b += `<button onclick="invite()">${t('Запросити суперника')}</button><button class="ghost" onclick="sendm({t:'bot'})">🤖 ${t("Грати з комп'ютером")}</button>`;
+  if (other && other.bot && !L.in_match) b += `<button class="ghost" onclick="sendm({t:'nobot'})">${t("Прибрати комп'ютера")}</button>`;
+  if (mine && mine.ready) b += `<button class="ghost" onclick="sendm({t:'undeck'})">${t('Змінити колоду')}</button>`;
+  else if (L.mode === 'forge') b += `<button id="readybtn" onclick="fgReady()" ${fg.god && fg.cards.length === CAT.forge.size ? '' : 'disabled'}>${t('Готово')} · ${fg.cards.length}/${CAT.forge.size}</button>`;
+  else b += `<button id="readybtn" onclick="ready()" ${deck.god && deck.packs.length === DK().packs ? '' : 'disabled'}>${t('Готово')}</button>`;
   $('lobbybar').innerHTML = b;
   introOnce();
 }
@@ -670,41 +675,41 @@ const PI_SVG = {
 const pi = k => `<svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${PI_SVG[k]}"/></svg>`;
 function profHtml() {
   if (!PROF) return '';
-  const st = PROF.streak > 0 ? `серія +${PROF.streak}` : PROF.streak < 0 ? `серія ${PROF.streak}` : '';
-  return `<div class="prof"><span>${pi('trophy')}Перемог: ${PROF.wins}</span><span>${pi('chest')}До скрині: ${PROF.next}</span>${st ? `<span>${pi('flame')}${st}</span>` : ''}
-    ${PROF.bot_wins ? `<span title="Перемоги над комп'ютером: скриня за кожну 5-ту">${pi('bot')}${PROF.bot_wins} · до скрині ${PROF.bot_next}</span>` : ''}
-    <span onclick="questsOv()" style="cursor:pointer">${pi('quest')}Завдання ${(PROF.quests || []).filter(q => q.done).length}/${(PROF.quests || []).length || 3}</span>
-    <span onclick="friendsOv()" style="cursor:pointer">${pi('friends')}Друзів: ${PROF.friends || 0}</span>
-    <span onclick="sendm({t:'history'})" style="cursor:pointer">${pi('book')}Історія</span>
-    <span onclick="collection()" style="cursor:pointer">${pi('scroll')}Скарбниця ${PROF.coll.length}/${CAT && CAT.rewards ? Object.values(CAT.rewards).flat().length : 132}</span></div>`;
+  const st = PROF.streak > 0 ? t('серія +{n}', {n: PROF.streak}) : PROF.streak < 0 ? t('серія {n}', {n: PROF.streak}) : '';
+  return `<div class="prof"><span>${pi('trophy')}${t('Перемог: {n}', {n: PROF.wins})}</span><span>${pi('chest')}${t('До скрині: {n}', {n: PROF.next})}</span>${st ? `<span>${pi('flame')}${st}</span>` : ''}
+    ${PROF.bot_wins ? `<span title="${esc(t("Перемоги над комп'ютером: скриня за кожну 5-ту"))}">${pi('bot')}${PROF.bot_wins} · ${t('до скрині {n}', {n: PROF.bot_next})}</span>` : ''}
+    <span onclick="questsOv()" style="cursor:pointer">${pi('quest')}${t('Завдання')} ${(PROF.quests || []).filter(q => q.done).length}/${(PROF.quests || []).length || 3}</span>
+    <span onclick="friendsOv()" style="cursor:pointer">${pi('friends')}${t('Друзів: {n}', {n: PROF.friends || 0})}</span>
+    <span onclick="sendm({t:'history'})" style="cursor:pointer">${pi('book')}${t('Історія')}</span>
+    <span onclick="collection()" style="cursor:pointer">${pi('scroll')}${t('Скарбниця')} ${PROF.coll.length}/${CAT && CAT.rewards ? Object.values(CAT.rewards).flat().length : 132}</span></div>`;
 }
 function showHistory(games) {
   const ov = $('ov'); ov.dataset.kind = 'hist'; ov.classList.add('guideov');
-  const R = {win: ['🏆', 'Перемога'], loss: ['✖', 'Поразка'], draw: ['＝', 'Нічия']};
-  let h = `<div class="guide"><h2>Історія партій</h2><div class="gbody">`;
-  if (!games.length) h += '<p class="mute">Ще жодної завершеної партії.</p>';
+  const R = {win: ['🏆', t('Перемога')], loss: ['✖', t('Поразка')], draw: ['＝', t('Нічия')]};
+  let h = `<div class="guide"><h2>${t('Історія партій')}</h2><div class="gbody">`;
+  if (!games.length) h += '<p class="mute">' + t('Ще жодної завершеної партії.') + '</p>';
   else {
     const w = games.filter(g => g.res === 'win').length;
-    h += `<p class="mute">Останні ${games.length}: перемог ${w}, поразок ${games.filter(g => g.res === 'loss').length}.</p><div class="adm-tbl"><table>
-      <tr><th></th><th>Коли</th><th>Суперник</th><th>Ваш бог</th><th>Його бог</th><th>Ходів</th></tr>`;
-    games.forEach(g => h += `<tr title="${R[g.res][1]}"><td>${R[g.res][0]}</td><td>${new Date(g.ts * 1000).toLocaleString('uk-UA', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}</td>
-      <td>${g.bot ? '🤖 ' : ''}${esc(g.opp)}</td><td>${esc(g.god)}</td><td>${esc(g.opp_god)}</td><td>${g.turns}</td></tr>`);
+    h += `<p class="mute">${t('Останні {n}: перемог {w}, поразок {l}.', {n: games.length, w, l: games.filter(g => g.res === 'loss').length})}</p><div class="adm-tbl"><table>
+      <tr><th></th><th>${t('Коли')}</th><th>${t('Суперник')}</th><th>${t('Ваш бог')}</th><th>${t('Його бог')}</th><th>${t('Ходів')}</th></tr>`;
+    games.forEach(g => h += `<tr title="${R[g.res][1]}"><td>${R[g.res][0]}</td><td>${new Date(g.ts * 1000).toLocaleString(LOC, {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}</td>
+      <td>${g.bot ? '🤖 ' : ''}${esc(g.opp)}</td><td>${esc(gn(g.god))}</td><td>${esc(gn(g.opp_god))}</td><td>${g.turns}</td></tr>`);
     h += '</table></div>';
   }
-  ov.innerHTML = h + `</div><button class="ghost close" onclick="closeOv()">Закрити</button></div>`;
+  ov.innerHTML = h + `</div><button class="ghost close" onclick="closeOv()">${t('Закрити')}</button></div>`;
   ov.classList.add('on'); ov.onclick = e => { if (e.target === ov) closeOv(); };
 }
 function collection() {
   const ov = $('ov'); ov.dataset.kind = 'coll'; ov.classList.add('guideov');
   const have = new Set((PROF && PROF.coll) || []);
-  let h = `<div class="guide"><h2>Скарбниця богів</h2><p class="mute">Скриня — за кожну 3-тю перемогу, ще одна — за 3 перемоги поспіль, утішна — за 3 поразки поспіль. Карта випадає того бога, яким ви грали, або нейтральна (її може взяти будь-який бог). ★ — рідкісна, ★★ — легендарна.</p><div class="gbody">`;
+  let h = `<div class="guide"><h2>${t('Скарбниця богів')}</h2><p class="mute">${t('Скриня — за кожну 3-тю перемогу, ще одна — за 3 перемоги поспіль, утішна — за 3 поразки поспіль. Карта випадає того бога, яким ви грали, або нейтральна (її може взяти будь-який бог). ★ — рідкісна, ★★ — легендарна.')}</p><div class="gbody">`;
   GODS.concat(['Нейтральні']).forEach(g => {
     const ids = CAT.rewards[g] || [];
-    h += `<div class="collgod">${esc(g)} · ${ids.filter(i => have.has(i)).length}/${ids.length}</div><div class="grid cardgrid">`;
-    ids.forEach(id => h += have.has(id) ? `<img src="${img(id)}" loading="lazy" onclick="zoom('${id}')">` : `<img src="/static/cards/BACK.webp" class="locked" loading="lazy">`);
+    h += `<div class="collgod">${esc(gn(g))} · ${ids.filter(i => have.has(i)).length}/${ids.length}</div><div class="grid cardgrid">`;
+    ids.forEach(id => h += have.has(id) ? `<img src="${img(id)}" loading="lazy" onclick="zoom('${id}')">` : `<img src="${img('BACK')}" class="locked" loading="lazy">`);
     h += '</div>';
   });
-  ov.innerHTML = h + `</div><button class="ghost close" onclick="closeOv()">Закрити</button></div>`;
+  ov.innerHTML = h + `</div><button class="ghost close" onclick="closeOv()">${t('Закрити')}</button></div>`;
   ov.classList.add('on'); ov.onclick = e => { if (e.target === ov) closeOv(); };
 }
 // ---- скриня: показ нових нагород по одній
@@ -724,13 +729,13 @@ function nextChest() {
   const it = chestQ.shift(); chestDone.push(it.id);
   const c = it.card && CAT.cards[it.card];
   ov.dataset.kind = 'chest'; ov.classList.remove('guideov');
-  ov.innerHTML = `<h1>Скриня!</h1><div class="chestwhy">${esc(it.why)}</div>
+  ov.innerHTML = `<h1>${t('Скриня!')}</h1><div class="chestwhy">${esc(it.why)}</div>
     <div class="chestbox" id="chestbox"><img src="/static/ui/chest_closed.webp" onerror="chestNoImg()"></div>
     <div class="chest ${c ? 'r-' + c.rarity : ''}" id="chest" style="display:none"><div class="flip">
-      <div class="face back"><img src="/static/cards/BACK.webp"></div>
+      <div class="face back"><img src="${img('BACK')}"></div>
       <div class="face front">${c ? `<img src="${img(it.card)}">` : ''}</div></div></div>
-    <div class="chestname" id="chestname">Торкніться, щоб відкрити</div>
-    <div class="btns" id="chestbtns" style="visibility:hidden"><button onclick="nextChest()">${chestQ.length ? 'Наступна скриня' : 'Забрати'}</button></div>`;
+    <div class="chestname" id="chestname">${t('Торкніться, щоб відкрити')}</div>
+    <div class="btns" id="chestbtns" style="visibility:hidden"><button onclick="nextChest()">${chestQ.length ? t('Наступна скриня') : t('Забрати')}</button></div>`;
   ov.classList.add('on'); ov.onclick = null;
   // картинка скрині: торк — відкривається, з неї вилітає карта й перевертається
   $('chestbox').onclick = () => {
@@ -740,16 +745,16 @@ function nextChest() {
   };
   $('chest').onclick = () => {
     if ($('chest').classList.contains('open')) return;
-    if (!c) { $('chestname').textContent = 'Скарбниця цього бога вже повна!'; $('chestbtns').style.visibility = 'visible'; return; }
+    if (!c) { $('chestname').textContent = t('Скарбниця цього бога вже повна!'); $('chestbtns').style.visibility = 'visible'; return; }
     $('chest').classList.add('open'); haptic('heavy'); if (c.rarity === 'Л') setTimeout(() => sfx('legend'), 500);
     setTimeout(() => { $('chestname').innerHTML = `${c.rarity === 'Л' ? '★★ ' : c.rarity === 'Р' ? '★ ' : ''}${esc(c.name)}`; $('chestbtns').style.visibility = 'visible'; }, 700);
   };
 }
 function deckBuilder() {
   let h = '';
-  if (COACH && !deck.god) h += `<div class="coachline">💡 <b>Новачок?</b> Натисни «🎲 Обери за мене» — колода збереться сама. Потім «Готово» і «🤖 Грати з комп'ютером», щоб спокійно навчитись.</div>`;
-  h += `<button class="ghost" style="width:100%;margin:4px 0" onclick="randomDeck()">🎲 Обери за мене</button>`;
-  h += `<h2>1. Оберіть бога</h2><div class="grid gods" style="grid-template-columns:repeat(${GODS.length},1fr)">`;
+  if (COACH && !deck.god) h += `<div class="coachline">💡 <b>${t('Новачок?')}</b> ${t("Натисни «🎲 Обери за мене» — колода збереться сама. Потім «Готово» і «🤖 Грати з комп'ютером», щоб спокійно навчитись.")}</div>`;
+  h += `<button class="ghost" style="width:100%;margin:4px 0" onclick="randomDeck()">🎲 ${t('Обери за мене')}</button>`;
+  h += `<h2>${t('1. Оберіть бога')}</h2><div class="grid gods" style="grid-template-columns:repeat(${GODS.length},1fr)">`;
   GODS.forEach(g => {
     const off = L.taken_gods.includes(g) && !(L.seats[L.you].god === g);
     h += `<div class="${deck.god === g ? 'sel' : ''} ${off ? 'off' : ''}" onclick="${off ? '' : `pickGod('${g}')`}"><img src="${img('GOD:' + g)}"></div>`;
@@ -757,9 +762,9 @@ function deckBuilder() {
   h += '</div>';
   if (deck.god) {
     const gp = CAT.gods[deck.god];
-    h += `<p class="mute">Сила: <b>${esc(gp.power)}</b> (${gp.power_cost}) — ${esc(gp.power_text)}</p>`;
-    h += DK().packs === 3 ? `<h2>2. Три знамена</h2><div class="mute" style="margin-bottom:6px">Усі три свого бога або два свого + одне нейтральне — ${DK().size} карт.</div>`
-      : '<h2>2. Два знамена</h2><div class="mute" style="margin-bottom:6px">Обидва свого бога або одне свого + одне нейтральне.</div>';
+    h += `<p class="mute">${t('Сила')}: <b>${esc(gp.power)}</b> (${gp.power_cost}) — ${esc(gp.power_text)}</p>`;
+    h += DK().packs === 3 ? `<h2>${t('2. Три знамена')}</h2><div class="mute" style="margin-bottom:6px">${t('Усі три свого бога або два свого + одне нейтральне — {n} карт.', {n: DK().size})}</div>`
+      : '<h2>' + t('2. Два знамена') + '</h2><div class="mute" style="margin-bottom:6px">' + t('Обидва свого бога або одне свого + одне нейтральне.') + '</div>';
     Object.entries(CAT.packs).forEach(([k, p]) => {
       if (p.god !== deck.god && p.god !== 'Нейтральні') return;
       const s = deck.packs.includes(k);
@@ -768,20 +773,20 @@ function deckBuilder() {
       if (!s && deck.packs.length >= DK().packs) off = true;
       if (!s && p.god === 'Нейтральні' && neuSel) off = true;
       h += `<div class="pack ${s ? 'sel' : ''} ${off ? 'off' : ''}" onclick="${off ? '' : `pickPack('${k}')`}"><img class="pk" src="${art(packFace(k))}" alt=""><b>${esc(p.name)}</b>
-            <span class="mute">· ${p.god === 'Нейтральні' ? 'нейтральне' : esc(p.god)}</span><br><span class="mute">${esc(p.theme)}</span></div>`;
+            <span class="mute">· ${p.god === 'Нейтральні' ? t('нейтральне') : esc(p.god_name || p.god)}</span><br><span class="mute">${esc(p.theme)}</span></div>`;
     });
   }
   if (deck.god && deck.packs.length === DK().packs) {
     const mine = ((PROF && PROF.coll) || []).filter(id => CAT.cards[id] && (CAT.cards[id].god === deck.god || CAT.cards[id].god === 'Нейтральні'));
     deck.rewards = deck.rewards.filter(id => mine.includes(id));
     if (mine.length) {
-      h += `<h2>3. Нагороди зі Скарбниці</h2><div class="mute" style="margin-bottom:6px">Затисніть карту, щоб прочитати її з поясненнями. Додайте до ${DK().other} нагород і ${DK().leg} легендарн${DK().leg > 1 ? 'і' : 'у'} (★★) — замість кожної відкладете одну карту знамен (${deck.rewards.length} вибрано).</div><div class="grid cardgrid">`;
+      h += `<h2>${t('3. Нагороди зі Скарбниці')}</h2><div class="mute" style="margin-bottom:6px">${t('Затисніть карту, щоб прочитати її з поясненнями. Додайте до {a} нагород і {b} (★★) — замість кожної відкладете одну карту знамен ({c} вибрано).', {a: DK().other, b: tn(['{n} легендарну', '{n} легендарні', '{n} легендарних'], DK().leg), c: deck.rewards.length})}</div><div class="grid cardgrid">`;
       mine.forEach(id => h += `<img src="${img(id)}" class="rw ${deck.rewards.includes(id) ? 'on' : ''}" data-id="${id}" onclick="toggleReward('${id}')" loading="lazy">`);
       h += '</div>';
     }
     const cards = deck.packs.flatMap(k => CAT.packs[k].cards);
     const need = cards.length + deck.rewards.length - DK().size;
-    if (need > 0) h += `<h2>${mine.length ? 4 : 3}. Відкладіть ${need} карт${need >= 2 && need <= 4 ? 'и' : need === 1 ? 'у' : ''}</h2><div class="mute" style="margin-bottom:6px">Торкніться карт, які не братимете (${deck.aside.length}/${need}). Можна не вибирати — тоді навмання.</div><div class="grid cardgrid">`;
+    if (need > 0) h += `<h2>${mine.length ? 4 : 3}. ${t('Відкладіть')} ${tn(['{n} карту', '{n} карти', '{n} карт'], need)}</h2><div class="mute" style="margin-bottom:6px">${t('Торкніться карт, які не братимете ({a}/{b}). Можна не вибирати — тоді навмання.', {a: deck.aside.length, b: need})}</div><div class="grid cardgrid">`;
     if (need > 0) { cards.forEach((id, i) => h += `<img src="${img(id)}" class="${deck.aside.includes(i) ? 'aside' : ''}" onclick="toggleAside(${i},${need})" loading="lazy">`);
     h += '</div>'; }
   }
@@ -800,9 +805,9 @@ function randomDeck() {
     if (packs.length < n && neu.length) packs.push(pick(neu));
     if (packs.length < n || packs.length - own.slice(0, n).length > 1) continue;
     deck = {god: g, packs, aside: [], rewards: []}; renderLobby(); haptic('medium');
-    toast(`${g}: ${packs.map(k => CAT.packs[k].name).join(' + ')}`); return;
+    toast(`${gn(g)}: ${packs.map(k => CAT.packs[k].name).join(' + ')}`); return;
   }
-  toast('Не вийшло — оберіть самі');
+  toast(t('Не вийшло — оберіть самі'));
 }
 function pickGod(g) { if (deck.god !== g) deck = {god: g, packs: [], aside: [], rewards: []}; renderLobby(); haptic(); }
 function pickPack(k) { const i = deck.packs.indexOf(k); if (i >= 0) deck.packs.splice(i, 1); else deck.packs.push(k); deck.aside = []; renderLobby(); haptic(); }
@@ -814,7 +819,7 @@ function toggleReward(id, fromInfo) {
   if (j >= 0) deck.rewards.splice(j, 1);
   else {
     const leg = deck.rewards.filter(x => CAT.cards[x].rarity === 'Л').length, oth = deck.rewards.length - leg;
-    if (CAT.cards[id].rarity === 'Л' ? leg >= DK().leg : oth >= DK().other) { toast(`У колоді: до ${DK().other} нагород і ${DK().leg} легендарн${DK().leg > 1 ? 'і' : 'а'} (★★)`); return; }
+    if (CAT.cards[id].rarity === 'Л' ? leg >= DK().leg : oth >= DK().other) { toast(t('У колоді: до {a} нагород і {b} (★★)', {a: DK().other, b: tn(['{n} легендарну', '{n} легендарні', '{n} легендарних'], DK().leg)})); return; }
     deck.rewards.push(id);
   }
   deck.aside = []; renderLobby(); haptic();
@@ -825,9 +830,9 @@ function heroHtml(p, own) {
   const rel = p.relic ? `<span class="relb" style="background-image:url('${art(p.relic.id)}')" title="${esc(p.relic.name)}" onclick="event.stopPropagation();clickRelic(${p.seat})"><b>${p.relic.atk}/${p.relic.dur}</b></span>` : '';
   let gems = ''; for (let i = 0; i < p.max_mana; i++) gems += `<span class="gem ${i < p.mana ? 'f' : ''}"></span>`;
   return `<div class="por" id="por${p.seat}" style="background-image:url('${art('GOD:' + p.god)}')" onclick="clickHero(${p.seat})"><span class="hp">${p.hp}</span>${rel}</div>
-    <div class="info"><div class="name">${esc(p.name)} · ${esc(p.god)}</div>
+    <div class="info"><div class="name">${esc(p.name)} · ${esc(gn(p.god))}</div>
       <div class="manarow"><span class="gems">${gems}</span><b>${p.mana}/${p.max_mana}</b></div>
-      <div class="chips">${own ? '' : `<span class="chip">🂠 ${p.hand_n}</span>`}<span class="chip">Колода ${p.deck}</span>${p.traps ? `<span class="chip">⚠ ${p.traps}</span>` : ''}${p.iskra ? (own ? `<button class="chip iskra" ${myTurn() ? '' : 'disabled'} onclick="act('iskra')">✦ Іскра +1</button>` : '<span class="chip">✦ Іскра</span>') : ''}</div></div>`;
+      <div class="chips">${own ? '' : `<span class="chip">🂠 ${p.hand_n}</span>`}<span class="chip">${t('Колода')} ${p.deck}</span>${p.traps ? `<span class="chip">⚠ ${p.traps}</span>` : ''}${p.iskra ? (own ? `<button class="chip iskra" ${myTurn() ? '' : 'disabled'} onclick="act('iskra')">✦ ${t('Іскра')} +1</button>` : '<span class="chip">✦ ' + t('Іскра') + '</span>') : ''}</div></div>`;
 }
 function mnHtml(m, own) {
   const cls = ['mn'];
@@ -839,16 +844,16 @@ function mnHtml(m, own) {
   let armor = 0;
   const st = m.status.filter(x => x !== 'Охоронець').map(x => {
     if (x.startsWith('Броня')) { armor = x.split(' ')[1]; return ''; }
-    if (x.startsWith('Опік')) return `<i style="--ic:url('/static/ui/st_burn.webp')" title="${esc(x)}"></i>`;
-    if (x.startsWith('Борг')) return `<b class="debt" title="${esc(x)}">⚖${esc(x.split(' ')[1] || '')}</b>`;
-    if (x === 'Найнятий') return '<b class="debt" title="Найнятий">найм</b>';
+    if (x.startsWith('Опік')) return `<i style="--ic:url('/static/ui/st_burn.webp')" title="${esc(kt(x))}"></i>`;
+    if (x.startsWith('Борг')) return `<b class="debt" title="${esc(kt(x))}">⚖${esc(x.split(' ')[1] || '')}</b>`;
+    if (x === 'Найнятий') return `<b class="debt" title="${esc(t('Найнятий'))}">${esc(t('найм'))}</b>`;
     if (x === 'Перекуплений') return '';
-    if (IC[x]) return `<i style="--ic:url('/static/ui/${IC[x]}.webp')" title="${esc(x)}"></i>`;
-    return `<b>${esc(x)}</b>`;
+    if (IC[x]) return `<i style="--ic:url('/static/ui/${IC[x]}.webp')" title="${esc(kt(x))}"></i>`;
+    return `<b>${esc(kt(x))}</b>`;
   }).join('');
   const kw = (m.kw || []).map(k => kwIcon(k)).join('');
-  const od = m.order ? (m.order.ok ? '<span class="ord ready" title="Наказ готовий">⚑</span>'
-    : m.order.cd > 0 ? `<span class="ord" title="Наказ: перезарядка">${m.order.cd}</span>` : '') : '';
+  const od = m.order ? (m.order.ok ? '<span class="ord ready" title="' + esc(t('Наказ готовий')) + '">⚑</span>'
+    : m.order.cd > 0 ? `<span class="ord" title="${esc(t('Наказ: перезарядка'))}">${m.order.cd}</span>` : '') : '';
   return `<div class="${cls.join(' ')}" id="m${m.uid}" data-uid="${m.uid}" style="background-image:url('${art(m.id)}')" onclick="clickMinion(${m.uid},${own})">${od}
      ${kw ? `<div class="kw">${kw}</div>` : ''}<div class="st${armor ? ' up' : ''}">${st}</div>
      ${armor ? `<span class="ar">${armor}</span>` : ''}<span class="a">${m.atk}</span><span class="h ${m.hp < m.maxhp ? 'hurt' : ''}">${m.hp}</span></div>`;
@@ -876,204 +881,196 @@ const KW_SVG = {
 const ST_IMG = {'Щит': 'st_shield', 'Сон': 'st_sleep', 'Прокляття': 'st_curse', 'Тінь': 'st_shadow', 'Оберіг': 'st_ward',
   'Гниль': 'st_poison', 'Кровотеча': 'st_poison', 'Опік': 'st_burn', 'Броня': 'armor'};
 const HELP = {
-  'Борг': 'Мітки боргу на істоті. Коли їх 3, вона переходить до суперника назавжди: у його хід — одразу, інакше на початку його ходу.',
-  'Найм': 'Ворожа істота служить вам до кінця ходу й може одразу атакувати, потім повертається до власника.',
-  'Найнятий': 'Найм: до кінця ходу служить іншому богові й може одразу атакувати, потім повертається.',
-  'Перекуплений': 'Перейшла на інший бік назавжди. Якщо загине, карта піде у Склеп справжнього власника.',
-  'Наказ': 'Свій хід: торкніться істоти й оберіть «Наказ» — вона виконає наказ, а її атака лишиться. Не в хід розіграшу; потім перезарядка — стільки своїх ходів, скільки вказано в дужках. Червоний значок ⚑ — наказ готовий, число — скільки ходів до нього.',
-  'Сусідство': 'Важливо, де стоїть істота: ефект діє лише на сусідів — тих, що стоять безпосередньо ліворуч і праворуч. Перетягуючи істоту на поле, відпустіть її між потрібними сусідами.',
-  'Поглинання': 'Клич: оберіть свою іншу істоту — вона гине (її Передсмертний хрип спрацює), а ця істота назавжди отримує її Атаку й здоров\'я.',
-  'Пара': 'Якщо ви кладете таку саму істоту, що вже є на вашому полі, обидві назавжди отримують +1 Атаки й +1 здоров\'я.',
-  'Охоронець': 'Поки він на полі, вороги атакують тільки його.',
-  'Ривок': 'Може атакувати вже в тому ході, коли її зіграли.',
-  'Наскок': 'Може атакувати одразу, але лише істот, не бога.',
-  'Отрута': 'Будь-яке пошкодження від неї знищує істоту.',
-  'Вампіризм': 'Скільки пошкоджень завдала, стільки здоров\'я отримує ваш бог.',
-  'Лють': '+2 Атаки, поки вона поранена.',
-  'Подвійний удар': 'Може атакувати двічі за хід.',
-  'Шипи': 'Хто атакує цю істоту, отримує ще стільки пошкоджень.',
-  'Регенерація': 'У кінці ходу власника лікує стільки здоров\'я.',
-  'Відродження': 'Загинувши вперше, повертається на поле з 1 здоров\'ям.',
-  'Надмір': 'Якщо її удар убиває істоту, зайві пошкодження йдуть у ворожого бога.',
-  "Сум'яття": 'Атакує випадкову ціль із тих, кого можна атакувати (Охоронці все одно першочергові).',
-  'Щит': 'Перше пошкодження поглинається повністю.',
-  'Броня': 'Шкоди завдає лише удар з Атакою, більшою за Броню; рівний або слабший удар не проходить. Закляття її ігнорують.',
-  'Тінь': 'Її не можна атакувати, доки вона сама не вдарить.',
-  'Оберіг': 'Перше вороже закляття на неї не діє.',
-  'Сон': 'Пропускає свою наступну атаку.',
-  'Прокляття': 'Втратила всі вміння й стани.',
-  'Опік': 'На початку ходу власника отримує 1 пошкодження (вказано, скільки ходів лишилось).',
-  'Гниль': '−1 Атаки на початку кожного ходу власника. Зцілення знімає.',
-  'Кровотеча': 'Після кожної своєї атаки отримує 1 пошкодження. Зцілення знімає.',
-  'Відроджено': 'Відродження вже використано.',
+  'Борг': t('Мітки боргу на істоті. Коли їх 3, вона переходить до суперника назавжди: у його хід — одразу, інакше на початку його ходу.'),
+  'Найм': t('Ворожа істота служить вам до кінця ходу й може одразу атакувати, потім повертається до власника.'),
+  'Найнятий': t('Найм: до кінця ходу служить іншому богові й може одразу атакувати, потім повертається.'),
+  'Перекуплений': t('Перейшла на інший бік назавжди. Якщо загине, карта піде у Склеп справжнього власника.'),
+  'Наказ': t('Свій хід: торкніться істоти й оберіть «Наказ» — вона виконає наказ, а її атака лишиться. Не в хід розіграшу; потім перезарядка — стільки своїх ходів, скільки вказано в дужках. Червоний значок ⚑ — наказ готовий, число — скільки ходів до нього.'),
+  'Сусідство': t('Важливо, де стоїть істота: ефект діє лише на сусідів — тих, що стоять безпосередньо ліворуч і праворуч. Перетягуючи істоту на поле, відпустіть її між потрібними сусідами.'),
+  'Поглинання': t('Клич: оберіть свою іншу істоту — вона гине (її Передсмертний хрип спрацює), а ця істота назавжди отримує її Атаку й здоров\'я.'),
+  'Пара': t('Якщо ви кладете таку саму істоту, що вже є на вашому полі, обидві назавжди отримують +1 Атаки й +1 здоров\'я.'),
+  'Охоронець': t('Поки він на полі, вороги атакують тільки його.'),
+  'Ривок': t('Може атакувати вже в тому ході, коли її зіграли.'),
+  'Наскок': t('Може атакувати одразу, але лише істот, не бога.'),
+  'Отрута': t('Будь-яке пошкодження від неї знищує істоту.'),
+  'Вампіризм': t('Скільки пошкоджень завдала, стільки здоров\'я отримує ваш бог.'),
+  'Лють': t('+2 Атаки, поки вона поранена.'),
+  'Подвійний удар': t('Може атакувати двічі за хід.'),
+  'Шипи': t('Хто атакує цю істоту, отримує ще стільки пошкоджень.'),
+  'Регенерація': t('У кінці ходу власника лікує стільки здоров\'я.'),
+  'Відродження': t('Загинувши вперше, повертається на поле з 1 здоров\'ям.'),
+  'Надмір': t('Якщо її удар убиває істоту, зайві пошкодження йдуть у ворожого бога.'),
+  "Сум'яття": t('Атакує випадкову ціль із тих, кого можна атакувати (Охоронці все одно першочергові).'),
+  'Щит': t('Перше пошкодження поглинається повністю.'),
+  'Броня': t('Шкоди завдає лише удар з Атакою, більшою за Броню; рівний або слабший удар не проходить. Закляття її ігнорують.'),
+  'Тінь': t('Її не можна атакувати, доки вона сама не вдарить.'),
+  'Оберіг': t('Перше вороже закляття на неї не діє.'),
+  'Сон': t('Пропускає свою наступну атаку.'),
+  'Прокляття': t('Втратила всі вміння й стани.'),
+  'Опік': t('На початку ходу власника отримує 1 пошкодження (вказано, скільки ходів лишилось).'),
+  'Гниль': t('−1 Атаки на початку кожного ходу власника. Зцілення знімає.'),
+  'Кровотеча': t('Після кожної своєї атаки отримує 1 пошкодження. Зцілення знімає.'),
+  'Відроджено': t('Відродження вже використано.'),
 };
 const kwBase = k => k.replace(/\s*\d+$/, '');
 // пояснення слів із тексту карти (для карти в руці)
 const TERMS = [
-  ['Клич', /Клич/, 'Спрацьовує, коли ви кладете цю карту з руки.'],
-  ['Передсмертний хрип', /Передсмертн/, 'Спрацьовує, коли істота гине.'],
-  ['Зростання N', /Зростанн/, 'Істота назавжди отримує +N Атаки і +N здоров\'я.'],
-  ['Зцілення N', /Зцілен/, 'Відновлює до N здоров\'я (не вище максимуму) і знімає Опік, Гниль, Кровотечу.'],
-  ['Приспати', /Присп/, 'Істота пропускає свою наступну атаку.'],
-  ['Прокляти', /Проклят/, 'Істота втрачає всі вміння й стани (Щит, Броню, Тінь, Оберіг…).'],
-  ['Передбачення N', /Передбачен/, 'Подивіться N верхніх карт колоди: одну візьміть у руку, решту — під низ колоди.'],
-  ['Наказ (N)', /Наказ/, 'Свій хід: торкніться істоти й оберіть «Наказ» (не в хід розіграшу). Атака істоти лишається. Потім перезарядка N ваших ходів.'],
-  ['Сусідство', /Сусідств/, 'Діє на істот, що стоять поруч — безпосередньо ліворуч і праворуч. Перетягуючи істоту на поле, відпустіть її між потрібними сусідами.'],
-  ['Поглинання', /Поглин/, 'Ви обираєте свою іншу істоту: вона гине (її Передсмертний хрип спрацює), а ця отримує її Атаку й здоров\'я назавжди.'],
-  ['Пара', /Пара:/, 'Якщо така сама істота вже є на вашому полі — обидві назавжди отримують +1 Атаки й +1 здоров\'я.'],
-  ['Відлуння', /Відлунн/, 'Після розіграшу закляття можна зіграти ще раз (за ману) — потім воно йде в Склеп.'],
-  ['Чари +N', /Чари/, 'Ваші закляття завдають на N пошкоджень більше.'],
-  ['Зграя', /Зграя/, 'Бонус діє, поки поруч є інший ваш Звір.'],
-  ['Склеп', /Склеп/, 'Скид: туди йдуть загиблі істоти та зіграні закляття.'],
-  ['Пастка', /Пастк/, 'Кладеться закритою й спрацьовує сама, коли суперник виконає умову з тексту.'],
-  ['Міцність', /Міцн/, 'Скільки разів реліквія діє; на 0 вона ламається.'],
-  ['Кубик', /кубик/i, 'Кидається звичайний кубик 1–6, результат — за таблицею на карті.'],
-  ['Посилення N', /Посиленн/, 'Бонус спрацює, якщо цього ходу ви вже витратили щонайменше N мани на інші карти чи силу бога. Карта в руці світиться, коли Посилення готове.'],
-  ['Перетворення', /Перетвор/, 'Істота стає іншою: усі її вміння, стани й посилення зникають, Передсмертний хрип не спрацьовує, у Склеп вона не йде.'],
+  ['Клич', /Клич/, t('Спрацьовує, коли ви кладете цю карту з руки.')],
+  ['Передсмертний хрип', /Передсмертн/, t('Спрацьовує, коли істота гине.')],
+  ['Зростання N', /Зростанн/, t('Істота назавжди отримує +N Атаки і +N здоров\'я.')],
+  ['Зцілення N', /Зцілен/, t('Відновлює до N здоров\'я (не вище максимуму) і знімає Опік, Гниль, Кровотечу.')],
+  ['Приспати', /Присп/, t('Істота пропускає свою наступну атаку.')],
+  ['Прокляти', /Проклят/, t('Істота втрачає всі вміння й стани (Щит, Броню, Тінь, Оберіг…).')],
+  ['Передбачення N', /Передбачен/, t('Подивіться N верхніх карт колоди: одну візьміть у руку, решту — під низ колоди.')],
+  ['Наказ (N)', /Наказ/, t('Свій хід: торкніться істоти й оберіть «Наказ» (не в хід розіграшу). Атака істоти лишається. Потім перезарядка N ваших ходів.')],
+  ['Сусідство', /Сусідств/, t('Діє на істот, що стоять поруч — безпосередньо ліворуч і праворуч. Перетягуючи істоту на поле, відпустіть її між потрібними сусідами.')],
+  ['Поглинання', /Поглин/, t('Ви обираєте свою іншу істоту: вона гине (її Передсмертний хрип спрацює), а ця отримує її Атаку й здоров\'я назавжди.')],
+  ['Пара', /Пара:/, t('Якщо така сама істота вже є на вашому полі — обидві назавжди отримують +1 Атаки й +1 здоров\'я.')],
+  ['Відлуння', /Відлунн/, t('Після розіграшу закляття можна зіграти ще раз (за ману) — потім воно йде в Склеп.')],
+  ['Чари +N', /Чари/, t('Ваші закляття завдають на N пошкоджень більше.')],
+  ['Зграя', /Зграя/, t('Бонус діє, поки поруч є інший ваш Звір.')],
+  ['Склеп', /Склеп/, t('Скид: туди йдуть загиблі істоти та зіграні закляття.')],
+  ['Пастка', /Пастк/, t('Кладеться закритою й спрацьовує сама, коли суперник виконає умову з тексту.')],
+  ['Міцність', /Міцн/, t('Скільки разів реліквія діє; на 0 вона ламається.')],
+  ['Кубик', /кубик/i, t('Кидається звичайний кубик 1–6, результат — за таблицею на карті.')],
+  ['Посилення N', /Посиленн/, t('Бонус спрацює, якщо цього ходу ви вже витратили щонайменше N мани на інші карти чи силу бога. Карта в руці світиться, коли Посилення готове.')],
+  ['Перетворення', /Перетвор/, t('Істота стає іншою: усі її вміння, стани й посилення зникають, Передсмертний хрип не спрацьовує, у Склеп вона не йде.')],
 ];
 const ST_RX = {'Щит': /Щит/, 'Броня': /Брон/, 'Тінь': /Тін[ьі]/, 'Оберіг': /Оберіг|Оберег/, 'Опік': /Опік/, 'Гниль': /Гнил/, 'Кровотеча': /Кровотеч/, 'Отрута': /Отрут/};
 function cardHelpRows(id) {
   const c = CAT && CAT.cards[id]; if (!c) return '';
-  const t = c.text || '', rows = [], seen = new Set();
-  const add = (ic, k, h) => { if (!seen.has(k) && h) { seen.add(k); rows.push(`<div class="row">${ic}<div><b>${esc(k)}</b> — ${h}</div></div>`); } };
+  const tx = c.text_uk || c.text || '', rows = [], seen = new Set();      // розбір — за українським текстом
+  const add = (ic, k, h) => { if (!seen.has(k) && h) { seen.add(k); rows.push(`<div class="row">${ic}<div><b>${esc(t(k))}</b> — ${h}</div></div>`); } };
   ['Охоронець', 'Ривок', 'Наскок', 'Вампіризм', 'Лють', 'Подвійний удар', 'Шипи', 'Регенерація', 'Відродження', 'Надмір', "Сум'яття",
     'Наказ', 'Сусідство', 'Поглинання', 'Пара:'].forEach(k => {
     const b = k.replace(':', '');
-    if (new RegExp(k).test(t)) add(kwIcon(b), b, HELP[b]); });
-  Object.entries(ST_RX).forEach(([k, rx]) => { if (rx.test(t)) {
+    if (new RegExp(k).test(tx)) add(kwIcon(b), b, HELP[b]); });
+  Object.entries(ST_RX).forEach(([k, rx]) => { if (rx.test(tx)) {
     const ic = ST_IMG[k] ? `<span class="ic" style="background-image:url('/static/ui/${ST_IMG[k]}.webp')"></span>` : kwIcon(k);
     add(ic, k, HELP[k]); } });
-  TERMS.forEach(([k, rx, h]) => { if (rx.test(t) && !/^(Наказ|Сусідство|Поглинання|Пара)/.test(k)) add('<span class="ic"></span>', k, h); });
-  if (c.type === 'relic') add('<span class="ic"></span>', 'Реліквія', 'Кладеться біля бога й діє, поки є Міцність.');
+  TERMS.forEach(([k, rx, h]) => { if (rx.test(tx) && !/^(Наказ|Сусідство|Поглинання|Пара)/.test(k)) add('<span class="ic"></span>', k, h); });
+  if (c.type === 'relic') add('<span class="ic"></span>', 'Реліквія', t('Кладеться біля бога й діє, поки є Міцність.'));
   return rows.join('');
 }
-function kwIcon(k) { return `<span class="kwi" title="${esc(k)}"><svg viewBox="0 0 24 24">${KW_SVG[kwBase(k)] || ''}</svg></span>`; }
+function kwIcon(k) { return `<span class="kwi" title="${esc(kt(k))}"><svg viewBox="0 0 24 24">${KW_SVG[kwBase(k)] || ''}</svg></span>`; }
 
 // ---- Правила й довідка (стартове меню і ☰ у грі)
-const GUIDE_TABS = ['Основи', 'Хід', 'Бій', 'Вміння', 'Боги', 'Керування'];
+const GUIDE_TABS = ['Основи', 'Хід', 'Бій', 'Вміння', 'Боги', 'Керування'];       // ключі вкладок — українські, показ через t()
 function guideHtml(tab) {
-  const R = (ic, t, d) => `<div class="row">${ic}<div><b>${t}</b> — ${d}</div></div>`;
+  const R = (ic, nm, d) => `<div class="row">${ic}<div><b>${nm}</b> — ${d}</div></div>`;
   const stIc = n => `<span class="ic" style="background-image:url('/static/ui/${n}.webp')"></span>`;
+  const LEGS = ['{n} легендарну', '{n} легендарні', '{n} легендарних'];
   if (tab === 'Основи') return `
-    <h3>Мета</h3><p>Ви — один із богів. Здоров'я кожного бога — <b>${DK().hp || 25}</b>. Хто першим доведе здоров'я суперника до 0, той переміг.</p>
-    <h3>Колода</h3><ul>${DK().packs === 3 ? `<li>Оберіть <b>одного бога</b> і <b>три знамена</b>: усі три свого бога або два свого + одне нейтральне (Найманці, Механізми, Мандрівні Маги, Чудовиська).</li>
-      <li>Три знамена — це <b>${DK().size}</b> карт. Можна додати до ${DK().other} нагород і ${DK().leg} легендарні (★★) — за кожну відкладаєте одну карту знамен.</li>`
-      : `<li>Оберіть <b>одного бога</b> і <b>два знамена</b>: обидва свого бога або одне своє + одне нейтральне (Найманці, Механізми, Мандрівні Маги, Чудовиська).</li>
-      <li>Два знамена — це 32 карти. Відкладіть <b>2 карти</b> на вибір (або навмання) — у колоді лишиться <b>30</b>.</li>`}
-      <li>Бог і знамена в суперників не повторюються.</li></ul>
-    <h3>Кузня колод</h3><p>Другий режим кімнати. Той, хто створив кімнату, обирає на початку: <b>«Знамена»</b> чи <b>«Кузня колод»</b>. У Кузні ви самі збираєте колоду з <b>30 карт</b>:
-      беріть будь-які карти свого бога з усіх його знамен і не більше <b>10 нейтральних</b>. Однакових карт — не більше <b>2</b> (і не більше, ніж є в грі). Можна додати нагороди зі Скарбниці. Торкніться карти, щоб додати її, торкніться в списку, щоб прибрати,
-      затисніть — щоб прочитати. Кнопка <b>«🎲 Зібрати за мене»</b> добере решту карт сама. Колода кожного бога запам'ятовується.</p>
-    <h3>Щоденні завдання</h3><p>Щодня — 3 нові завдання («📋 Завдання» у лобі). Кожне виконане рахується як ще одна перемога до скрині.</p>
-    <h3>Початок партії</h3><ul><li>Хто ходить першим, визначається навмання. Перший гравець бере <b>3 карти</b>, другий — <b>5 карт</b> та отримує <b>Іскру</b>.</li>
-      <li><b>Перездача</b> (один раз): торкніться карт, які хочете замінити, — вони повернуться в колоду, а ви візьмете нові.</li></ul>
-    <h3>Типи карт</h3><ul><li><b>Істота</b> — виходить на поле, має Атаку (золота монета) і здоров'я (зелений самоцвіт).</li>
-      <li><b>Закляття</b> — спрацьовує одразу і йде в Склеп.</li>
-      <li><b>Пастка</b> — лежить закритою (до 2 одночасно) і спрацьовує сама в хід суперника, коли виконано її умову. Суперник бачить лише кількість пасток.</li>
-      <li><b>Реліквія</b> — зброя вашого бога: його Атака і запас міцності (скільки разів ще можна вдарити). Нова реліквія замінює стару.</li>
-      <li><b>Карти долі</b> — кидають кубик D6; на 1 — невдача.</li></ul>`;
+    <h3>${t('Мета')}</h3><p>${t("Ви — один із богів. Здоров'я кожного бога — <b>{n}</b>. Хто першим доведе здоров'я суперника до 0, той переміг.", {n: DK().hp || 25})}</p>
+    <h3>${t('Колода')}</h3><ul>${DK().packs === 3 ? `<li>${t('Оберіть <b>одного бога</b> і <b>три знамена</b>: усі три свого бога або два свого + одне нейтральне (Найманці, Механізми, Мандрівні Маги, Чудовиська).')}</li>
+      <li>${t('Три знамена — це <b>{n}</b> карт. Можна додати до {a} нагород і {b} (★★) — за кожну відкладаєте одну карту знамен.', {n: DK().size, a: DK().other, b: tn(LEGS, DK().leg)})}</li>`
+      : `<li>${t('Оберіть <b>одного бога</b> і <b>два знамена</b>: обидва свого бога або одне своє + одне нейтральне (Найманці, Механізми, Мандрівні Маги, Чудовиська).')}</li>
+      <li>${t('Два знамена — це 32 карти. Відкладіть <b>2 карти</b> на вибір (або навмання) — у колоді лишиться <b>30</b>.')}</li>`}
+      <li>${t('Бог і знамена в суперників не повторюються.')}</li></ul>
+    <h3>${t('Кузня колод')}</h3><p>${t("Другий режим кімнати. Той, хто створив кімнату, обирає на початку: <b>«Знамена»</b> чи <b>«Кузня колод»</b>. У Кузні ви самі збираєте колоду з <b>30 карт</b>: беріть будь-які карти свого бога з усіх його знамен і не більше <b>10 нейтральних</b>. Однакових карт — не більше <b>2</b> (і не більше, ніж є в грі). Можна додати нагороди зі Скарбниці. Торкніться карти, щоб додати її, торкніться в списку, щоб прибрати, затисніть — щоб прочитати. Кнопка <b>«🎲 Зібрати за мене»</b> добере решту карт сама. Колода кожного бога запам'ятовується.")}</p>
+    <h3>${t('Щоденні завдання')}</h3><p>${t('Щодня — 3 нові завдання («📋 Завдання» у лобі). Кожне виконане рахується як ще одна перемога до скрині.')}</p>
+    <h3>${t('Початок партії')}</h3><ul><li>${t('Хто ходить першим, визначається навмання. Перший гравець бере <b>3 карти</b>, другий — <b>5 карт</b> та отримує <b>Іскру</b>.')}</li>
+      <li>${t('<b>Перездача</b> (один раз): торкніться карт, які хочете замінити, — вони повернуться в колоду, а ви візьмете нові.')}</li></ul>
+    <h3>${t('Типи карт')}</h3><ul><li>${t("<b>Істота</b> — виходить на поле, має Атаку (золота монета) і здоров'я (зелений самоцвіт).")}</li>
+      <li>${t('<b>Закляття</b> — спрацьовує одразу і йде в Склеп.')}</li>
+      <li>${t('<b>Пастка</b> — лежить закритою (до 2 одночасно) і спрацьовує сама в хід суперника, коли виконано її умову. Суперник бачить лише кількість пасток.')}</li>
+      <li>${t('<b>Реліквія</b> — зброя вашого бога: його Атака і запас міцності (скільки разів ще можна вдарити). Нова реліквія замінює стару.')}</li>
+      <li>${t('<b>Карти долі</b> — кидають кубик D6; на 1 — невдача.')}</li></ul>`;
   if (tab === 'Хід') return `
-    <h3>Що відбувається на початку ходу</h3><ul><li>Ви отримуєте <b>+1 кристал мани</b> (максимум 10) і всі кристали наповнюються.</li>
-      <li>Спрацьовують ефекти «на початку ходу», Опік і Гниль.</li><li>Ви берете <b>1 карту</b>.</li></ul>
-    <h3>Що можна робити (у будь-якому порядку)</h3><ul>
-      <li>Розігрувати карти, поки вистачає мани (вартість — синій кристал у лівому куті карти).</li>
-      <li>Атакувати своїми істотами (кожна — раз за хід).</li><li>Атакувати богом, якщо в нього є реліквія.</li>
-      <li>Використати <b>силу бога</b> — один раз за хід, за ману.</li>
-      <li><b>Іскра</b> (лише в того, хто ходить другим): один раз за партію дає +1 ману в цьому ході.</li></ul>
-    <p>Будь-що можна пропустити. Коли закінчите — натисніть <b>«Кінець ходу»</b>.</p>
-    <h3>Кінець ходу</h3><ul><li>Спрацьовують ефекти «у кінці ходу» і Регенерація.</li><li>Якщо в руці більше <b>9</b> карт, найдешевші скидаються.</li></ul>
-    <h3>Обмеження</h3><ul><li>На полі — до <b>6</b> істот у кожного гравця.</li><li>Пасток — до <b>2</b>.</li>
-      <li><b>Виснаження:</b> якщо колода закінчилась, а треба брати карту, ваш бог отримує 2 пошкодження, наступного разу 3, потім 4…</li></ul>`;
+    <h3>${t('Що відбувається на початку ходу')}</h3><ul><li>${t('Ви отримуєте <b>+1 кристал мани</b> (максимум 10) і всі кристали наповнюються.')}</li>
+      <li>${t('Спрацьовують ефекти «на початку ходу», Опік і Гниль.')}</li><li>${t('Ви берете <b>1 карту</b>.')}</li></ul>
+    <h3>${t('Що можна робити (у будь-якому порядку)')}</h3><ul>
+      <li>${t('Розігрувати карти, поки вистачає мани (вартість — синій кристал у лівому куті карти).')}</li>
+      <li>${t('Атакувати своїми істотами (кожна — раз за хід).')}</li><li>${t('Атакувати богом, якщо в нього є реліквія.')}</li>
+      <li>${t('Використати <b>силу бога</b> — один раз за хід, за ману.')}</li>
+      <li>${t('<b>Іскра</b> (лише в того, хто ходить другим): один раз за партію дає +1 ману в цьому ході.')}</li></ul>
+    <p>${t('Будь-що можна пропустити. Коли закінчите — натисніть <b>«Кінець ходу»</b>.')}</p>
+    <h3>${t('Кінець ходу')}</h3><ul><li>${t('Спрацьовують ефекти «у кінці ходу» і Регенерація.')}</li><li>${t('Якщо в руці більше <b>9</b> карт, найдешевші скидаються.')}</li></ul>
+    <h3>${t('Обмеження')}</h3><ul><li>${t('На полі — до <b>6</b> істот у кожного гравця.')}</li><li>${t('Пасток — до <b>2</b>.')}</li>
+      <li>${t('<b>Виснаження:</b> якщо колода закінчилась, а треба брати карту, ваш бог отримує 2 пошкодження, наступного разу 3, потім 4…')}</li></ul>`;
   if (tab === 'Бій') return `
-    <h3>Атака істот</h3><ul><li>Щойно зіграна істота цього ходу ще <b>не атакує</b> (крім Ривку й Наскоку).</li>
-      <li>Атакувати можна ворожу істоту або ворожого бога.</li>
-      <li>Коли істоти б'ються, <b>обидві</b> завдають одна одній пошкоджень, рівних своїй Атаці. Здоров'я 0 — істота гине і йде в Склеп.</li>
-      <li>Пошкодження лишаються до кінця партії (якщо їх не зцілити).</li></ul>
-    <h3>Обмеження цілей</h3><ul><li>Якщо в суперника є <b>Охоронець</b>, атакувати можна тільки Охоронця.</li>
-      <li>Істоту в <b>Тіні</b> атакувати не можна.</li><li>Закляття можуть цілити будь-кого, кого дозволяє текст карти.</li></ul>
-    <h3>Бог із реліквією</h3><ul><li>Бог б'є з Атакою реліквії; кожен удар забирає 1 міцність.</li>
-      <li>Якщо бог атакує істоту, вона б'є у відповідь — пошкодження отримує бог.</li></ul>
-    <div class="tip">Зелена рамка навколо вашої істоти означає: вона може атакувати зараз.</div>`;
+    <h3>${t('Атака істот')}</h3><ul><li>${t('Щойно зіграна істота цього ходу ще <b>не атакує</b> (крім Ривку й Наскоку).')}</li>
+      <li>${t('Атакувати можна ворожу істоту або ворожого бога.')}</li>
+      <li>${t("Коли істоти б'ються, <b>обидві</b> завдають одна одній пошкоджень, рівних своїй Атаці. Здоров'я 0 — істота гине і йде в Склеп.")}</li>
+      <li>${t('Пошкодження лишаються до кінця партії (якщо їх не зцілити).')}</li></ul>
+    <h3>${t('Обмеження цілей')}</h3><ul><li>${t('Якщо в суперника є <b>Охоронець</b>, атакувати можна тільки Охоронця.')}</li>
+      <li>${t('Істоту в <b>Тіні</b> атакувати не можна.')}</li><li>${t('Закляття можуть цілити будь-кого, кого дозволяє текст карти.')}</li></ul>
+    <h3>${t('Бог із реліквією')}</h3><ul><li>${t("Бог б'є з Атакою реліквії; кожен удар забирає 1 міцність.")}</li>
+      <li>${t("Якщо бог атакує істоту, вона б'є у відповідь — пошкодження отримує бог.")}</li></ul>
+    <div class="tip">${t('Зелена рамка навколо вашої істоти означає: вона може атакувати зараз.')}</div>`;
   if (tab === 'Вміння') {
     const kws = ['Охоронець', 'Ривок', 'Наскок', 'Отрута', 'Вампіризм', 'Лють', 'Подвійний удар', 'Шипи', 'Регенерація', 'Відродження', 'Надмір', "Сум'яття"];
     const sts = [['Щит', 'st_shield'], ['Броня', 'armor'], ['Тінь', 'st_shadow'], ['Оберіг', 'st_ward'], ['Сон', 'st_sleep'], ['Прокляття', 'st_curse'],
       ['Опік', 'st_burn'], ['Гниль', 'st_poison'], ['Кровотеча', 'st_poison']];
-    return `<p>Значки над міні-картою на полі — постійні вміння, значки в куті — стани. Затисніть істоту, щоб побачити, що саме діє на неї зараз.</p>
-      <h3>Вміння істот</h3>${kws.map(k => R(kwIcon(k), k + (k === 'Шипи' || k === 'Регенерація' ? ' N' : ''), HELP[k])).join('')}
-      <h3>Стани</h3>${sts.map(([k, i]) => R(stIc(i), k + (k === 'Броня' || k === 'Опік' ? ' N' : ''), HELP[k])).join('')}
-      ${R('<span class="ic"></span>', 'Зростання N (+N/+N)', 'Істота назавжди отримує +N Атаки і +N здоров\'я.')}
-      <h3>Слова в текстах карт</h3>
-      ${R('<span class="ic"></span>', 'Клич', 'Спрацьовує, коли ви кладете цю карту з руки.')}
-      ${R('<span class="ic"></span>', 'Передсмертний хрип', 'Спрацьовує, коли істота гине.')}
-      ${R('<span class="ic"></span>', 'Зцілення N', 'Відновлює до N здоров\'я (не вище максимуму) і знімає Опік, Гниль, Кровотечу.')}
-      ${R('<span class="ic"></span>', 'Прокляти', 'Істота втрачає всі вміння й стани (Щит, Броню, Тінь, Оберіг…).')}
-      ${R('<span class="ic"></span>', 'Приспати', 'Істота пропускає свою наступну атаку.')}
-      ${R('<span class="ic"></span>', 'Передбачення N', 'Подивіться N верхніх карт колоди: одну візьміть у руку, решту — під низ колоди.')}
-      ${R('<span class="ic"></span>', 'Відлуння', 'Після розіграшу закляття можна зіграти ще раз (за ману) — потім воно йде в Склеп.')}
-      ${R('<span class="ic"></span>', 'Чари +N', 'Ваші закляття завдають на N пошкоджень більше.')}
-      ${R('<span class="ic"></span>', 'Зграя', 'Бонус діє, поки поруч є інший ваш Звір.')}
-      ${R(kwIcon('Наказ'), 'Наказ (N)', HELP['Наказ'])}
-      ${R(kwIcon('Сусідство'), 'Сусідство', HELP['Сусідство'])}
-      ${R(kwIcon('Поглинання'), 'Поглинання', HELP['Поглинання'])}
-      ${R(kwIcon('Пара'), 'Пара', HELP['Пара'])}
-      ${R('<span class="ic"></span>', 'Склеп', 'Скид: туди йдуть загиблі істоти та зіграні закляття.')}
-      ${GODS.includes('Каліксар') ? R('<span class="ic"></span>', 'Борг', HELP['Борг']) + R('<span class="ic"></span>', 'Найм', HELP['Найм']) : ''}`;
+    const E = '<span class="ic"></span>';
+    return `<p>${t('Значки над міні-картою на полі — постійні вміння, значки в куті — стани. Затисніть істоту, щоб побачити, що саме діє на неї зараз.')}</p>
+      <h3>${t('Вміння істот')}</h3>${kws.map(k => R(kwIcon(k), t(k) + (k === 'Шипи' || k === 'Регенерація' ? ' N' : ''), HELP[k])).join('')}
+      <h3>${t('Стани')}</h3>${sts.map(([k, i]) => R(stIc(i), t(k) + (k === 'Броня' || k === 'Опік' ? ' N' : ''), HELP[k])).join('')}
+      ${R(E, t('Зростання N (+N/+N)'), t("Істота назавжди отримує +N Атаки і +N здоров'я."))}
+      <h3>${t('Слова в текстах карт')}</h3>
+      ${['Клич', 'Передсмертний хрип', 'Зцілення N', 'Прокляти', 'Приспати', 'Передбачення N', 'Відлуння', 'Чари +N', 'Зграя'].map(k => R(E, t(k), TERMS.find(x => x[0] === k)[2])).join('')}
+      ${R(kwIcon('Наказ'), t('Наказ (N)'), HELP['Наказ'])}
+      ${R(kwIcon('Сусідство'), t('Сусідство'), HELP['Сусідство'])}
+      ${R(kwIcon('Поглинання'), t('Поглинання'), HELP['Поглинання'])}
+      ${R(kwIcon('Пара'), t('Пара'), HELP['Пара'])}
+      ${R(E, t('Склеп'), TERMS.find(x => x[0] === 'Склеп')[2])}
+      ${GODS.includes('Каліксар') ? R(E, t('Борг'), HELP['Борг']) + R(E, t('Найм'), HELP['Найм']) : ''}`;
   }
   if (tab === 'Боги') {
-    const D = {'Аурелія': 'світло і захист: Охоронці, Щити, лікування', 'Мортесса': 'смерть: Кістяки, Передсмертні хрипи, Отрута, Вампіризм, жертви',
-      'Ферон': 'звірі: Зграя, Зростання, швидкі атаки й великі звірі', 'Селестор': 'магія і контроль: закляття, Чари, Сон, пастки',
-      'Каліксар': 'золото й угоди: Борг, Найм ворожих істот, обміни й пастки'};
+    const D = {'Аурелія': t('світло і захист: Охоронці, Щити, лікування'), 'Мортесса': t('смерть: Кістяки, Передсмертні хрипи, Отрута, Вампіризм, жертви'),
+      'Ферон': t('звірі: Зграя, Зростання, швидкі атаки й великі звірі'), 'Селестор': t('магія і контроль: закляття, Чари, Сон, пастки'),
+      'Каліксар': t('золото й угоди: Борг, Найм ворожих істот, обміни й пастки')};
     return GODS.map(g => { const p = (CAT && CAT.gods[g]) || {};
-      return `<h3>${g}</h3><p>${D[g]}.</p><p>Сила бога: <b>${esc(p.power || '')}</b> (${p.power_cost ?? '?'} мани) — ${esc(p.power_text || '')}</p>`; }).join('') +
-      `<div class="tip">Сила бога — круглий медальйон унизу ліворуч; число на ньому — вартість. Використовується раз за хід.</div>`;
+      return `<h3>${esc(gn(g))}</h3><p>${D[g]}.</p><p>${t('Сила бога')}: <b>${esc(p.power || '')}</b> (${t('{n} мани', {n: p.power_cost ?? '?'})}) — ${esc(p.power_text || '')}</p>`; }).join('') +
+      `<div class="tip">${t('Сила бога — круглий медальйон унизу ліворуч; число на ньому — вартість. Використовується раз за хід.')}</div>`;
   }
   return `
-    <h3>Карти в руці</h3><ul><li><b>Зелена рамка</b> — на карту вистачає мани, її можна зіграти. Решта карт у ваш хід притемнені.</li>
-      <li><b>Потягніть карту вгору</b> на поле й відпустіть — карту зіграно. Або <b>торкніться чи затисніть</b> карту — вона відкриється великою з поясненням усіх слів у її тексті; натисніть «Зіграти».</li>
-      <li>Якщо карті потрібна ціль — можливі цілі підсвітяться червоним, торкніться потрібної. «Скасувати» або дотик у порожнє місце — передумали.</li></ul>
-    <h3>Істоти на полі</h3><ul><li><b>Зелена рамка</b> — істота ще може атакувати цього ходу.</li>
-      <li><b>Потягніть</b> свою істоту до ворога — з'явиться стрілка, відпустіть на цілі. Або торкніться істоти, потім — цілі.</li>
-      <li><b>Затисніть</b> будь-яку істоту (свою чи ворожу) — відкриється велика карта, поточні Атака й здоров'я та пояснення всіх її вмінь і станів.</li></ul>
-    <h3>Ваш бог</h3><ul><li><b>Портрет бога</b> — торкніться, щоб переглянути карту бога. Якщо в бога є реліквія і він може бити (зелена рамка) — потягніть портрет до цілі.</li>
-      <li><b>Медальйон</b> поруч із «Кінець ходу» — сила бога (число — її ціна). <b>Затисніть</b> медальйон, щоб прочитати, що він робить.</li>
-      <li><b>«Іскра +1»</b> у блоці бога — додаткова мана, один раз за партію (є лише в того, хто ходить другим).</li></ul>
-    <h3>Інше</h3><ul><li>На початку ходу з'являється плашка <b>«Ваш хід»</b>; карта, яку зіграв суперник, на мить показується великою.</li>
-      <li><b>Хроніка</b> — запис усього, що сталося в партії.</li><li><b>☰</b> — меню: правила, хроніка, здатися.</li>
-      <li><b>«Кінець ходу»</b> починає світитися, коли ходів більше не лишилось.</li></ul>`;
+    <h3>${t('Карти в руці')}</h3><ul><li>${t('<b>Зелена рамка</b> — на карту вистачає мани, її можна зіграти. Решта карт у ваш хід притемнені.')}</li>
+      <li>${t('<b>Потягніть карту вгору</b> на поле й відпустіть — карту зіграно. Або <b>торкніться чи затисніть</b> карту — вона відкриється великою з поясненням усіх слів у її тексті; натисніть «Зіграти».')}</li>
+      <li>${t('Якщо карті потрібна ціль — можливі цілі підсвітяться червоним, торкніться потрібної. «Скасувати» або дотик у порожнє місце — передумали.')}</li></ul>
+    <h3>${t('Істоти на полі')}</h3><ul><li>${t('<b>Зелена рамка</b> — істота ще може атакувати цього ходу.')}</li>
+      <li>${t("<b>Потягніть</b> свою істоту до ворога — з'явиться стрілка, відпустіть на цілі. Або торкніться істоти, потім — цілі.")}</li>
+      <li>${t("<b>Затисніть</b> будь-яку істоту (свою чи ворожу) — відкриється велика карта, поточні Атака й здоров'я та пояснення всіх її вмінь і станів.")}</li></ul>
+    <h3>${t('Ваш бог')}</h3><ul><li>${t('<b>Портрет бога</b> — торкніться, щоб переглянути карту бога. Якщо в бога є реліквія і він може бити (зелена рамка) — потягніть портрет до цілі.')}</li>
+      <li>${t('<b>Медальйон</b> поруч із «Кінець ходу» — сила бога (число — її ціна). <b>Затисніть</b> медальйон, щоб прочитати, що він робить.')}</li>
+      <li>${t('<b>«Іскра +1»</b> у блоці бога — додаткова мана, один раз за партію (є лише в того, хто ходить другим).')}</li></ul>
+    <h3>${t('Інше')}</h3><ul><li>${t("На початку ходу з'являється плашка <b>«Ваш хід»</b>; карта, яку зіграв суперник, на мить показується великою.")}</li>
+      <li>${t('<b>Хроніка</b> — запис усього, що сталося в партії.')}</li><li>${t('<b>☰</b> — меню: правила, хроніка, здатися.')}</li>
+      <li>${t('<b>«Кінець ходу»</b> починає світитися, коли ходів більше не лишилось.')}</li></ul>`;
 }
 // ---- Для новачків: короткі слайди (самі відкриваються при першому вході) і підказки під час гри
 const INTRO = () => [
-  ['👋', 'Привіт!', `«Знамена Богів» — гра в карти для двох. Ти граєш за <b>бога</b>. У кожного бога <b>${DK().hp || 30} життів</b>.<br>Хто першим забере всі життя в бога суперника — той переміг!`],
-  ['💎', 'Мана — це гроші на карти', `Кожна карта щось коштує — число в <b>синьому кристалі</b> в її кутку.<br>Щоходу мани стає на 1 більше: 1, 2, 3… аж до 10. Тому спершу граєш дешеві карти, а потім — сильніші й дорожчі.`],
-  ['🐺', 'Що на карті', `Істоти виходять на поле і б'ються за тебе. На кожній карті — три числа:`, 'anat-card',
-    `<b style="color:#9cc4ff">Мана</b> — скільки коштує зіграти.<br><b style="color:#ffd56a">Атака</b> — скільки шкоди завдає удар.<br><b style="color:#8fe08a">Здоров'я</b> — скільки шкоди витримає. Здоров'я 0 — істота гине.`],
-  ['🛡', 'Істота на полі', `На полі істота стає маленькою, але значки ті самі:`, 'anat-board',
-    `Поранена істота: камінь здоров'я <b style="color:#ff8a7a">червоніє</b>, а число показує, скільки здоров'я лишилось.<br>Значки згори — її вміння: затисни істоту, щоб прочитати.`],
-  ['⚔️', 'Як битися', `Істота, яку щойно поставили, ще «відпочиває». З наступного ходу вона може бити: <b>потягни її пальцем</b> на ворожу істоту або на портрет ворожого бога.<br>Дві істоти в бою ранять одна одну.`],
-  ['🟩', 'Зелена рамка — підказка', `Карта чи істота із <b>зеленою рамкою</b> — її можна використати просто зараз.<br>Зелених рамок не лишилось? Натисни <b>«Кінець ходу»</b> — тепер ходить суперник.`],
-  ['👆', 'Що робить ця карта?', `<b>Затисни пальцем</b> будь-яку карту чи істоту — вона стане великою, а під нею буде пояснення всіх незнайомих слів.`],
-  ['🤖', 'З чого почати', `Перша гра — найкраще <b>з комп'ютером</b>: кнопка «🤖 Грати з комп'ютером».<br>Колоду можна зібрати одним дотиком: <b>«🎲 Обери за мене»</b>. А коли освоїшся — спробуй <b>«Кузню колод»</b>: збери колоду сам з усіх карт свого бога.<br>Під час гри я підказуватиму, що робити. Удачі!`],
+  ['👋', t('Привіт!'), t('«Знамена Богів» — гра в карти для двох. Ти граєш за <b>бога</b>. У кожного бога <b>{n} життів</b>.<br>Хто першим забере всі життя в бога суперника — той переміг!', {n: DK().hp || 30})],
+  ['💎', t('Мана — це гроші на карти'), t('Кожна карта щось коштує — число в <b>синьому кристалі</b> в її кутку.<br>Щоходу мани стає на 1 більше: 1, 2, 3… аж до 10. Тому спершу граєш дешеві карти, а потім — сильніші й дорожчі.')],
+  ['🐺', t('Що на карті'), t('Істоти виходять на поле і б\'ються за тебе. На кожній карті — три числа:'), 'anat-card',
+    t('<b style="color:#9cc4ff">Мана</b> — скільки коштує зіграти.<br><b style="color:#ffd56a">Атака</b> — скільки шкоди завдає удар.<br><b style="color:#8fe08a">Здоров\'я</b> — скільки шкоди витримає. Здоров\'я 0 — істота гине.')],
+  ['🛡', t('Істота на полі'), t('На полі істота стає маленькою, але значки ті самі:'), 'anat-board',
+    t('Поранена істота: камінь здоров\'я <b style="color:#ff8a7a">червоніє</b>, а число показує, скільки здоров\'я лишилось.<br>Значки згори — її вміння: затисни істоту, щоб прочитати.')],
+  ['⚔️', t('Як битися'), t('Істота, яку щойно поставили, ще «відпочиває». З наступного ходу вона може бити: <b>потягни її пальцем</b> на ворожу істоту або на портрет ворожого бога.<br>Дві істоти в бою ранять одна одну.')],
+  ['🟩', t('Зелена рамка — підказка'), t('Карта чи істота із <b>зеленою рамкою</b> — її можна використати просто зараз.<br>Зелених рамок не лишилось? Натисни <b>«Кінець ходу»</b> — тепер ходить суперник.')],
+  ['👆', t('Що робить ця карта?'), t('<b>Затисни пальцем</b> будь-яку карту чи істоту — вона стане великою, а під нею буде пояснення всіх незнайомих слів.')],
+  ['🤖', t('З чого почати'), t('Перша гра — найкраще <b>з комп\'ютером</b>: кнопка «🤖 Грати з комп\'ютером».<br>Колоду можна зібрати одним дотиком: <b>«🎲 Обери за мене»</b>. А коли освоїшся — спробуй <b>«Кузню колод»</b>: збери колоду сам з усіх карт свого бога.<br>Під час гри я підказуватиму, що робити. Удачі!')],
 ];
 function intro(i) {
   const sl = INTRO(), n = sl.length; i = Math.max(0, Math.min(n - 1, i));
-  const [em, t, body, ex, after] = sl[i];
+  const [em, ttl, body, ex, after] = sl[i];
   const ov = $('ov'); ov.dataset.kind = 'intro'; ov.classList.remove('guideov');
-  ov.innerHTML = `<div class="intro"><div class="em">${em}</div><h2>${t}</h2><p>${body}</p>${introPic(ex)}${after ? `<p>${after}</p>` : ''}
+  ov.innerHTML = `<div class="intro"><div class="em">${em}</div><h2>${ttl}</h2><p>${body}</p>${introPic(ex)}${after ? `<p>${after}</p>` : ''}
     <div class="dots">${sl.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>
-    <div class="btns">${i ? `<button class="ghost" onclick="intro(${i - 1})">Назад</button>` : ''}
-      ${i < n - 1 ? `<button onclick="intro(${i + 1})">Далі</button>` : `<button onclick="introDone()">Почати!</button>`}</div>
-    ${i < n - 1 ? `<button class="skip" onclick="introDone()">Я вже вмію грати</button>` : `<button class="skip" onclick="introDone();guide()">Повні правила</button>`}</div>`;
+    <div class="btns">${i ? `<button class="ghost" onclick="intro(${i - 1})">${t('Назад')}</button>` : ''}
+      ${i < n - 1 ? `<button onclick="intro(${i + 1})">${t('Далі')}</button>` : `<button onclick="introDone()">${t('Почати!')}</button>`}</div>
+    ${i < n - 1 ? `<button class="skip" onclick="introDone()">${t('Я вже вмію грати')}</button>` : `<button class="skip" onclick="introDone();guide()">${t('Повні правила')}</button>`}</div>`;
   ov.classList.add('on'); ov.onclick = null;
 }
 function introPic(ex) {
   if (!ex) return '';
-  const L = (c, t, st) => `<span class="lb ${c}" style="${st}">${t}</span>`;
+  const L = (c, tx, st) => `<span class="lb ${c}" style="${st}">${tx}</span>`;
   if (ex === 'anat-card') return `<div class="anat"><img class="ex" src="${img('М2-02')}" alt="" style="width:150px">
-    ${L('m', '💎 Мана →', 'left:0;top:10px')}${L('a', '⚔ Атака →', 'left:0;bottom:12px')}${L('h', "← Здоров'я", 'right:0;bottom:12px')}</div>`;
+    ${L('m', t('💎 Мана →'), 'left:0;top:10px')}${L('a', t('⚔ Атака →'), 'left:0;bottom:12px')}${L('h', t("← Здоров'я"), 'right:0;bottom:12px')}</div>`;
   if (ex === 'anat-board') {
     const fake = {uid: -1, id: 'М2-02', atk: 2, hp: 2, maxhp: 3, status: [], kw: ['Вампіризм'], can_attack: false};
     return `<div class="anat board">${mnHtml(fake, true)}
-      ${L('a', '⚔ Атака →', 'left:18px;bottom:6px')}${L('h', "← Здоров'я", 'right:18px;bottom:6px')}${L('m', 'вміння ↓', 'left:50%;top:0;transform:translateX(-50%);color:#f3d37a;border-color:#c9a24a')}</div>`;
+      ${L('a', t('⚔ Атака →'), 'left:18px;bottom:6px')}${L('h', t("← Здоров'я"), 'right:18px;bottom:6px')}${L('m', t('вміння ↓'), 'left:50%;top:0;transform:translateX(-50%);color:#f3d37a;border-color:#c9a24a')}</div>`;
   }
   return `<img class="ex" src="${img(ex)}" alt="">`;
 }
@@ -1120,18 +1117,18 @@ function toggleCoach() {
 function coachOk() { if (coachKey) coachMark(coachKey); coach(); }
 function coachTip() {
   if (!COACH || !S || S.phase !== 'play') return null;
-  if (!myTurn()) return ['wait', '⏳ Зараз ходить суперник. Зачекай трішки — скоро знову твій хід.'];
+  if (!myTurn()) return ['wait', t('⏳ Зараз ходить суперник. Зачекай трішки — скоро знову твій хід.')];
   const me = S.me, T = [];
   const anyMove = me.hand.some(c => c.playable) || me.board.some(m => m.can_attack) || me.power.ok || me.hero_can_attack;
-  if (!anyMove) T.push(['end', '✅ Більше нічого зробити не можна. Натисни <b>«Кінець ходу»</b> — тепер ходитиме суперник.']);
-  if (me.hand.some(c => c.playable)) T.push(['play', '🃏 Карти із <b>зеленою рамкою</b> можна зіграти: потягни карту вгору на поле. Число в синьому кристалі — скільки мани вона коштує.']);
+  if (!anyMove) T.push(['end', t('✅ Більше нічого зробити не можна. Натисни <b>«Кінець ходу»</b> — тепер ходитиме суперник.')]);
+  if (me.hand.some(c => c.playable)) T.push(['play', t('🃏 Карти із <b>зеленою рамкою</b> можна зіграти: потягни карту вгору на поле. Число в синьому кристалі — скільки мани вона коштує.')]);
   if (me.board.some(m => m.can_attack)) {
-    if (S.opp.board.some(m => (m.kw || []).includes('Охоронець'))) T.push(['guard', '🛡 У суперника є <b>Охоронець</b>. Поки він живий, твої істоти можуть бити тільки його.']);
-    T.push(['attack', '⚔️ Твоя істота із <b>зеленою рамкою</b> може бити! Потягни її на ворожу істоту або на портрет ворожого бога вгорі.']);
+    if (S.opp.board.some(m => (m.kw || []).includes('Охоронець'))) T.push(['guard', t('🛡 У суперника є <b>Охоронець</b>. Поки він живий, твої істоти можуть бити тільки його.')]);
+    T.push(['attack', t('⚔️ Твоя істота із <b>зеленою рамкою</b> може бити! Потягни її на ворожу істоту або на портрет ворожого бога вгорі.')]);
   }
-  if (me.board.some(m => m.order && m.order.ok)) T.push(['order', '⚑ Істота з <b>червоним значком ⚑</b> може виконати <b>Наказ</b>: торкніться її й натисніть «Наказ». Атака від цього не зникає.']);
-  if (me.power.ok) T.push(['power', '🔮 Круглий медальйон біля «Кінець ходу» — <b>сила твого бога</b>. Затисни його, щоб прочитати, що він робить, а натисни — щоб використати.']);
-  T.push(['zoom', '👆 Не знаєш, що робить карта? <b>Затисни її пальцем</b> — побачиш велику карту з поясненнями.']);
+  if (me.board.some(m => m.order && m.order.ok)) T.push(['order', t('⚑ Істота з <b>червоним значком ⚑</b> може виконати <b>Наказ</b>: торкніться її й натисніть «Наказ». Атака від цього не зникає.')]);
+  if (me.power.ok) T.push(['power', t('🔮 Круглий медальйон біля «Кінець ходу» — <b>сила твого бога</b>. Затисни його, щоб прочитати, що він робить, а натисни — щоб використати.')]);
+  T.push(['zoom', t('👆 Не знаєш, що робить карта? <b>Затисни її пальцем</b> — побачиш велику карту з поясненнями.')]);
   return T.find(([k]) => !coachDone(k)) || null;
 }
 function coach() {
@@ -1175,21 +1172,21 @@ async function adminPanel() {
 function guide(tab) {
   tab = tab || 'Основи';
   const ov = $('ov'); ov.dataset.kind = 'guide'; ov.classList.add('guideov');
-  ov.innerHTML = `<div class="guide"><h2>Як грати</h2>
-    <div class="tabs">${GUIDE_TABS.map(t => `<button class="${t === tab ? '' : 'ghost'}" onclick="guide('${t}')">${t}</button>`).join('')}</div>
+  ov.innerHTML = `<div class="guide"><h2>${t('Як грати')}</h2>
+    <div class="tabs">${GUIDE_TABS.map(k => `<button class="${k === tab ? '' : 'ghost'}" onclick="guide('${k}')">${t(k)}</button>`).join('')}</div>
     <div class="gbody">${guideHtml(tab)}</div>
-    <button class="ghost close" onclick="closeOv()">Закрити</button></div>`;
+    <button class="ghost close" onclick="closeOv()">${t('Закрити')}</button></div>`;
   ov.classList.add('on'); ov.onclick = e => { if (e.target === ov) closeOv(); };
 }
 
 // ---- довге натискання на нагороду: велика карта + пояснення вмінь з її тексту + кнопка вибору
 function rewardInfo(id) {
   const c = CAT.cards[id]; if (!c) return;
-  const txt = c.text || '';
+  const txt = c.text_uk || c.text || '';
   const rows = Object.keys(HELP).filter(k => txt.includes(k) || (k === 'Найм' && /найм/i.test(txt)))
-    .map(k => `<div class="row">${kwIcon(k)}<div><b>${esc(k)}</b> — ${HELP[k]}</div></div>`).join('');
+    .map(k => `<div class="row">${kwIcon(k)}<div><b>${esc(t(k))}</b> — ${HELP[k]}</div></div>`).join('');
   const on = deck.rewards.includes(id);
-  zoom(id, `<button onclick="closeOv();toggleReward('${id}',true)">${on ? 'Прибрати з колоди' : 'Додати в колоду'}</button>`);
+  zoom(id, `<button onclick="closeOv();toggleReward('${id}',true)">${on ? t('Прибрати з колоди') : t('Додати в колоду')}</button>`);
   if (rows) $('ov').querySelector('.btns').insertAdjacentHTML('beforebegin', `<div class="minfo">${rows}</div>`);
   haptic('medium');
 }
@@ -1198,22 +1195,22 @@ function minionInfo(uid) {
   const m = findMinion(S, uid); if (!m) return;
   if (sel) cancelTarget();
   const cmp = (v, b) => v > b ? 'up' : v < b ? 'down' : '';
-  let rows = (m.kw || []).map(k => `<div class="row">${kwIcon(k)}<div><b>${esc(k)}</b> — ${HELP[kwBase(k)] || ''}</div></div>`).join('');
+  let rows = (m.kw || []).map(k => `<div class="row">${kwIcon(k)}<div><b>${esc(kt(k))}</b> — ${HELP[kwBase(k)] || ''}</div></div>`).join('');
   rows += m.status.filter(x => x !== 'Охоронець').map(x => {
     const base = kwBase(x);
-    if (x.startsWith('+')) return `<div class="row"><span class="ic"></span><div><b>${esc(x)}</b> — Зростання: постійні +Атака/+здоров'я.</div></div>`;
+    if (x.startsWith('+')) return `<div class="row"><span class="ic"></span><div><b>${esc(x)}</b> — ${t("Зростання: постійні +Атака/+здоров'я.")}</div></div>`;
     const ic = ST_IMG[base] ? `<span class="ic" style="background-image:url('/static/ui/${ST_IMG[base]}.webp')"></span>` : '<span class="ic"></span>';
-    return `<div class="row">${ic}<div><b>${esc(x)}</b> — ${HELP[base] || ''}</div></div>`;
+    return `<div class="row">${ic}<div><b>${esc(kt(x))}</b> — ${HELP[base] || ''}</div></div>`;
   }).join('');
   const own = S.me.board.some(x => x.uid === uid);
-  const btn = (own && m.order && m.order.ok ? `<button onclick="closeOv();startOrder(${uid})">Наказ</button>` : '') +
-    (own && m.can_attack && m.targets.length ? `<button onclick="closeOv();startAttack(${uid})">Атакувати</button>` : '');
-  if (m.order) rows += `<div class="row">${kwIcon('Наказ')}<div><b>Наказ (${m.order.n})</b> — ${m.order.ok ? 'готовий: торкніться «Наказ».' : m.order.cd > 0 ? 'перезарядка: ще ' + m.order.cd + ' ' + (m.order.cd === 1 ? 'хід' : 'ходи') + '.' : m.order.fresh ? 'з наступного ходу.' : 'недоступний зараз.'} ${HELP['Наказ']}</div></div>`;
+  const btn = (own && m.order && m.order.ok ? `<button onclick="closeOv();startOrder(${uid})">${t('Наказ')}</button>` : '') +
+    (own && m.can_attack && m.targets.length ? `<button onclick="closeOv();startAttack(${uid})">${t('Атакувати')}</button>` : '');
+  if (m.order) rows += `<div class="row">${kwIcon('Наказ')}<div><b>${t('Наказ')} (${m.order.n})</b> — ${m.order.ok ? t('готовий: торкніться «Наказ».') : m.order.cd > 0 ? t('перезарядка: ще {n}.', {n: tn(['{n} хід', '{n} ходи', '{n} ходів'], m.order.cd)}) : m.order.fresh ? t('з наступного ходу.') : t('недоступний зараз.')} ${HELP['Наказ']}</div></div>`;
   zoom(m.id, btn);
   const ov = $('ov'); ov.querySelector('img.big').classList.add('lp');
   ov.querySelector('.btns').insertAdjacentHTML('beforebegin', `<div class="minfo"><div class="stats">
-    <span class="${cmp(m.atk, m.base_atk)}">⚔ Атака ${m.atk}</span><span class="${m.hp < m.maxhp ? 'down' : cmp(m.maxhp, m.base_hp)}">♥ Здоров'я ${m.hp}/${m.maxhp}</span></div>
-    ${rows || '<div class="row" style="justify-content:center;border:0;color:#a99a78">Без особливих вмінь і станів</div>'}</div>`);
+    <span class="${cmp(m.atk, m.base_atk)}">⚔ ${t('Атака')} ${m.atk}</span><span class="${m.hp < m.maxhp ? 'down' : cmp(m.maxhp, m.base_hp)}">♥ ${t("Здоров'я")} ${m.hp}/${m.maxhp}</span></div>
+    ${rows || '<div class="row" style="justify-content:center;border:0;color:#a99a78">' + t('Без особливих вмінь і станів') + '</div>'}</div>`);
   haptic('medium');
 }
 (function longPress() {
@@ -1262,15 +1259,15 @@ function renderGame() {
   $('oppboard').innerHTML = S.opp.board.map(m => mnHtml(m, false)).join('') ;
   $('myboard').innerHTML = S.me.board.map(m => mnHtml(m, true)).join('') ;
   const cards = S.me.hand.map(c => cardHtml(c, false)).concat(S.me.echo.map(c => cardHtml(c, true)));
-  $('hand').innerHTML = cards.join('') || '<span class="mute" style="padding:30px">рука порожня</span>';
+  $('hand').innerHTML = cards.join('') || '<span class="mute" style="padding:30px">' + t('рука порожня') + '</span>';
   $('hand').classList.toggle('myturn', myTurn()); $('myboard').classList.toggle('myturn', myTurn());
   $('turninfo').classList.toggle('mine', myTurn());
-  $('turninfo').textContent = S.phase === 'over' ? 'Партію завершено' : (myTurn() ? `Ваш хід · ${Math.ceil(S.turn / 2)}` : 'Хід суперника…');
+  $('turninfo').textContent = S.phase === 'over' ? t('Партію завершено') : (myTurn() ? t('Ваш хід') + ` · ${Math.ceil(S.turn / 2)}` : t('Хід суперника…'));
   if (S.me.hero_can_attack) $('por' + S.me.seat).classList.add('can');
   const pw = S.me.power;
   let a = `<button class="pw ${myTurn() && pw.ok ? 'ok' : ''}" title="${esc(pw.name)}" ${myTurn() && pw.ok ? '' : 'disabled'} onclick="clickPower()">.<span>${pw.cost}</span></button>`;
   const anyMove = myTurn() && (S.me.hand.some(c => c.playable) || S.me.board.some(m => m.can_attack) || pw.ok || S.me.hero_can_attack);
-  a += `<button id="endbtn" class="${myTurn() && !anyMove ? 'pulse' : ''}" ${myTurn() ? '' : 'disabled'} onclick="endTurn()">${S.phase === 'over' ? 'Кінець<br>партії' : myTurn() ? 'Кінець<br>ходу' : 'Хід<br>суперника'}</button>`;
+  a += `<button id="endbtn" class="${myTurn() && !anyMove ? 'pulse' : ''}" ${myTurn() ? '' : 'disabled'} onclick="endTurn()">${S.phase === 'over' ? t('Кінець<br>партії') : myTurn() ? t('Кінець<br>ходу') : t('Хід<br>суперника')}</button>`;
   $('me').insertAdjacentHTML('beforeend', `<div class="ctl">${a}</div>`);
   $('loglines').textContent = S.log.join('\n');
   requestAnimationFrame(fitBoard);
@@ -1285,7 +1282,7 @@ function renderGame() {
 }
 function cardHtml(c, echo) {
   return `<div class="hc ${c.playable ? 'ok' : ''}${c.emp ? ' emp' : ''}" data-i="${c.i}" data-echo="${echo ? 1 : 0}" onclick="clickCard(${c.i},${echo})"><img src="${img(c.id)}">
-    ${c.cost !== c.base_cost ? `<span class="cst">${c.cost}</span>` : ''}${echo ? '<span class="ech">Відлуння</span>' : ''}</div>`;
+    ${c.cost !== c.base_cost ? `<span class="cst">${c.cost}</span>` : ''}${echo ? '<span class="ech">' + t('Відлуння') + '</span>' : ''}</div>`;
 }
 function floats() {
   if (!prev || prev.phase !== 'play' && prev.phase !== 'over') return;
@@ -1304,7 +1301,7 @@ function floats() {
 // ---- взаємодія
 function zoom(id, btns) {
   const ov = $('ov'); ov.dataset.kind = 'zoom';
-  ov.innerHTML = `<img class="big" src="${img(id)}"><div class="btns">${btns || ''}<button class="ghost" onclick="closeOv()">Закрити</button></div>`;
+  ov.innerHTML = `<img class="big" src="${img(id)}"><div class="btns">${btns || ''}<button class="ghost" onclick="closeOv()">${t('Закрити')}</button></div>`;
   ov.classList.add('on'); ov.onclick = e => { if (e.target === ov) closeOv(); };
 }
 function closeOv() { $('ov').classList.remove('on', 'guideov'); $('ov').dataset.kind = ''; }
@@ -1312,22 +1309,24 @@ function clickCard(i, echo) {
   if (sel) cancelTarget();
   const c = (echo ? S.me.echo : S.me.hand)[i];
   const can = c.playable;
-  zoom(c.id, can ? `<button onclick="closeOv();playCard(${i},${echo})">Зіграти (${c.cost})</button>` : '');
+  zoom(c.id, can ? `<button onclick="closeOv();playCard(${i},${echo})">${t('Зіграти')} (${c.cost})</button>` : '');
   const rows = cardHelpRows(c.id);
   if (rows) { const ov = $('ov'); ov.querySelector('img.big').classList.add('lp');
     ov.querySelector('.btns').insertAdjacentHTML('beforebegin', `<div class="minfo">${rows}</div>`); }
 }
+// український оригінал тексту карти (у перекладених режимах c.text — переклад): для розбору за ключовими словами
+function ukText(id) { const k = CAT && CAT.cards[id]; return k ? (k.text_uk !== undefined ? k.text_uk : k.text) || '' : ''; }
 function playCard(i, echo, pos) {
   const c = (echo ? S.me.echo : S.me.hand)[i];
   if (c.target && c.targets.length) {
     startTarget({kind: 'play', i, echo, pos, targets: c.targets},
-      /Поглин/.test(c.text || '') ? 'Поглинання: оберіть свою істоту' :
-      c.target === 'friend' ? 'Виберіть свою істоту' : c.target === 'enemy' ? 'Виберіть ворожу істоту' : 'Виберіть ціль');
+      /Поглин/.test(ukText(c.id) || c.text || '') ? t('Поглинання: оберіть свою істоту') :
+      c.target === 'friend' ? t('Виберіть свою істоту') : c.target === 'enemy' ? t('Виберіть ворожу істоту') : t('Виберіть ціль'));
   } else act('play', {i, echo, pos});
 }
 function clickMinion(uid, own) {
   if (window.__lpDone && Date.now() - window.__lpDone < 700) return;   // це було довге натискання — клік ігноруємо
-  if (sel) { const t = {kind: 'minion', uid}; if (isTarget(t)) return fire(t); if (!(own && sel.kind === 'attack')) return; }
+  if (sel) { const tt = {kind: 'minion', uid}; if (isTarget(tt)) return fire(tt); if (!(own && sel.kind === 'attack')) return; }
   const m = findMinion(S, uid);
   if (own && m.order && m.order.ok) return minionInfo(uid);      // є Наказ: показуємо вибір «Наказ» / «Атакувати»
   if (own && m.can_attack && m.targets.length) {
@@ -1338,21 +1337,21 @@ function clickMinion(uid, own) {
 }
 function startAttack(uid) {
   const m = findMinion(S, uid); if (!m) return;
-  if ((m.kw || []).includes("Сум'яття")) { toast("Сум'яття: б'є випадкову ціль"); return act('attack', {uid, target: m.targets[0]}); }
-  startTarget({kind: 'attack', uid, targets: m.targets}, m.rushing ? 'Атака: лише істоти (Наскок)' : 'Кого атакуємо?');
+  if ((m.kw || []).includes("Сум'яття")) { toast(t("Сум'яття: б'є випадкову ціль")); return act('attack', {uid, target: m.targets[0]}); }
+  startTarget({kind: 'attack', uid, targets: m.targets}, m.rushing ? t('Атака: лише істоти (Наскок)') : t('Кого атакуємо?'));
   const el = document.getElementById('m' + uid); if (el) el.classList.add('sel');
 }
 function startOrder(uid) {
   const m = findMinion(S, uid); if (!m || !m.order || !m.order.ok) return;
   const k = m.order.kind;
   if (k && m.order.targets.length) {
-    startTarget({kind: 'order', uid, targets: m.order.targets}, k === 'friend' ? 'Наказ: оберіть свою істоту' : k === 'enemy' ? 'Наказ: оберіть ворожу істоту' : 'Наказ: оберіть ціль');
+    startTarget({kind: 'order', uid, targets: m.order.targets}, k === 'friend' ? t('Наказ: оберіть свою істоту') : k === 'enemy' ? t('Наказ: оберіть ворожу істоту') : t('Наказ: оберіть ціль'));
     const el = document.getElementById('m' + uid); if (el) el.classList.add('sel');
   } else act('order', {uid});
 }
 function clickHero(seat) {
-  if (sel) { const t = {kind: 'hero', seat}; if (isTarget(t)) return fire(t); return; }
-  if (seat === S.me.seat && S.me.hero_can_attack) return startTarget({kind: 'hero', targets: S.me.hero_targets}, 'Ваш бог атакує реліквією');
+  if (sel) { const tt = {kind: 'hero', seat}; if (isTarget(tt)) return fire(tt); return; }
+  if (seat === S.me.seat && S.me.hero_can_attack) return startTarget({kind: 'hero', targets: S.me.hero_targets}, t('Ваш бог атакує реліквією'));
   const p = seat === S.me.seat ? S.me : S.opp;
   zoom('GOD:' + p.god, p.relic ? '' : '');
 }
@@ -1361,12 +1360,12 @@ function clickRelic(seat) {
   const p = seat === S.me.seat ? S.me : S.opp; if (!p.relic) return;
   zoom(p.relic.id);
   const ov = $('ov'), rows = cardHelpRows(p.relic.id);
-  ov.querySelector('.btns').insertAdjacentHTML('beforebegin', `<div class="minfo"><div class="stats"><span>Атака ${p.relic.atk}</span><span>Міцність ${p.relic.dur}</span></div>${rows || ''}</div>`);
+  ov.querySelector('.btns').insertAdjacentHTML('beforebegin', `<div class="minfo"><div class="stats"><span>${t('Атака')} ${p.relic.atk}</span><span>${t('Міцність')} ${p.relic.dur}</span></div>${rows || ''}</div>`);
   if (rows) ov.querySelector('img.big').classList.add('lp');
 }
 function clickPower() {
   const pw = S.me.power;
-  if (pw.target && S.me.power_targets.length) startTarget({kind: 'power', targets: S.me.power_targets}, pw.target === 'friend' ? 'Кому дати Зростання?' : pw.target === 'enemy' ? 'Кому дати Борг 1?' : 'Куди 1 пошкодження?');
+  if (pw.target && S.me.power_targets.length) startTarget({kind: 'power', targets: S.me.power_targets}, pw.target === 'friend' ? t('Кому дати Зростання?') : pw.target === 'enemy' ? t('Кому дати Борг 1?') : t('Куди 1 пошкодження?'));
   else act('power');
 }
 function endTurn() {
@@ -1380,7 +1379,7 @@ function endTurn() {
 function turnBanner(mine) {
   document.querySelectorAll('.turnban').forEach(e => e.remove());
   const d = document.createElement('div'); d.className = 'turnban' + (mine ? '' : ' opp');
-  d.innerHTML = `<span>${mine ? 'Ваш хід' : 'Хід суперника'}</span>`; document.body.appendChild(d);
+  d.innerHTML = `<span>${mine ? t('Ваш хід') : t('Хід суперника')}</span>`; document.body.appendChild(d);
   if (mine) sfx('turn');
   setTimeout(() => d.remove(), 1600);
   if (mine) haptic('heavy');
@@ -1388,21 +1387,21 @@ function turnBanner(mine) {
 // показуємо карту, яку щойно зіграв суперник, і пастки, що спрацювали
 const BYNAME = {};
 function cardIdByName(n) {
-  if (!Object.keys(BYNAME).length && CAT) for (const [id, c] of Object.entries(CAT.cards)) if (!(c.name in BYNAME)) BYNAME[c.name] = id;
+  if (!Object.keys(BYNAME).length && CAT) for (const [id, c] of Object.entries(CAT.cards)) { const nk = c.name_uk || c.name; if (!(nk in BYNAME)) BYNAME[nk] = id; }
   return BYNAME[n];
 }
 let revealQ = [], revealBusy = false;
 function revealOpp() {
   if (!prev || prev.log_n == null || S.log_n == null) return;
   const k = Math.min(S.log_n - prev.log_n, S.log.length); if (k <= 0) return;
-  for (const line of S.log.slice(-k)) {
+  for (const line of (S.log_raw || S.log).slice(-k)) {      // розбір — за українським оригіналом рядка журналу
     let m = line.match(/^\s*(.+?) грає «(.+?)»/);
-    if (m && m[1] === S.opp.name) { revealQ.push({id: cardIdByName(m[2]), cap: `${S.opp.name} грає`}); continue; }
+    if (m && m[1] === (S.opp.name_raw || S.opp.name)) { revealQ.push({id: cardIdByName(m[2]), cap: t('{name} грає', {name: S.opp.name})}); continue; }
     m = line.match(/⚑ Пастка (.+?): (.+)$/);
-    if (m) { revealQ.push({id: cardIdByName(m[2].trim()), cap: 'Спрацювала пастка!'}); continue; }
+    if (m) { revealQ.push({id: cardIdByName(m[2].trim()), cap: t('Спрацювала пастка!')}); continue; }
     m = line.match(/🎲 (.+?): випало (\d)/);
     if (m) { const id = cardIdByName(m[1]), r = +m[2];
-      revealQ.push({id, dice: r, cap: `🎲 Випало ${r}`, sub: diceOutcome(id && CAT.cards[id] ? CAT.cards[id].text : '', r)}); }
+      revealQ.push({id, dice: r, cap: '🎲 ' + t('Випало {n}', {n: r}), sub: diceOutcome(id && CAT.cards[id] ? CAT.cards[id].text : '', r)}); }
   }
   nextReveal();
 }
@@ -1430,24 +1429,24 @@ function diceOutcome(t, r) {
 
 // довге натискання на медальйон сили — опис сили бога
 (function powerHelp() {
-  let t = null;
+  let tm = null;
   document.addEventListener('pointerdown', e => {
     const b = e.target.closest && e.target.closest('.ctl .pw'); if (!b || !S) return;
-    clearTimeout(t);
-    t = setTimeout(() => {
-      t = null; window.__dragDone = Date.now() + 400;
+    clearTimeout(tm);
+    tm = setTimeout(() => {
+      tm = null; window.__dragDone = Date.now() + 400;
       const pw = S.me.power, g = CAT.gods[S.me.god] || {};
       const ov = $('ov'); ov.dataset.kind = 'power';
-      ov.innerHTML = `<div class="minfo"><div class="stats">✦ ${esc(pw.name)} · ${pw.cost} мани</div>
-        <div class="row"><div>${esc(pw.text || g.power_text || '')}<br><span class="mute">Раз за хід. Натисніть медальйон, щоб використати.</span></div></div></div>
-        <div class="btns"><button class="ghost" onclick="closeOv()">Закрити</button></div>`;
+      ov.innerHTML = `<div class="minfo"><div class="stats">✦ ${esc(pw.name)} · ${t('{n} мани', {n: pw.cost})}</div>
+        <div class="row"><div>${esc(pw.text || g.power_text || '')}<br><span class="mute">${t('Раз за хід. Натисніть медальйон, щоб використати.')}</span></div></div></div>
+        <div class="btns"><button class="ghost" onclick="closeOv()">${t('Закрити')}</button></div>`;
       ov.classList.add('on'); ov.onclick = e => { if (e.target === ov) closeOv(); };
       haptic('light');
     }, 450);
   });
-  const stop = () => { clearTimeout(t); t = null; };
+  const stop = () => { clearTimeout(tm); tm = null; };
   document.addEventListener('pointerup', stop); document.addEventListener('pointercancel', stop);
-  document.addEventListener('pointermove', e => { if (t && e.target.closest && !e.target.closest('.ctl .pw')) stop(); }, {passive: true});
+  document.addEventListener('pointermove', e => { if (tm && e.target.closest && !e.target.closest('.ctl .pw')) stop(); }, {passive: true});
 })();
 
 // перетягування: карта з руки вгору → зіграти; своя істота / бог → стрілка до цілі
@@ -1504,8 +1503,8 @@ function diceOutcome(t, r) {
         document.body.appendChild(g); st.ghost = g; st.el.classList.add('dragging'); $('game').classList.add('dropzone'); haptic('light');
         const cc = (st.echo ? S.me.echo : S.me.hand)[st.i]; st.isCreature = !!cc && cc.type === 'creature';
       } else {
-        if (st.kind === 'attack') startTarget({kind: 'attack', uid: st.uid, targets: st.m.targets}, st.m.rushing ? 'Атака: лише істоти (Наскок)' : 'Тягніть до цілі');
-        else startTarget({kind: 'hero', targets: S.me.hero_targets}, 'Тягніть до цілі');
+        if (st.kind === 'attack') startTarget({kind: 'attack', uid: st.uid, targets: st.m.targets}, st.m.rushing ? t('Атака: лише істоти (Наскок)') : t('Тягніть до цілі'));
+        else startTarget({kind: 'hero', targets: S.me.hero_targets}, t('Тягніть до цілі'));
         st.el.classList.add('sel'); $('arrow').classList.add('on');
       }
     }
@@ -1525,8 +1524,8 @@ function diceOutcome(t, r) {
       if (e.type === 'pointerup' && e.clientY < handTop() - 10) playCard(s.i, s.echo, s.isCreature ? s.pos : undefined);
     } else {
       $('arrow').classList.remove('on');
-      const t = e.type === 'pointerup' ? targetAt(e.clientX, e.clientY) : null;
-      if (t && isTarget(t)) fire(t); else { cancelTarget(); if (t) toast('Цю ціль атакувати не можна'); }
+      const tg2 = e.type === 'pointerup' ? targetAt(e.clientX, e.clientY) : null;
+      if (tg2 && isTarget(tg2)) fire(tg2); else { cancelTarget(); if (tg2) toast(t('Цю ціль атакувати не можна')); }
     }
   }
   document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
@@ -1544,67 +1543,68 @@ document.addEventListener('click', e => {
 function startTarget(s, txt) { sel = s; $('bannertxt').textContent = txt; $('banner').classList.add('on'); $('cancelbtn').classList.add('on'); applyTargets(); haptic(); }
 function applyTargets() {
   document.querySelectorAll('.tgt').forEach(e => e.classList.remove('tgt'));
-  for (const t of sel.targets) { const el = t.kind === 'hero' ? $('por' + t.seat) : $('m' + t.uid); if (el) el.classList.add('tgt'); }
+  for (const tt of sel.targets) { const el = tt.kind === 'hero' ? $('por' + tt.seat) : $('m' + tt.uid); if (el) el.classList.add('tgt'); }
 }
 function isTarget(t) { return sel && sel.targets.some(x => x.kind === t.kind && (t.kind === 'hero' ? x.seat === t.seat : x.uid === t.uid)); }
 function cancelTarget() { sel = null; $('banner').classList.remove('on'); $('cancelbtn').classList.remove('on'); document.querySelectorAll('.tgt,.sel').forEach(e => e.classList.remove('tgt', 'sel')); }
 // шкода у свою ціль («будь-якій цілі»): дозволено, але перепитуємо — частіше це випадковий дотик
-function ownHarm(s, t) {
-  const own = t.kind === 'hero' ? t.seat === S.me.seat : S.me.board.some(m => m.uid === t.uid);
+function ownHarm(s, tt) {
+  const own = tt.kind === 'hero' ? tt.seat === S.me.seat : S.me.board.some(m => m.uid === tt.uid);
   if (!own) return false;
   if (s.kind === 'power') return S.me.power.target === 'any';
   if (s.kind === 'order') return (findMinion(S, s.uid) || {order: {}}).order.kind === 'any';
   if (s.kind !== 'play') return false;
   const c = (s.echo ? S.me.echo : S.me.hand)[s.i];
-  return !!c && c.target === 'any' && /пошкодж/i.test(c.text || '');
+  return !!c && c.target === 'any' && /пошкодж/i.test(ukText(c.id) || c.text || '');
 }
-function fire(t) {
-  if (ownHarm(sel, t) && !confirm(t.kind === 'hero' ? 'Завдати шкоди своєму богові?' : 'Завдати шкоди своїй істоті?')) return;
+function fire(tt) {
+  if (ownHarm(sel, tt) && !confirm(tt.kind === 'hero' ? t('Завдати шкоди своєму богові?') : t('Завдати шкоди своїй істоті?'))) return;
   const s = sel; cancelTarget();
-  if (s.kind === 'play') act('play', {i: s.i, echo: s.echo, target: t, pos: s.pos});
-  else if (s.kind === 'order') act('order', {uid: s.uid, target: t});
-  else if (s.kind === 'attack') act('attack', {uid: s.uid, target: t});
-  else if (s.kind === 'hero') act('hero', {target: t});
-  else if (s.kind === 'power') act('power', {target: t});
+  if (s.kind === 'play') act('play', {i: s.i, echo: s.echo, target: tt, pos: s.pos});
+  else if (s.kind === 'order') act('order', {uid: s.uid, target: tt});
+  else if (s.kind === 'attack') act('attack', {uid: s.uid, target: tt});
+  else if (s.kind === 'hero') act('hero', {target: tt});
+  else if (s.kind === 'power') act('power', {target: tt});
 }
 // ---- перездача, кінець
 function renderMull() {
   show('s-lobby');
   const done = S.mull_done;
-  let h = `<h2 style="text-align:center">${S.me.iskra ? 'Ви ходите другим: 5 карт та Іскра' : 'Ви ходите першим: 3 карти'}</h2>`;
-  if (done) h += `<p class="mute" style="text-align:center">Чекаємо на суперника…</p>`;
-  else h += `<p class="mute" style="text-align:center">Торкніться карт, які хочете замінити. Їх буде перемішано в колоду.</p>`;
-  if (!done && COACH && !coachDone('mull')) h += `<div class="coachline">💡 Це твої перші карти. Дорогі карти (велике число в синьому кристалі) на початку ще не зіграти — торкнись їх, щоб замінити на інші. Або просто тисни «Залишити всі».</div>`;
+  let h = `<h2 style="text-align:center">${S.me.iskra ? t('Ви ходите другим: 5 карт та Іскра') : t('Ви ходите першим: 3 карти')}</h2>`;
+  if (done) h += `<p class="mute" style="text-align:center">${t('Чекаємо на суперника…')}</p>`;
+  else h += `<p class="mute" style="text-align:center">${t('Торкніться карт, які хочете замінити. Їх буде перемішано в колоду.')}</p>`;
+  if (!done && COACH && !coachDone('mull')) h += `<div class="coachline">💡 ${t('Це твої перші карти. Дорогі карти (велике число в синьому кристалі) на початку ще не зіграти — торкнись їх, щоб замінити на інші. Або просто тисни «Залишити всі».')}</div>`;
   h += '<div class="mull">' + S.me.hand.map((c, i) => `<div class="hc ${mullSel.has(i) ? 'x' : ''}" onclick="${done ? '' : `tgMull(${i})`}"><img src="${img(c.id)}"></div>`).join('') + '</div>';
-  $('lobbybody').innerHTML = `<div class="mute" style="text-align:center">${esc(S.me.name)} (${esc(S.me.god)}) проти ${esc(S.opp.name)} (${esc(S.opp.god)})</div>` + h;
-  $('lobbybar').innerHTML = done ? '' : `<button onclick="doMull()">${mullSel.size ? 'Замінити ' + mullSel.size : 'Залишити всі'}</button>`;
+  $('lobbybody').innerHTML = `<div class="mute" style="text-align:center">${t('{a} ({ag}) проти {b} ({bg})', {a: esc(S.me.name), ag: esc(gn(S.me.god)), b: esc(S.opp.name), bg: esc(gn(S.opp.god))})}</div>` + h;
+  $('lobbybar').innerHTML = done ? '' : `<button onclick="doMull()">${mullSel.size ? t('Замінити') + ' ' + mullSel.size : t('Залишити всі')}</button>`;
 }
 function tgMull(i) { mullSel.has(i) ? mullSel.delete(i) : mullSel.add(i); renderMull(); haptic(); }
 function doMull() { coachMark('mull'); act('mulligan', {idx: [...mullSel]}); mullSel = new Set(); }
 function overOverlay() {
   const ov = $('ov'); if (ov.dataset.kind === 'over' || ov.dataset.kind === 'chest') return;
-  const w = S.winner, txt = w === S.you ? '🏆 Перемога!' : w === -1 ? 'Нічия' : 'Поразка';
+  const w = S.winner, txt = w === S.you ? t('🏆 Перемога!') : w === -1 ? t('Нічия') : t('Поразка');
   ov.dataset.kind = 'over'; sfx(w === S.you ? 'win' : 'lose');
-  ov.innerHTML = `<h1>${txt}</h1><div class="mute">Рахунок: ${S.score[0]} : ${S.score[1]}</div>${PROF ? `<div class="mute">🏆 Перемог: ${PROF.wins} · до скрині: ${PROF.next}</div>` : ''}${S.qnew && S.qnew.length ? `<div class="qdone">📋 Завдання виконано: ${S.qnew.map(esc).join(', ')}</div>` : ''}
-    <div class="btns"><button onclick="sendm({t:'rematch'})">Реванш</button><button class="ghost" onclick="sendm({t:'newdecks'})">Нові колоди</button></div>
-    ${w === S.you ? `<div class="btns"><button id="sharebtn" onclick="shareWin()">📣 Поділитися перемогою</button></div>` : ''}
-    <div class="btns"><button class="ghost" onclick="closeOv()">Подивитись поле</button><button class="ghost" onclick="mainMenu()">Головне меню</button></div>`;
+  ov.innerHTML = `<h1>${txt}</h1><div class="mute">${t('Рахунок')}: ${S.score[0]} : ${S.score[1]}</div>${PROF ? `<div class="mute">🏆 ${t('Перемог: {n}', {n: PROF.wins})} · ${t('до скрині: {n}', {n: PROF.next})}</div>` : ''}${S.qnew && S.qnew.length ? `<div class="qdone">📋 ${t('Завдання виконано')}: ${S.qnew.map(esc).join(', ')}</div>` : ''}
+    <div class="btns"><button onclick="sendm({t:'rematch'})">${t('Реванш')}</button><button class="ghost" onclick="sendm({t:'newdecks'})">${t('Нові колоди')}</button></div>
+    ${w === S.you ? `<div class="btns"><button id="sharebtn" onclick="shareWin()">📣 ${t('Поділитися перемогою')}</button></div>` : ''}
+    <div class="btns"><button class="ghost" onclick="closeOv()">${t('Подивитись поле')}</button><button class="ghost" onclick="mainMenu()">${t('Головне меню')}</button></div>`;
   ov.classList.add('on'); ov.onclick = null; haptic('heavy');
 }
 function menu() {
   const ov = $('ov'); ov.dataset.kind = 'menu';
-  ov.innerHTML = `<h2>Меню</h2><div class="btns" style="flex-direction:column">
-    <button class="ghost small" onclick="learn()">🎓 Пройти навчання</button>
-    <button class="ghost" onclick="guide()">Як грати · Правила</button>
-    <button class="ghost" onclick="toggleCoach()">${COACH ? '💡 Підказки новачка: увімк.' : '💡 Підказки новачка: вимк.'}</button>
-    <button class="ghost" onclick="toggleEmo()">${EMO_OFF ? '💬 Увімкнути емоції суперника' : '🔇 Вимкнути емоції суперника'}</button>
-    <button class="ghost" onclick="toggleMute()">${MUTE ? '🔇 Звук вимкнено' : '🔊 Звук увімкнено'}</button>
-    <button class="ghost" onclick="guide('Вміння')">Що означають значки й вміння</button>
-    <button class="ghost" onclick="toggleLog();closeOv()">Хроніка партії</button>
-    ${S.phase === 'play' ? `<button class="ghost" onclick="if(confirm('Здатися?')){act('concede');closeOv()}">Здатися</button>` : ''}
-    ${S.phase === 'over' ? `<button onclick="sendm({t:'rematch'});closeOv()">Реванш</button><button class="ghost" onclick="sendm({t:'newdecks'});closeOv()">Нові колоди</button>` : ''}
-    <button class="ghost" onclick="if(${S.phase === 'over'}||confirm('Вийти в головне меню? Поточна партія залишиться без вас.'))mainMenu()">Головне меню · нова кімната</button>
-    <button class="ghost" onclick="closeOv()">Закрити</button></div>`;
+  ov.innerHTML = `<h2>${t('Меню')}</h2><div class="btns" style="flex-direction:column">
+    <button class="ghost small" onclick="learn()">🎓 ${t('Пройти навчання')}</button>
+    <button class="ghost" onclick="guide()">${t('Як грати · Правила')}</button>
+    <button class="ghost" onclick="toggleCoach()">${COACH ? '💡 ' + t('Підказки новачка: увімк.') : '💡 ' + t('Підказки новачка: вимк.')}</button>
+    <button class="ghost" onclick="toggleEmo()">${EMO_OFF ? '💬 ' + t('Увімкнути емоції суперника') : '🔇 ' + t('Вимкнути емоції суперника')}</button>
+    <button class="ghost" onclick="toggleMute()">${MUTE ? '🔇 ' + t('Звук вимкнено') : '🔊 ' + t('Звук увімкнено')}</button>
+    <button class="ghost" onclick="guide('Вміння')">${t('Що означають значки й вміння')}</button>
+    <button class="ghost" onclick="toggleLog();closeOv()">${t('Хроніка партії')}</button>
+    ${S.phase === 'play' ? `<button class="ghost" onclick="if(confirm(${jsq(t('Здатися?'))})){act('concede');closeOv()}">${t('Здатися')}</button>` : ''}
+    ${S.phase === 'over' ? `<button onclick="sendm({t:'rematch'});closeOv()">${t('Реванш')}</button><button class="ghost" onclick="sendm({t:'newdecks'});closeOv()">${t('Нові колоди')}</button>` : ''}
+    <button class="ghost" onclick="if(${S.phase === 'over'}||confirm(${jsq(t('Вийти в головне меню? Поточна партія залишиться без вас.'))}))mainMenu()">${t('Головне меню · нова кімната')}</button>
+    ${langBar()}
+    <button class="ghost" onclick="closeOv()">${t('Закрити')}</button></div>`;
   ov.classList.add('on'); ov.onclick = e => { if (e.target === ov) closeOv(); };
 }
 function toggleLog() { $('log').classList.toggle('on'); const l = $('loglines'); l.scrollTop = l.scrollHeight; }
@@ -1612,10 +1612,10 @@ function toggleLog() { $('log').classList.toggle('on'); const l = $('loglines');
 // ---- режим кімнати
 function modeHtml() {
   const host = L.you === (L.host || 0), can = host && !L.in_match;
-  const M = [['znamena', '⚔ Знамена'], ['forge', '⚒ Кузня колод']];
-  const hint = L.mode === 'forge' ? 'Збери колоду з 30 карт сам: усі карти свого бога + нейтральні.' : 'Бог і знамена: колода збирається з готових знамен.';
-  return `<div class="modebar">${M.map(([k, t]) => `<button class="${L.mode === k ? '' : 'ghost'}" ${can ? '' : 'disabled'} onclick="setMode('${k}')">${t}</button>`).join('')}</div>
-    <div class="mute" style="text-align:center;margin-bottom:4px">Режим кімнати: <b style="color:var(--gold)">${L.mode === 'forge' ? 'Кузня колод' : 'Знамена'}</b>${host ? '' : ' (обирає той, хто створив кімнату)'}<br>${hint}</div>`;
+  const M = [['znamena', '⚔ ' + t('Знамена')], ['forge', '⚒ ' + t('Кузня колод')]];
+  const hint = L.mode === 'forge' ? t('Збери колоду з 30 карт сам: усі карти свого бога + нейтральні.') : t('Бог і знамена: колода збирається з готових знамен.');
+  return `<div class="modebar">${M.map(([k, nm]) => `<button class="${L.mode === k ? '' : 'ghost'}" ${can ? '' : 'disabled'} onclick="setMode('${k}')">${nm}</button>`).join('')}</div>
+    <div class="mute" style="text-align:center;margin-bottom:4px">${t('Режим кімнати')}: <b style="color:var(--gold)">${L.mode === 'forge' ? t('Кузня колод') : t('Знамена')}</b>${host ? '' : ' ' + t('(обирає той, хто створив кімнату)')}<br>${hint}</div>`;
 }
 function setMode(k) { if (L.mode !== k) { sendm({t: 'mode', mode: k}); haptic(); } }
 
@@ -1643,13 +1643,13 @@ function fgPickGod(g) {
 }
 function fgCan(id) {   // чи можна додати ще одну; інакше — текст причини
   const F = CAT.forge;
-  if (fg.cards.length >= F.size) return `Колода вже повна: ${F.size} карт`;
+  if (fg.cards.length >= F.size) return t('Колода вже повна: {n} карт', {n: F.size});
   if (fgIsRew(id)) {
-    if (fgCount(id)) return 'Нагороду можна взяти лише один раз';
+    if (fgCount(id)) return t('Нагороду можна взяти лише один раз');
     const leg = fg.cards.filter(x => fgIsRew(x) && CAT.cards[x].rarity === 'Л').length, oth = fg.cards.filter(fgIsRew).length - leg;
-    if (CAT.cards[id].rarity === 'Л' ? leg >= DK().leg : oth >= DK().other) return `У колоді: до ${DK().other} нагород і ${DK().leg} легендарн${DK().leg > 1 ? 'і' : 'а'} (★★)`;
-  } else if (fgCount(id) >= fgMax(id)) return fgMax(id) > 1 ? `Не більше ${fgMax(id)} однакових карт` : 'Цієї карти в грі лише одна';
-  if (fgIsNeu(id) && fg.cards.filter(fgIsNeu).length >= F.max_neu) return `Нейтральних карт — не більше ${F.max_neu}`;
+    if (CAT.cards[id].rarity === 'Л' ? leg >= DK().leg : oth >= DK().other) return t('У колоді: до {a} нагород і {b} (★★)', {a: DK().other, b: tn(['{n} легендарну', '{n} легендарні', '{n} легендарних'], DK().leg)});
+  } else if (fgCount(id) >= fgMax(id)) return fgMax(id) > 1 ? t('Не більше {n} однакових карт', {n: fgMax(id)}) : t('Цієї карти в грі лише одна');
+  if (fgIsNeu(id) && fg.cards.filter(fgIsNeu).length >= F.max_neu) return t('Нейтральних карт — не більше {n}', {n: F.max_neu});
   return '';
 }
 function fgAdd(id, fromInfo) {
@@ -1664,55 +1664,55 @@ function fgRemove(id, fromInfo) {
 }
 function fgClear() { fg.cards = []; fgSave(); renderLobby(); }
 function fgAuto() {
-  if (!fg.god) { toast('Спершу оберіть бога'); return; }
+  if (!fg.god) { toast(t('Спершу оберіть бога')); return; }
   sendm({t: 'forgeauto', god: fg.god, cards: fg.cards});
 }
 function fgReady() { sendm({t: 'deck', mode: 'forge', god: fg.god, cards: fg.cards}); haptic('medium'); }
-function fgTab(t) { fg.tab = t; renderLobby(); }
+function fgTab(k) { fg.tab = k; renderLobby(); }
 function fgCost(c) { fg.cost = fg.cost === c ? null : c; renderLobby(); }
 function forgeInfo(id) {   // довге натискання: велика карта + пояснення + додати/прибрати
   const c = CAT.cards[id]; if (!c) return;
-  const txt = c.text || '';
+  const txt = c.text_uk || c.text || '';
   const rows = Object.keys(HELP).filter(k => txt.includes(k) || (k === 'Найм' && /найм/i.test(txt)))
-    .map(k => `<div class="row">${kwIcon(k)}<div><b>${esc(k)}</b> — ${HELP[k]}</div></div>`).join('');
+    .map(k => `<div class="row">${kwIcon(k)}<div><b>${esc(t(k))}</b> — ${HELP[k]}</div></div>`).join('');
   const n = fgCount(id);
-  zoom(id, `<button onclick="closeOv();fgAdd('${id}',true)">Додати</button>${n ? `<button class="ghost" onclick="closeOv();fgRemove('${id}',true)">Прибрати</button>` : ''}`);
+  zoom(id, `<button onclick="closeOv();fgAdd('${id}',true)">${t('Додати')}</button>${n ? `<button class="ghost" onclick="closeOv();fgRemove('${id}',true)">${t('Прибрати')}</button>` : ''}`);
   if (rows) $('ov').querySelector('.btns').insertAdjacentHTML('beforebegin', `<div class="minfo">${rows}</div>`);
   haptic('medium');
 }
 function forgeBuilder() {
   const F = CAT.forge;
-  let h = `<button class="ghost" style="width:100%;margin:4px 0" onclick="fgAuto()">🎲 Зібрати за мене</button>`;
-  h += `<h2>1. Оберіть бога</h2><div class="grid gods" style="grid-template-columns:repeat(${GODS.length},1fr)">`;
+  let h = `<button class="ghost" style="width:100%;margin:4px 0" onclick="fgAuto()">🎲 ${t('Зібрати за мене')}</button>`;
+  h += `<h2>${t('1. Оберіть бога')}</h2><div class="grid gods" style="grid-template-columns:repeat(${GODS.length},1fr)">`;
   GODS.forEach(g => h += `<div class="${fg.god === g ? 'sel' : ''}" onclick="fgPickGod('${g}')"><img src="${img('GOD:' + g)}"></div>`);
   h += '</div>';
-  if (!fg.god) return h + '<p class="mute">Далі збираємо 30 карт: усі карти свого бога + до 10 нейтральних, не більше 2 однакових.</p>';
+  if (!fg.god) return h + '<p class="mute">' + t('Далі збираємо 30 карт: усі карти свого бога + до 10 нейтральних, не більше 2 однакових.') + '</p>';
   const gp = CAT.gods[fg.god], neuN = fg.cards.filter(fgIsNeu).length;
-  h += `<p class="mute">Сила: <b>${esc(gp.power)}</b> (${gp.power_cost}) — ${esc(gp.power_text)}</p>`;
+  h += `<p class="mute">${t('Сила')}: <b>${esc(gp.power)}</b> (${gp.power_cost}) — ${esc(gp.power_text)}</p>`;
   // колода: кількість, крива мани, список (торкніться — прибрати)
-  const uniq = [...new Set(fg.cards)].sort((a, b) => CAT.cards[a].cost - CAT.cards[b].cost || CAT.cards[a].name.localeCompare(CAT.cards[b].name, 'uk'));
+  const uniq = [...new Set(fg.cards)].sort((a, b) => CAT.cards[a].cost - CAT.cards[b].cost || CAT.cards[a].name.localeCompare(CAT.cards[b].name, LANG));
   const curve = Array(8).fill(0); fg.cards.forEach(id => curve[Math.min(7, CAT.cards[id].cost)]++);
   const mx = Math.max(4, ...curve);
-  h += `<div class="fgsum"><div class="fghead"><b>Колода ${fg.cards.length}/${F.size}</b><span class="mute">нейтральних ${neuN}/${F.max_neu}</span>${fg.cards.length ? '<button class="ghost small" onclick="fgClear()">Очистити</button>' : ''}</div>
-    <div class="fgcurve">${curve.map((n, i) => `<i title="Мана ${i === 7 ? '7+' : i}: ${n}"><s style="height:${Math.round(n / mx * 100)}%"></s><em>${i === 7 ? '7+' : i}</em></i>`).join('')}</div>
+  h += `<div class="fgsum"><div class="fghead"><b>${t('Колода')} ${fg.cards.length}/${F.size}</b><span class="mute">${t('нейтральних')} ${neuN}/${F.max_neu}</span>${fg.cards.length ? '<button class="ghost small" onclick="fgClear()">' + t('Очистити') + '</button>' : ''}</div>
+    <div class="fgcurve">${curve.map((n, i) => `<i title="${t('Мана')} ${i === 7 ? '7+' : i}: ${n}"><s style="height:${Math.round(n / mx * 100)}%"></s><em>${i === 7 ? '7+' : i}</em></i>`).join('')}</div>
     <div class="fglist">${uniq.length ? uniq.map(id => { const c = CAT.cards[id], n = fgCount(id);
       return `<div class="fgrow ${fgIsRew(id) ? 'rew' : fgIsNeu(id) ? 'neu' : ''}" onclick="fgRemove('${id}')"><i>${c.cost}</i><span>${esc(c.name)}</span><b>${n > 1 ? '×' + n : ''}</b><u>✕</u></div>`; }).join('')
-      : '<div class="mute" style="padding:8px">Порожньо — торкайтесь карт нижче, щоб додати.</div>'}</div></div>`;
+      : '<div class="mute" style="padding:8px">' + t('Порожньо — торкайтесь карт нижче, щоб додати.') + '</div>'}</div></div>`;
   // вкладки
   const rew = fgMyRewards();
-  const tabs = [['own', esc(fg.god)], ['neu', 'Нейтральні']].concat(rew.length ? [['rew', 'Нагороди ' + rew.length]] : []);
+  const tabs = [['own', esc(gn(fg.god))], ['neu', t('Нейтральні')]].concat(rew.length ? [['rew', t('Нагороди') + ' ' + rew.length]] : []);
   if (fg.tab === 'rew' && !rew.length) fg.tab = 'own';
-  h += `<div class="fgtabs">${tabs.map(([k, t]) => `<button class="${fg.tab === k ? '' : 'ghost'}" onclick="fgTab('${k}')">${t}</button>`).join('')}</div>`;
-  h += `<div class="fgchips">${[[null, 'Усі'], [1, '0–1'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6+']].map(([c, t]) => `<span class="${fg.cost === c ? 'on' : ''}" onclick="fgCost(${c})">${t}</span>`).join('')}</div>`;
+  h += `<div class="fgtabs">${tabs.map(([k, nm]) => `<button class="${fg.tab === k ? '' : 'ghost'}" onclick="fgTab('${k}')">${nm}</button>`).join('')}</div>`;
+  h += `<div class="fgchips">${[[null, t('Усі')], [1, '0–1'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6+']].map(([c, nm]) => `<span class="${fg.cost === c ? 'on' : ''}" onclick="fgCost(${c})">${nm}</span>`).join('')}</div>`;
   const p = fgPool(fg.god);
   let ids = fg.tab === 'own' ? Object.keys(p.own) : fg.tab === 'neu' ? Object.keys(p.neu) : rew;
   ids = ids.filter(id => { const c = CAT.cards[id].cost; return fg.cost === null || (fg.cost === 1 ? c <= 1 : fg.cost === 6 ? c >= 6 : c === fg.cost); })
-    .sort((a, b) => CAT.cards[a].cost - CAT.cards[b].cost || CAT.cards[a].name.localeCompare(CAT.cards[b].name, 'uk'));
-  if (fg.tab === 'rew') h += `<div class="mute" style="margin-bottom:6px">Нагороди зі Скарбниці: до ${DK().other} і ${DK().leg} легендарн${DK().leg > 1 ? 'і' : 'а'} (★★). Затисніть карту, щоб прочитати.</div>`;
+    .sort((a, b) => CAT.cards[a].cost - CAT.cards[b].cost || CAT.cards[a].name.localeCompare(CAT.cards[b].name, LANG));
+  if (fg.tab === 'rew') h += `<div class="mute" style="margin-bottom:6px">${t('Нагороди зі Скарбниці: до {a} і {b} (★★). Затисніть карту, щоб прочитати.', {a: DK().other, b: tn(['{n} легендарну', '{n} легендарні', '{n} легендарних'], DK().leg)})}</div>`;
   h += '<div class="grid cardgrid fggrid">';
   ids.forEach(id => { const n = fgCount(id), mxc = fgIsRew(id) ? 1 : fgMax(id), blocked = !!fgCan(id);
     h += `<div class="fgc ${n ? 'in' : ''} ${blocked && !n ? 'off' : ''}"><img class="fg ${fgIsRew(id) ? 'rw' : ''}" data-id="${id}" src="${img(id)}" loading="lazy" onclick="fgAdd('${id}')"><span class="fgn">${n}/${mxc}</span></div>`; });
-  h += ids.length ? '</div>' : '</div><p class="mute">Тут немає карт такої вартості.</p>';
+  h += ids.length ? '</div>' : '</div><p class="mute">' + t('Тут немає карт такої вартості.') + '</p>';
   return h;
 }
 
@@ -1720,11 +1720,11 @@ function forgeBuilder() {
 function friendsOv() {
   const ov = $('ov'); ov.dataset.kind = 'friends'; ov.classList.add('guideov');
   const n = (PROF && PROF.friends) || 0;
-  ov.innerHTML = `<div class="guide"><h2>👥 Запроси друга</h2><div class="gbody">
-    <p>Запроси друга — коли він зіграє першу партію, ти отримаєш скриню!</p>
-    <p class="mute">Друзів, які вже зіграли: <b style="color:var(--gold)">${n}</b>. Скринь за друзів — до 3 на день.</p></div>
-    <button onclick="invite('', 'Заходь у «Знамена Богів» — карткову гру з богами! ⚔️')">${tg && CFG.bot ? 'Запросити друга в гру' : 'Скопіювати посилання'}</button>
-    <button class="ghost close" onclick="closeOv()">Закрити</button></div>`;
+  ov.innerHTML = `<div class="guide"><h2>👥 ${t('Запроси друга')}</h2><div class="gbody">
+    <p>${t('Запроси друга — коли він зіграє першу партію, ти отримаєш скриню!')}</p>
+    <p class="mute">${t('Друзів, які вже зіграли: {n}. Скринь за друзів — до 3 на день.', {n: `<b style="color:var(--gold)">${n}</b>`})}</p></div>
+    <button onclick="invite('', ${jsq(t('Заходь у «Знамена Богів» — карткову гру з богами! ⚔️'))})">${tg && CFG.bot ? t('Запросити друга в гру') : t('Скопіювати посилання')}</button>
+    <button class="ghost close" onclick="closeOv()">${t('Закрити')}</button></div>`;
   ov.classList.add('on'); ov.onclick = e => { if (e.target === ov) closeOv(); };
 }
 
@@ -1750,13 +1750,13 @@ async function winCanvas() {
   c.textAlign = 'center'; c.textBaseline = 'alphabetic';
   // заголовок
   c.shadowColor = '#e6c76a99'; c.shadowBlur = 28; c.fillStyle = G;
-  fitText(c, 'ЗНАМЕНА БОГІВ', 900, 118, 700, T); c.fillText('ЗНАМЕНА БОГІВ', W / 2, 160); c.shadowBlur = 0;
+  const ttl = t('ЗНАМЕНА БОГІВ'); fitText(c, ttl, 900, 118, 700, T); c.fillText(ttl, W / 2, 160); c.shadowBlur = 0;
   c.strokeStyle = '#a8853a'; c.lineWidth = 3; c.beginPath(); c.moveTo(220, 196); c.lineTo(500, 196); c.moveTo(580, 196); c.lineTo(860, 196); c.stroke();
   c.fillStyle = G; c.beginPath(); c.moveTo(540, 182); c.lineTo(554, 196); c.lineTo(540, 210); c.lineTo(526, 196); c.fill();
   // перемога
   c.fillStyle = '#fff3cf'; c.shadowColor = '#000'; c.shadowBlur = 10;
-  fitText(c, '🏆 Перемога!', 860, 112, 700, T); c.fillText('🏆 Перемога!', W / 2, 330); c.shadowBlur = 0;
-  c.fillStyle = '#efe6cf'; c.font = `400 46px ${P}`; c.fillText(`за ${S.turn} ${(S.turn % 10 === 1 && S.turn % 100 !== 11) ? 'хід' : (S.turn % 10 >= 2 && S.turn % 10 <= 4 && (S.turn % 100 < 12 || S.turn % 100 > 14)) ? 'ходи' : 'ходів'}`, W / 2, 396);
+  const vic = t('🏆 Перемога!'); fitText(c, vic, 860, 112, 700, T); c.fillText(vic, W / 2, 330); c.shadowBlur = 0;
+  c.fillStyle = '#efe6cf'; c.font = `400 46px ${P}`; c.fillText(t('за {n}', {n: tn(['{n} хід', '{n} ходи', '{n} ходів'], S.turn)}), W / 2, 396);
   // портрети богів
   const [a, b] = await Promise.all([shareImg(art('GOD:' + me.god)), shareImg(art('GOD:' + opp.god))]);
   const pw = 470, ph = 313, y0 = 440;
@@ -1768,13 +1768,13 @@ async function winCanvas() {
     c.lineWidth = win ? 8 : 4; c.strokeStyle = win ? G : '#6c6a78'; c.shadowColor = win ? '#e6c76acc' : 'transparent'; c.shadowBlur = win ? 26 : 0;
     rrect(c, x, y0, pw, ph, 20); c.stroke(); c.shadowBlur = 0;
     c.fillStyle = win ? '#fff3cf' : '#b9b3c6'; fitText(c, pl.name || '', pw - 20, 50, 700, P); c.fillText(pl.name || '', x + pw / 2, y0 + ph + 62);
-    c.fillStyle = win ? G : '#8b8697'; c.font = `400 36px ${P}`; c.fillText(pl.god || '', x + pw / 2, y0 + ph + 108);
+    c.fillStyle = win ? G : '#8b8697'; c.font = `400 36px ${P}`; c.fillText(gn(pl.god || ''), x + pw / 2, y0 + ph + 108);
   });
   c.fillStyle = G; c.font = `700 54px ${T}`; c.fillText('⚔', W / 2, y0 + ph / 2 + 18);
   // рахунок у кімнаті
-  if (S.score && S.score[0] + S.score[1] > 1) { c.fillStyle = '#efe6cf'; c.font = `400 38px ${P}`; c.fillText(`Рахунок: ${S.score[S.you]} : ${S.score[1 - S.you]}`, W / 2, 934); }
+  if (S.score && S.score[0] + S.score[1] > 1) { c.fillStyle = '#efe6cf'; c.font = `400 38px ${P}`; c.fillText(`${t('Рахунок')}: ${S.score[S.you]} : ${S.score[1 - S.you]}`, W / 2, 934); }
   // заклик
-  const cta = CFG.bot ? `Зіграй зі мною в Telegram: @${CFG.bot}` : 'Зіграй зі мною в Telegram';
+  const cta = CFG.bot ? t('Зіграй зі мною в Telegram') + `: @${CFG.bot}` : t('Зіграй зі мною в Telegram');
   c.font = `700 40px ${P}`; const sz = fitText(c, cta, 900, 40, 700, P), tw = c.measureText(cta).width;
   g = c.createLinearGradient(0, 960, 0, 1030); g.addColorStop(0, '#f3d27a'); g.addColorStop(1, '#a8853a');
   c.fillStyle = g; rrect(c, W / 2 - tw / 2 - 36, 956, tw + 72, 70, 35); c.fill();
@@ -1795,13 +1795,13 @@ async function uploadShare(blob) {
 let shareBusy = false;
 async function shareWin() {
   if (shareBusy || !S) return; shareBusy = true;
-  const btn = $('sharebtn'), old = btn ? btn.textContent : ''; if (btn) btn.textContent = 'Готуємо картинку…';
+  const btn = $('sharebtn'), old = btn ? btn.textContent : ''; if (btn) btn.textContent = t('Готуємо картинку…');
   try {
     const blob = await winCanvas(); if (!blob) throw new Error('canvas');
-    const link = inviteLink(''), text = 'Я переміг у «Знамена Богів»! Зіграй зі мною';
+    const link = inviteLink(''), text = t('Я переміг у «Знамена Богів»! Зіграй зі мною');
     if (tg && tg.shareToStory && tg.isVersionAtLeast && tg.isVersionAtLeast('7.8') && location.protocol === 'https:') {
       try { const url = await uploadShare(blob);
-        tg.shareToStory(url, {text: text + (CFG.bot ? ' @' + CFG.bot : ''), widget_link: {url: link, name: 'Грати'}}); return; } catch (e) {}
+        tg.shareToStory(url, {text: text + (CFG.bot ? ' @' + CFG.bot : ''), widget_link: {url: link, name: t('Грати')}}); return; } catch (e) {}
     }
     const ext = blob.type === 'image/jpeg' ? 'jpg' : 'png', file = new File([blob], 'znamena-bohiv.' + ext, {type: blob.type});
     if (navigator.canShare && navigator.canShare({files: [file]})) {
@@ -1810,30 +1810,30 @@ async function shareWin() {
     if (tg && CFG.bot) { invite('', text); return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'znamena-bohiv.' + (blob.type === 'image/jpeg' ? 'jpg' : 'png');
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    toastOk('Картинку збережено');
-  } catch (e) { toast('Не вдалося створити картинку'); }
+    toastOk(t('Картинку збережено'));
+  } catch (e) { toast(t('Не вдалося створити картинку')); }
   finally { shareBusy = false; if (btn) btn.textContent = old; }
 }
 window.winCanvas = winCanvas;
 
 // ---- щоденні завдання
 let qToastKey = '';
-function toastOk(m) { const t = $('toast'); t.classList.add('ok'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 3200); haptic('medium'); }
+function toastOk(m) { const el = $('toast'); el.classList.add('ok'); el.textContent = m; el.style.display = 'block'; clearTimeout(el._h); el._h = setTimeout(() => el.style.display = 'none', 3200); haptic('medium'); }
 function questToast(m) {
   if (m.phase !== 'over' || !m.qnew || !m.qnew.length) return;
   const key = m.code + ':' + m.turn + ':' + m.qnew.join('|'); if (key === qToastKey) return;
-  qToastKey = key; setTimeout(() => toastOk('Завдання виконано! ' + m.qnew.join(', ')), 700);
+  qToastKey = key; setTimeout(() => toastOk(t('Завдання виконано!') + ' ' + m.qnew.join(', ')), 700);
 }
 function questsOv() {
   const ov = $('ov'); ov.dataset.kind = 'quests'; ov.classList.add('guideov');
   const qs = (PROF && PROF.quests) || [], done = qs.filter(q => q.done).length;
-  let h = `<div class="guide"><h2>Завдання на сьогодні · ${done}/${qs.length || 3}</h2><div class="gbody">
-    <p class="mute">Кожне виконане завдання — як ще одна перемога до скрині. Рахуються партії і з людьми, і з комп'ютером. Завтра будуть нові.</p>`;
-  if (!qs.length) h += '<p class="mute">Завдання зараз недоступні.</p>';
+  let h = `<div class="guide"><h2>${t('Завдання на сьогодні')} · ${done}/${qs.length || 3}</h2><div class="gbody">
+    <p class="mute">${t("Кожне виконане завдання — як ще одна перемога до скрині. Рахуються партії і з людьми, і з комп'ютером. Завтра будуть нові.")}</p>`;
+  if (!qs.length) h += '<p class="mute">' + t('Завдання зараз недоступні.') + '</p>';
   qs.forEach(q => h += `<div class="qrow ${q.done ? 'done' : ''}"><div class="qt"><span>${esc(q.title)}</span><b>${q.done ? '✓' : q.prog + '/' + q.goal}</b></div>
     <div class="qbar"><i style="width:${Math.round(q.prog / q.goal * 100)}%"></i></div></div>`);
-  if (qs.length && done === qs.length) h += '<p style="text-align:center;color:var(--gold)">🎉 Усе виконано! Нові завдання — завтра.</p>';
-  h += `<p class="mute" style="text-align:center">До скрині: ${PROF ? PROF.next : '?'}</p></div><button class="ghost close" onclick="closeOv()">Закрити</button></div>`;
+  if (qs.length && done === qs.length) h += '<p style="text-align:center;color:var(--gold)">🎉 ' + t('Усе виконано! Нові завдання — завтра.') + '</p>';
+  h += `<p class="mute" style="text-align:center">${t('До скрині: {n}', {n: PROF ? PROF.next : '?'})}</p></div><button class="ghost close" onclick="closeOv()">${t('Закрити')}</button></div>`;
   ov.innerHTML = h; ov.classList.add('on'); ov.onclick = e => { if (e.target === ov) closeOv(); };
 }
 
@@ -1845,7 +1845,7 @@ function emoPop() {
   let p = $('emopop');
   if (p) { p.remove(); return; }
   p = document.createElement('div'); p.id = 'emopop';
-  p.innerHTML = EMOTES.map((t, k) => `<button class="ghost" onclick="sendEmote(${k})">${esc(t)}</button>`).join('');
+  p.innerHTML = EMOTES.map((e, k) => `<button class="ghost" onclick="sendEmote(${k})">${esc(t(e))}</button>`).join('');
   document.body.appendChild(p);
   const r = document.querySelector('.mid').getBoundingClientRect();
   p.style.top = (r.bottom + 4) + 'px';
@@ -1853,7 +1853,7 @@ function emoPop() {
 }
 function sendEmote(k) {
   const p = $('emopop'); if (p) p.remove();
-  if (Date.now() < emoNext) { toast('Не так часто — зачекайте секунду'); return; }
+  if (Date.now() < emoNext) { toast(t('Не так часто — зачекайте секунду')); return; }
   emoNext = Date.now() + 3000; sendm({t: 'emote', k});
 }
 function showEmote(seat, k) {
@@ -1862,7 +1862,7 @@ function showEmote(seat, k) {
   const por = $('por' + seat); if (!por) return;
   document.querySelectorAll('.bubble[data-seat="' + seat + '"]').forEach(b => b.remove());
   const r = por.getBoundingClientRect(), b = document.createElement('div');
-  b.className = 'bubble ' + (seat === S.you ? 'mine' : 'theirs'); b.dataset.seat = seat; b.textContent = EMOTES[k];
+  b.className = 'bubble ' + (seat === S.you ? 'mine' : 'theirs'); b.dataset.seat = seat; b.textContent = t(EMOTES[k]);
   document.body.appendChild(b);
   const w = b.offsetWidth;
   b.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + 'px';
