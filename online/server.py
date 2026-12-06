@@ -157,6 +157,7 @@ def db():
     con.execute('CREATE TABLE IF NOT EXISTS profile(uid TEXT PRIMARY KEY, wins INTEGER NOT NULL DEFAULT 0, streak INTEGER NOT NULL DEFAULT 0)')
     con.execute('CREATE TABLE IF NOT EXISTS coll(uid TEXT, card TEXT, why TEXT, ts REAL, opened INTEGER NOT NULL DEFAULT 0)')
     quests.init_db(con)
+    con.execute('CREATE TABLE IF NOT EXISTS feedback(id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL, uid TEXT, kind TEXT, text TEXT, ctx TEXT)')
     con.execute('CREATE TABLE IF NOT EXISTS players(uid TEXT PRIMARY KEY, name TEXT, first_seen REAL, last_seen REAL, visits INTEGER NOT NULL DEFAULT 0)')
     # запрошення друзів: rewarded 0 = чекає першої партії, 1 = скриню видано, 2 = зараховано без скрині (ліміт за день)
     con.execute('CREATE TABLE IF NOT EXISTS referrals(uid TEXT PRIMARY KEY, ref_uid TEXT NOT NULL, ts REAL, rewarded INTEGER NOT NULL DEFAULT 0, rday TEXT)')
@@ -814,6 +815,24 @@ async def handle(room, uid, msg, ws):
     elif t == 'history':
         await send(ws, {'t': 'history', 'games': history(uid)})
         return
+    elif t == 'feedback':                   # «Ідеї та покращення»: відгук гравця бачать лише адміни
+        kind = msg.get('kind') if msg.get('kind') in ('idea', 'bug', 'other') else 'other'
+        text = str(msg.get('text') or '').strip()[:FB_MAX]
+        if len(text) < 3:
+            raise ValueError('Напишіть хоч кілька слів')
+        now = time.time()
+        hits = [x for x in _fb_hits.get(uid, []) if now - x < 3600]
+        if len(hits) >= FB_PER_HOUR:
+            raise ValueError('Дякуємо! Ви вже надіслали багато відгуків — спробуйте трохи пізніше')
+        _fb_hits[uid] = hits + [now]
+        m = room.match
+        me = room.seats[seat] if seat is not None and seat < len(room.seats) else {}
+        ctx = {'mode': getattr(room, 'mode', ''), 'god': me.get('god') if isinstance(me, dict) else None,
+               'phase': m.phase if m else 'lobby', 'turn': m.g.turn if m else 0, 'bot': is_bot_room(room)}
+        with db() as con:
+            con.execute('INSERT INTO feedback(ts, uid, kind, text, ctx) VALUES (?,?,?,?,?)', (now, uid, kind, text, json.dumps(ctx, ensure_ascii=False)))
+        await send(ws, {'t': 'fbok'})
+        return
     elif t == 'ping':
         await send(ws, {'t': 'pong'})
         return
@@ -824,6 +843,10 @@ async def handle(room, uid, msg, ws):
 
 
 # ------------------------------------------------------------------ адмін-панель
+FB_MAX, FB_PER_HOUR = 1000, 5
+_fb_hits = {}
+
+
 @app.post('/admin/stats')
 async def admin_stats(body: dict):
     who = verify_init(body.get('init', ''))
@@ -839,6 +862,7 @@ async def admin_stats(body: dict):
         pl = {u: {'first': f, 'last': l, 'visits': v} for u, f, l, v in con.execute('SELECT uid, first_seen, last_seen, visits FROM players')}
         cards = dict(con.execute('SELECT uid, COUNT(card) FROM coll WHERE card IS NOT NULL GROUP BY uid').fetchall())
         prof = {u: (w, st) for u, w, st in con.execute('SELECT uid, wins, streak FROM profile')}
+        fb = con.execute('SELECT ts, uid, kind, text, ctx FROM feedback ORDER BY id DESC LIMIT 100').fetchall()
     P = {}
     def rec(u):
         return P.setdefault(u, {'uid': u, 'name': names.get(u) or ('…' + u[-4:]), 'games': 0, 'wins': 0, 'turns': 0,
@@ -865,7 +889,8 @@ async def admin_stats(body: dict):
                     'online': any(s for room in ROOMS.values() for uu, s in room.socks.items() if uu == u)})
     out.sort(key=lambda r: (-r['games'], -(r['last_seen'] or 0)))
     days = [{'day': day0 - k * 86400, 'n': sum(1 for g in games if day0 - k * 86400 <= g[0] < day0 - (k - 1) * 86400)} for k in range(6, -1, -1)]
-    return {'players': out, 'gods': sorted(gods.values(), key=lambda g: -g['picks']), 'days': days,
+    feedback = [{'ts': ts, 'name': names.get(u) or ('…' + u[-4:]), 'kind': k, 'text': tx, 'ctx': json.loads(c or '{}')} for ts, u, k, tx, c in fb]
+    return {'feedback': feedback, 'players': out, 'gods': sorted(gods.values(), key=lambda g: -g['picks']), 'days': days,
             'total': {'players': len(out), 'games': len(games), 'today': days[-1]['n'],
                       'avg_turns': round(sum(g[6] or 0 for g in games) / len(games), 1) if games else 0,
                       'rooms': len(ROOMS), 'playing': sum(1 for r in ROOMS.values() if r.match and r.match.phase != 'over'),
