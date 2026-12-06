@@ -1,0 +1,100 @@
+АЗ-20 || Morning Novice || Rally: Heal 2 to a friendly creature.
+АЗ-21 || Portico Guard || Guardian. Armor 1.
+АЗ-22 || Messenger Angel || Shield. Last Breath: draw 1 card.
+АЗ-23 || Bright Swordsman || Shield. Fury.
+АЗ-24 || Healing Monk || At the end of your turn: Heal 2 to a damaged friendly creature.
+АЗ-25 || Light of Dawn || A friendly creature gains +1 Attack and +2 health.
+АЗ-26 || Holy Word || Curse an enemy creature. Heal 2 to your god. Draw 1 card.
+АР-01 || Veteran of a Hundred Battles || Guardian. Rally: summon a Sentinel.
+АР-02 || Pilgrim of Light || Rally: give another friendly creature Shield. Heal 2 to your god.
+АР-03 || Retribution of the Order || Deal 3 damage to a creature. If it dies, give a friendly creature Shield.
+АР-04 || Shield of the First Knights || Cannot attack. At the start of your turn: give a friendly creature Shield, Durability −1.
+АР-05 || Winged Cavalry || Pounce. Shield. Rally: summon a Sentinel.
+АР-06 || Hymn of Solmar || Heal 3 to your god. All your creatures gain Growth 1.
+АР-07 || Burning Crusader || Overkill. Vampirism.
+АР-08 || Judgment of Light || Destroy an enemy creature with Attack 3 or less. Empower 4: any enemy creature.
+АР-09 || Blind Zealot || Confusion. Rally: Heal 2 to your god.
+АР-10 || Radiant Rebirth || Transform a friendly creature into a random Aurelia creature costing 2 more.
+АР-11 || Bright Verdict || Destroy an enemy creature. Its owner draws 1 card.
+АР-12 || Consecration || A friendly creature gains Growth 2. If it has Shield — Growth 3.
+АР-13 || Celestial Judge || Rally: destroy all enemy creatures with Attack 6 or more.
+АР-14 || Divine Shield || All your creatures gain Shield.
+АЛ-01 || Aurelia, Maiden of Battle || Guardian. Shield. Rally: Heal 6 to your god. All your other creatures gain Shield.
+АЛ-02 || Colossus of Solmar || Guardian. Whenever a friendly creature loses Shield: deal 2 damage to the enemy god.
+АЛ-03 || Crown of the First Light || Vampirism. After your god attacks: summon a Sentinel.
+АЛ-04 || Aurelia, Sword of Dawn || Shield. Overkill. Empower 3: all your other creatures gain Shield and Overkill.
+АЛ-05 || First Paladin || Shield. Dash. Whenever it attacks: give Shield to all your other creatures.
+АЛ-06 || Sun at Zenith || Guardian. Shield. Vampirism. Rally: Heal 8 to your god.
+МЗ-01 || Wandering Skeleton ||
+МЗ-02 || Morven Gravekeeper || Last Breath: summon a Skeleton.
+МЗ-03 || Blizzard Phantom || Rally: inflict Rot on an enemy creature.
+МЗ-04 || Raven of Morven || Last Breath: draw 1 card.
+МЗ-05 || Countess of Midnight || Vampirism
+МЗ-06 || Knight of Eternal Winter || Guardian
+МЗ-07 || Giant of Opened Graves || Last Breath: summon two Skeletons.
+МЗ-08 || Breath of Frost || Deal 1 damage to an enemy creature and Lull it.
+МЗ-09 || Harvest of Souls || Deal 2 damage to an enemy creature. If it dies, summon a Skeleton.
+МЗ-10 || Pact of Silence || Your god takes 2 damage. Draw 2 cards.
+МЗ-11 || Phantom of the Snow Crypt || Vampirism. Rally: Lull an enemy creature.
+МЗ-12 || Blizzard Dragon || Rally: deal 2 damage to all enemy creatures.
+МЗ-13 || Maddened Ghoul || Confusion
+МЗ-14 || Bone Ram || Overkill. Last Breath: summon a Skeleton.
+МЗ-15 || Whisper of the Grave || Your god takes 1 damage. Draw 1 card. Empower 2: draw 2.
+МЗ-16 || Curse of Bones || Transform an enemy creature into a Skeleton (1/1).
+МЗ-17 || Corpse Devourer || Empower 3: Growth 2.
+МЗ-18 || Plague Delirium || An enemy creature gains Confusion and Rot.
+МЗ-19 || Frostbitten Madman || Confusion. Vampirism.
+МЗ-20 || Bone Warband || Summon two Skeletons. Empower 2: three.
+МЗ-21 || Crypt Watchman || Last Breath: summon a Skeleton.
+МЗ-22 || Shadow Cat || Shadow
+МЗ-23 || Bone Archer || Rally: deal 1 damage to an enemy creature.
+МЗ-24 || Corpse-Eating Ghoul || Whenever another friendly creature dies: Growth 1.
+МЗ-25 || Winter Cobra || Venom
+МЗ-26 || Frozen Giant || After it attacks: Lull the target.
+МЗ-27 || Funeral Bell || Destroy an enemy creature with health 2 or less.
+МР-01 || Bone Spinner || Whenever another friendly creature (not a token) dies: summon a Skeleton.
+МР-02 || Vampire of Frosty Nights || Vampirism. Last Breath: Lull an enemy creature.
+МР-03 || Blood for Blood || Your god takes 3 damage. Destroy an enemy creature with Attack 5 or less.
+МР-04 || Crypt Witch || At the end of your turn: your god takes 1 damage. Draw 1 card.
+МР-05 || Crown of the Dead Kings || After your god attacks: summon a Skeleton.
+МР-06 || White Plague || Deal 2 damage to all creatures. Heal your god for 1 for each enemy creature that died.
+МР-07 || Reaper of Excess || Overkill. Whenever this creature's Overkill hits the enemy god: summon a Skeleton.
+МР-08 || Blood Sacrifice || Your god takes 2 damage. Transform a friendly creature into a random Mortessa creature costing 3 more.
+МР-09 || Frenzied Lich || Empower 3: transform an enemy creature into a Skeleton.
+МР-10 || Weeping Banshee || Last Breath: deal 2 damage to all enemy creatures.
+МР-11 || Shadow Assassin || Shadow. Venom.
+МР-12 || Plague Barrel || Guardian. Last Breath: inflict Rot on all enemy creatures.
+МР-13 || Eternal Rest || Your god takes 2 damage. Destroy an enemy creature.
+МЛ-01 || Mortessa the Undying || Vampirism. Rally: summon up to two creatures costing 4 or less from your Crypt.
+МЛ-02 || King Beneath the Ice || Rally: summon three Skeletons.
+МЛ-03 || Eternal Hunger || Destroy all enemy creatures with Attack 3 or less. Your god takes 3 damage.
+МЛ-04 || Mortessa, Lady of Madness || Rally: all enemy creatures gain Confusion and Rot.
+МЛ-05 || Horseman of Plague || Pounce. At the start of your turn: inflict Rot on all enemy creatures.
+МЛ-06 || Mortessa, Reaper of Worlds || Rally: destroy all other creatures. For each enemy creature destroyed, summon a Skeleton.
+ФЗ-01 || Wildwood Wolf ||
+ФЗ-02 || Shadow Lynx || Pounce
+ФЗ-03 || Tusker Boar ||
+ФЗ-04 || Brown Grove Bear || Guardian
+ФЗ-05 || Huntsman of the Wild Hunt || Rally: a friendly Beast gains Growth 1.
+ФЗ-06 || Night Pack Wolf || Rally: summon two Wolf Pups.
+ФЗ-07 || Fogmarsh Elk || Pounce
+ФЗ-08 || Horn of the Pack || Summon two Wolf Pups.
+ФЗ-09 || Strength of the Fang || A friendly creature gains Growth 2.
+ФЗ-10 || Rend || Deal 2 damage to an enemy creature and inflict Bleed.
+ФЗ-11 || Deep Cave Bear || Guardian
+ФЗ-12 || Great Alpha || Dash. Rally: summon a Wolf Pup.
+ФЗ-13 || Rabid Badger || Confusion
+ФЗ-14 || Fanged Lynx || Pounce. Overkill.
+ФЗ-15 || Breakthrough Boar || Overkill
+ФЗ-16 || Call of the Predator || A friendly creature gains +2 Attack this turn and Overkill.
+ФЗ-17 || Wolf Leader || Rally: summon a Wolf Pup. Empower 3: two.
+ФЗ-18 || Wild Evolution || Transform a friendly creature into a random Feron creature costing 2 more.
+ФЗ-19 || Furious Bear || Confusion
+ФЗ-20 || Cunning Fox || Shadow
+ФЗ-21 || Wildcat || Pounce. Pack: +1 Attack.
+ФЗ-22 || Hawk || Dash
+ФЗ-23 || Dryad || At the end of your turn: Heal 2 to a damaged friendly Beast.
+ФЗ-24 || Lone Wolf || Fury
+ФЗ-25 || Entangle || Lull an enemy creature. A friendly creature gains Growth 1.
+ФЗ-26 || Brown Bear ||
+ФР-01 || Mother Wolf || At the end of your turn: summon a Wolf Pup.

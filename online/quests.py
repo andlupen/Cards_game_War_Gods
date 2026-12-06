@@ -60,13 +60,18 @@ def _title(qid, arg):
     return POOL[qid][0].replace('{x}', acc.get(arg, arg or ''))
 
 
-def _row(r):
+def _row(r, lang='uk'):
     qid, arg, prog, done = r
     goal = POOL[qid][1]
-    return {'id': qid, 'title': _title(qid, arg), 'goal': goal, 'prog': min(prog, goal), 'done': bool(done)}
+    return {'id': qid, 'title': _title(qid, arg) if lang == 'uk' else _tr_title(lang, qid, arg), 'goal': goal, 'prog': min(prog, goal), 'done': bool(done)}
 
 
-def todays(con, uid, gods):
+def _tr_title(lang, qid, arg):
+    from i18n import runtime
+    return runtime.quest_title(lang, qid, arg)
+
+
+def todays(con, uid, gods, lang='uk'):
     """Три завдання гравця на сьогодні (створює, якщо ще немає)."""
     init_db(con)
     day = today()
@@ -78,7 +83,7 @@ def todays(con, uid, gods):
             con.execute('INSERT OR IGNORE INTO quests(uid, day, slot, qid, arg) VALUES (?,?,?,?,?)',
                         (uid, day, slot, qid, rng.choice(list(gods)) if qid == 'god' else ''))
         rows = con.execute('SELECT qid, arg, prog, done FROM quests WHERE uid=? AND day=? ORDER BY slot', (uid, day)).fetchall()
-    return [_row(r) for r in rows]
+    return [_row(r, lang) for r in rows]
 
 
 def apply(con, uid, god, stats, gods):

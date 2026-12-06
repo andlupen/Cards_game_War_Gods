@@ -10,6 +10,7 @@ from design import H, THEME, rich, fit, outlined_text, emblem, text_box, scene, 
 from cards import PACKS, GODS
 
 import json
+import i18n
 FDIR = os.path.join(os.path.dirname(__file__), 'frames')
 GOD_FRAME = {'Аурелія': 'yasna', 'Мортесса': 'morana', 'Ферон': 'vovkun', 'Селестор': 'zoryan', 'Каліксар': 'kaliksar'}
 CFG = {}
@@ -187,37 +188,44 @@ def foot(c, x, y, s):
 # ---------------- карти ----------------
 def draw_card(c, x, y, card, token=False):
     god = card['god']; t = card['type']
+    lang = i18n.cur()
+    ukc = card                      # український оригінал: арт, підказки-нагадування і «флейвор» шукаємо за ним
+    LU = i18n.data(lang)
+    if LU:
+        card = i18n.localize_card(card, lang)
     use(god, card.get('rarity'), t)
     c.setFillColor(H('#14110d')); c.rect(x, y, CW, CH, stroke=0, fill=1)
-    put_art(c, x, y, god, card['id'], (card.get('id') or card['name']) + 'x',
-            'creature' if token else t, card.get('sub') if t == 'creature' else None, card['name'])
+    put_art(c, x, y, god, ukc['id'], (ukc.get('id') or ukc['name']) + 'x',
+            'creature' if token else t, ukc.get('sub') if t == 'creature' else None, ukc['name'])
     base(c, x, y)
     if token:
         gx, gy = P(x, y, *GEM)
         emblem(c, god, gx, gy, 3 * mm, white)
-        tl, right = f"Жетон — {card['sub']}", 'Знамена Богів'
+        tl, right = (f"{LU['ui']['token']} — {card['sub']}", LU['ui']['game']) if LU else (f"Жетон — {card['sub']}", 'Знамена Богів')
     else:
         cost_on_gem(c, x, y, card['cost'])
-        tl = TYPE_UA[t] + (f" — {card['sub']}" if t == 'creature' and card.get('sub') else '')
+        tl = (LU['type'][t] if LU else TYPE_UA[t]) + (f" — {card['sub']}" if t == 'creature' and card.get('sub') else '')
         right = card['id']
     name_on_banner(c, x, y, f"{tl} · {right}", 'Phil-I', 6.0, '#7a5a2a')
     name_mid(c, x, y, card['name'], god)
     txt = card.get('text') or ''
-    if t == 'trap' and txt.startswith('Пастка. '):
-        txt = txt[8:]
+    trap_pre = LU['ui']['trap_prefix'] if LU else 'Пастка. '
+    if t == 'trap' and txt.startswith(trap_pre):
+        txt = txt[len(trap_pre):]
     pad = 0
     if t == 'trap':
         owner = card.get('rarity') and not ONLINE     # під підказкою ще рядок «Власник»
         pad = 6.0 * mm if owner else 3.4 * mm
         x0, y0 = P(x, y, TEXT[0], TEXT[3]); x1, _ = P(x, y, TEXT[2], TEXT[3])
         c.setFillColor(H('#6b4a1c')); c.setFont('Phil-I', 5.4)
-        c.drawCentredString((x0 + x1) / 2, y0 + (3.8 if owner else 1.2) * mm, 'Сорочкою догори · спрацьовує в хід суперника')
+        c.drawCentredString((x0 + x1) / 2, y0 + (3.8 if owner else 1.2) * mm,
+                            LU['ui']['trap_note'] if LU else 'Сорочкою догори · спрацьовує в хід суперника')
     if card.get('rarity') and not ONLINE:
         pad = max(pad, 3.4 * mm)
     if t == 'creature':
         pad = max(pad, 2.4 * mm)
     if txt:
-        rem = [] if card.get('rarity') and not ONLINE else reminders_long(txt)
+        rem = [] if card.get('rarity') and not ONLINE else (i18n.remind_long(lang, ukc.get('text') or '', txt) if LU else reminders_long(txt))
         if rem:
             main = rich(txt)
             html = lambda sz, m=main, r=rem: (m + f'<br/><font name="Phil-I" size="{sz * .74:.2f}" color="#6b4a1c">'
@@ -225,8 +233,8 @@ def draw_card(c, x, y, card, token=False):
             body_text(c, x, y, html, bottom_pad=pad)
         else:
             body_text(c, x, y, rich(txt), bottom_pad=pad)
-    elif card['name'] in FLAVOR:
-        body_text(c, x, y, FLAVOR[card['name']], italic=True, size=8.4)
+    elif ukc['name'] in FLAVOR:
+        body_text(c, x, y, (LU['flavor'].get(ukc['name']) or FLAVOR[ukc['name']]) if LU else FLAVOR[ukc['name']], italic=True, size=8.4)
     if card.get('rarity'):
         rarity_mark(c, x, y, card['rarity'], god)
     if t == 'creature':
@@ -240,12 +248,12 @@ def draw_card(c, x, y, card, token=False):
             atk_num(c, x, y, card['atk'])
         shield_num(c, x, y, card['hp'])
         sx, sy = P(x, y, *SHIELD)
-        c.setFillColor(LIGHT); c.setFont('Phil-B', 4.4); c.drawCentredString(sx, sy - 4.4 * mm, 'міцність')
+        c.setFillColor(LIGHT); c.setFont('Phil-B', 4.4); c.drawCentredString(sx, sy - 4.4 * mm, (i18n.ui(i18n.cur(), 'durability') or 'міцність'))
     elif t == 'banner':     # Знамено: міцність у щиті, древко з навершями вгорі
         atk_emblem(c, x, y, god)
         shield_num(c, x, y, card['hp'])
         sx, sy = P(x, y, *SHIELD)
-        c.setFillColor(LIGHT); c.setFont('Phil-B', 4.4); c.drawCentredString(sx, sy - 4.4 * mm, 'міцність')
+        c.setFillColor(LIGHT); c.setFont('Phil-B', 4.4); c.drawCentredString(sx, sy - 4.4 * mm, (i18n.ui(i18n.cur(), 'durability') or 'міцність'))
         banner_pole(c, x, y)
     else:
         atk_emblem(c, x, y, god); shield_icon(c, x, y, t)

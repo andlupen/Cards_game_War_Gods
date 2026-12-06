@@ -20,8 +20,8 @@ CW, CH = 63 * mm, 88 * mm
 byid = {c['id']: c for c in CARDS}
 
 # --- картинки карт ---
-def card_png(key):
-    out = f'_tmp/intro_{key.replace(":", "_")}'
+def card_png(key, lang='uk'):
+    out = f'_tmp/intro_{key.replace(":", "_")}' + ('' if lang == 'uk' else '_' + lang)
     c = canvas.Canvas(out + '.pdf', pagesize=(CW, CH))
     if key.startswith('GOD:'): design2.draw_god(c, 0, 0, key[4:])
     elif key == 'BACK':

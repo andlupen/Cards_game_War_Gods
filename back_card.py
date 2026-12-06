@@ -6,6 +6,7 @@ from PIL import Image, ImageFilter, ImageEnhance, ImageDraw, ImageChops
 from reportlab.lib.units import mm
 from reportlab.lib.colors import Color
 from reportlab.lib.utils import ImageReader
+import i18n
 from design import H, THEME, emblem, outlined_text, corner_orn, rad_grad, rrect, CW, CH
 
 BG = '_tmp/back_bg_v2.jpg'
@@ -116,5 +117,5 @@ def draw_back(c, x, y):
         c.roundRect(x + 13 * mm, ty - 2.6 * mm, CW - 26 * mm, 8.2 * mm, 2 * mm, stroke=0, fill=1)
         c.setStrokeColor(gold2); c.setLineWidth(.4)
         c.roundRect(x + 13 * mm, ty - 2.6 * mm, CW - 26 * mm, 8.2 * mm, 2 * mm, stroke=1, fill=0)
-        outlined_text(c, x + CW / 2, ty, 'ЗНАМЕНА БОГІВ', 'Ruslan', 13.5, gold, deep, 1.4)
+        outlined_text(c, x + CW / 2, ty, (i18n.ui(i18n.cur(), 'game_caps') or 'ЗНАМЕНА БОГІВ'), 'Ruslan', 13.5, gold, deep, 1.4)
         c.restoreState()
