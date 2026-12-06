@@ -786,9 +786,17 @@ function nextChest() {
     setTimeout(() => { $('chestname').innerHTML = `${c.rarity === 'Л' ? '★★ ' : c.rarity === 'Р' ? '★ ' : ''}${esc(c.name)}`; $('chestbtns').style.visibility = 'visible'; }, 700);
   };
 }
+// підказка «Новачок?» — лише в першому лобі гравця: далі не показуємо (у цьому відкритті гри лишається до вибору бога)
+let NEWBIE_HINT = null;
+function newbieHint() {
+  if (NEWBIE_HINT === null) {
+    try { NEWBIE_HINT = !localStorage.getItem('vb_newbie_seen'); localStorage.setItem('vb_newbie_seen', '1'); } catch (e) { NEWBIE_HINT = false; }
+  }
+  return NEWBIE_HINT;
+}
 function deckBuilder() {
   let h = '';
-  if (COACH && !deck.god) h += `<div class="coachline">💡 <b>${t('Новачок?')}</b> ${t("Натисни «🎲 Обери за мене» — колода збереться сама. Потім «Готово» і «🤖 Грати з комп'ютером», щоб спокійно навчитись.")}</div>`;
+  if (COACH && !deck.god && newbieHint()) h += `<div class="coachline">💡 <b>${t('Новачок?')}</b> ${t("Натисни «🎲 Обери за мене» — колода збереться сама. Потім «Готово» і «🤖 Грати з комп'ютером», щоб спокійно навчитись.")}</div>`;
   h += `<button class="ghost" style="width:100%;margin:4px 0" onclick="randomDeck()">🎲 ${t('Обери за мене')}</button>`;
   h += `<h2>${t('1. Оберіть бога')}</h2><div class="grid gods" style="grid-template-columns:repeat(${GODS.length},1fr)">`;
   GODS.forEach(g => {
