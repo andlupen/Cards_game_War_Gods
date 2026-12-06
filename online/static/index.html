@@ -253,6 +253,13 @@ img{-webkit-user-drag:none;-webkit-touch-callout:none}
 .intro .dots{display:flex;justify-content:center;gap:6px;margin:10px 0 8px}
 .intro .dots i{width:8px;height:8px;border-radius:50%;background:#ffffff33}.intro .dots i.on{background:var(--gold)}
 .intro .btns{display:flex;gap:8px;justify-content:center}
+.anat{position:relative;width:300px;max-width:100%;margin:6px auto 2px;display:flex;justify-content:center}
+.anat img.ex{margin:0}
+.anat .lb{position:absolute;font-size:12.5px;font-weight:800;line-height:1.15;padding:3px 7px;border-radius:8px;background:#000c;white-space:nowrap;box-shadow:0 2px 6px #000}
+.anat .lb.m{color:#9cc4ff;border:1.5px solid #5a8fe0}.anat .lb.a{color:#ffd56a;border:1.5px solid #d4a33c}.anat .lb.h{color:#8fe08a;border:1.5px solid #4caf50}
+.anat .mn{width:84px;max-width:84px;pointer-events:none;animation:none}
+.anat.board{padding:36px 0 18px}
+button.small{padding:6px 10px;font-size:12.5px}
 .intro .skip{background:none;color:var(--mute);font-weight:400;font-size:13px;padding:8px;margin-top:4px;text-decoration:underline}
 #coach{position:fixed;left:8px;right:8px;z-index:33;display:none;align-items:flex-start;gap:8px;background:#14204aee;border:1.5px solid var(--gold);
   border-radius:12px;padding:8px 8px 8px 12px;font-size:14px;line-height:1.35;color:#fff;box-shadow:0 6px 20px #000c;animation:coachin .35s ease;pointer-events:none}
@@ -573,7 +580,7 @@ function renderLobby() {
   const you = L.you, mine = L.seats[you], other = L.seats[1 - you];
   let h = '';
   h += `<div class="mute" style="text-align:center">Код кімнати</div><div class="code">${L.code}</div>`;
-  h += `<div class="btns" style="display:flex;gap:6px"><button class="ghost rulesbtn" style="flex:1" onclick="intro(0)">🎓 Для новачків</button><button class="ghost rulesbtn" style="flex:1" onclick="guide()">Правила</button></div>`;
+  h += `<div class="btns" style="display:flex;gap:6px"><button class="ghost rulesbtn" style="flex:1" onclick="guide()">Як грати · Правила</button><button class="ghost rulesbtn small" onclick="learn()">🎓 Пройти навчання</button></div>`;
   h += profHtml();
   if (ADMIN) h += `<button class="ghost rulesbtn" onclick="adminPanel()">📊 Адмін-панель</button>`;
   if (L.seats.length === 2) h += `<div class="mute" style="text-align:center">Рахунок: ${esc(L.seats[0].name)} ${L.score[0]} : ${L.score[1]} ${esc(L.seats[1].name)}</div>`;
@@ -944,7 +951,10 @@ function guideHtml(tab) {
 const INTRO = () => [
   ['👋', 'Привіт!', `«Знамена Богів» — гра в карти для двох. Ти граєш за <b>бога</b>. У кожного бога <b>${DK().hp || 30} життів</b>.<br>Хто першим забере всі життя в бога суперника — той переміг!`],
   ['💎', 'Мана — це гроші на карти', `Кожна карта щось коштує — число в <b>синьому кристалі</b> в її кутку.<br>Щоходу мани стає на 1 більше: 1, 2, 3… аж до 10. Тому спершу граєш дешеві карти, а потім — сильніші й дорожчі.`],
-  ['🐺', 'Істоти', `Істоти виходять на поле і б'ються за тебе.<br><b>Жовта монета</b> внизу ліворуч — сила удару (Атака).<br><b>Зелений камінь</b> праворуч — життя. Немає життя — істота гине.`, 'М2-02'],
+  ['🐺', 'Що на карті', `Істоти виходять на поле і б'ються за тебе. На кожній карті — три числа:`, 'anat-card',
+    `<b style="color:#9cc4ff">Мана</b> — скільки коштує зіграти.<br><b style="color:#ffd56a">Атака</b> — скільки шкоди завдає удар.<br><b style="color:#8fe08a">Здоров'я</b> — скільки шкоди витримає. Здоров'я 0 — істота гине.`],
+  ['🛡', 'Істота на полі', `На полі істота стає маленькою, але значки ті самі:`, 'anat-board',
+    `Поранена істота: камінь здоров'я <b style="color:#ff8a7a">червоніє</b>, а число показує, скільки здоров'я лишилось.<br>Значки згори — її вміння: затисни істоту, щоб прочитати.`],
   ['⚔️', 'Як битися', `Істота, яку щойно поставили, ще «відпочиває». З наступного ходу вона може бити: <b>потягни її пальцем</b> на ворожу істоту або на портрет ворожого бога.<br>Дві істоти в бою ранять одна одну.`],
   ['🟩', 'Зелена рамка — підказка', `Карта чи істота із <b>зеленою рамкою</b> — її можна використати просто зараз.<br>Зелених рамок не лишилось? Натисни <b>«Кінець ходу»</b> — тепер ходить суперник.`],
   ['👆', 'Що робить ця карта?', `<b>Затисни пальцем</b> будь-яку карту чи істоту — вона стане великою, а під нею буде пояснення всіх незнайомих слів.`],
@@ -952,14 +962,31 @@ const INTRO = () => [
 ];
 function intro(i) {
   const sl = INTRO(), n = sl.length; i = Math.max(0, Math.min(n - 1, i));
-  const [em, t, body, ex] = sl[i];
+  const [em, t, body, ex, after] = sl[i];
   const ov = $('ov'); ov.dataset.kind = 'intro'; ov.classList.remove('guideov');
-  ov.innerHTML = `<div class="intro"><div class="em">${em}</div><h2>${t}</h2><p>${body}</p>${ex ? `<img class="ex" src="${img(ex)}" alt="">` : ''}
+  ov.innerHTML = `<div class="intro"><div class="em">${em}</div><h2>${t}</h2><p>${body}</p>${introPic(ex)}${after ? `<p>${after}</p>` : ''}
     <div class="dots">${sl.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>
     <div class="btns">${i ? `<button class="ghost" onclick="intro(${i - 1})">Назад</button>` : ''}
       ${i < n - 1 ? `<button onclick="intro(${i + 1})">Далі</button>` : `<button onclick="introDone()">Почати!</button>`}</div>
     ${i < n - 1 ? `<button class="skip" onclick="introDone()">Я вже вмію грати</button>` : `<button class="skip" onclick="introDone();guide()">Повні правила</button>`}</div>`;
   ov.classList.add('on'); ov.onclick = null;
+}
+function introPic(ex) {
+  if (!ex) return '';
+  const L = (c, t, st) => `<span class="lb ${c}" style="${st}">${t}</span>`;
+  if (ex === 'anat-card') return `<div class="anat"><img class="ex" src="${img('М2-02')}" alt="" style="width:150px">
+    ${L('m', '💎 Мана →', 'left:0;top:10px')}${L('a', '⚔ Атака →', 'left:0;bottom:12px')}${L('h', "← Здоров'я", 'right:0;bottom:12px')}</div>`;
+  if (ex === 'anat-board') {
+    const fake = {uid: -1, id: 'М2-02', atk: 2, hp: 2, maxhp: 3, status: [], kw: ['Вампіризм'], can_attack: false};
+    return `<div class="anat board">${mnHtml(fake, true)}
+      ${L('a', '⚔ Атака →', 'left:18px;bottom:6px')}${L('h', "← Здоров'я", 'right:18px;bottom:6px')}${L('m', 'вміння ↓', 'left:50%;top:0;transform:translateX(-50%);color:#f3d37a;border-color:#c9a24a')}</div>`;
+  }
+  return `<img class="ex" src="${img(ex)}" alt="">`;
+}
+function learn() {   // заново: слайди + підказки під час гри
+  COACH = true; localStorage.setItem('vb_coach', '1');
+  TIP_KEYS.forEach(k => localStorage.removeItem('vb_tip_' + k));
+  intro(0); coach();
 }
 function introDone() { localStorage.setItem('vb_intro', '1'); closeOv(); }
 
@@ -1419,7 +1446,7 @@ function overOverlay() {
 function menu() {
   const ov = $('ov'); ov.dataset.kind = 'menu';
   ov.innerHTML = `<h2>Меню</h2><div class="btns" style="flex-direction:column">
-    <button class="ghost" onclick="intro(0)">🎓 Для новачків: коротко</button>
+    <button class="ghost small" onclick="learn()">🎓 Пройти навчання</button>
     <button class="ghost" onclick="guide()">Як грати · Правила</button>
     <button class="ghost" onclick="toggleCoach()">${COACH ? '💡 Підказки новачка: увімк.' : '💡 Підказки новачка: вимк.'}</button>
     <button class="ghost" onclick="toggleMute()">${MUTE ? '🔇 Звук вимкнено' : '🔊 Звук увімкнено'}</button>
