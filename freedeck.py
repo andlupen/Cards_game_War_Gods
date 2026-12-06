@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Режим «вільна колода»: перевірка балансу. Збирач найсильніших колод (hill-climb) + перехресні матчі."""
+"""Режим «Кузня колод» (колишня «вільна колода»): перевірка балансу. Збирач найсильніших колод (hill-climb) + перехресні матчі."""
 import sys, random, itertools, json, time
 from collections import Counter
 import sim
@@ -123,7 +123,7 @@ if __name__ == '__main__':
         res[g] = score(d, g, fresh)
         neu = sum(is_neu(k) for k in d)
         print(f'{g:9s} vs стандартні колоди: {res[g] * 100:5.1f}%  (нейтральних {neu})')
-    print('--- вільна проти вільної ---')
+    print('--- Кузня проти Кузні ---')
     tot = Counter(); cnt = Counter()
     for a, b in itertools.combinations(GODS, 2):
         w = n = 0
@@ -133,7 +133,7 @@ if __name__ == '__main__':
             n += 1; w += r
         print(f'{a} – {b}: {w / n * 100:5.1f}%')
         tot[a] += w; tot[b] += n - w; cnt[a] += n; cnt[b] += n
-    for g in GODS: print(f'{g:9s} загалом серед вільних: {tot[g] / cnt[g] * 100:5.1f}%')
+    for g in GODS: print(f'{g:9s} загалом серед колод Кузні: {tot[g] / cnt[g] * 100:5.1f}%')
     allc = Counter(k for d in decks.values() for k in d)
     print('--- найчастіші карти ---')
     for k, v in allc.most_common(25): print(k, byid[k]['name'], v)
