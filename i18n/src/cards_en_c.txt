@@ -79,7 +79,7 @@
 НЗ-12 || Enchanted Ring || Spellcraft +1
 НР-01 || Hired Captain || Rally: another friendly creature gains +1 Attack and Overkill.
 НР-02 || Transmuting Alchemist || Rally: transform an enemy creature costing 2 or less into an Enchanted Frog.
-НР-03 || Iron Golem || Guardian. Armor 1.
+НР-03 || Iron Golem || Guardian. Armor 2.
 НР-04 || Drakeling || Pounce. Empower 3: Dash.
 НР-05 || Furious Minotaur || Confusion. Overkill.
 НР-06 || Enchanted Casket || Transform a friendly creature into a random neutral creature costing 2 more.

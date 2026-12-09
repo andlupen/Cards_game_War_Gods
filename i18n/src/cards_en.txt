@@ -153,16 +153,16 @@
 Н1-11 || Highway Ambush || Deal 3 damage to an enemy creature.
 Н1-12 || King of the Free Blades || Dash
 Н2-01 || Copper Spider Sentry || Guardian. Thorns 1.
-Н2-02 || Clockwork Soldier || Armor 1
-Н2-03 || Carved Gate Warden || Guardian. Armor 1.
+Н2-02 || Clockwork Soldier || Armor 2
+Н2-03 || Carved Gate Warden || Guardian. Armor 2.
 Н2-04 || Gearmaster || Rally: another friendly creature gains +1 Armor. Draw 1 card.
 Н2-05 || Spark Bomb || Last Breath: deal 2 damage to an enemy creature.
-Н2-06 || Forge Golem || Armor 1
+Н2-06 || Forge Golem || Armor 3
 Н2-07 || Battering Tower || Guardian. At the end of your turn: deal 2 damage to the enemy god.
 Н2-08 || Steam Dragon || Shield
 Н2-09 || Wall Ballista || 
 Н2-10 || Forgemaster's Hammer || After your god attacks: Heal 2 to your god.
-Н2-11 || New Rivets || A friendly creature: Heal 3 and +1 Armor.
+Н2-11 || New Rivets || A friendly creature: Heal 3 and +2 Armor.
 Н2-12 || Copper Colossus || Guardian. Shield.
 Н3-01 || Roadside Healer || Rally: Heal 2 to your god.
 Н3-02 || Herbalist of Three Valleys || At the end of your turn: Heal 1 to your god.
@@ -202,7 +202,7 @@
 С2-14 || Reflection in the Mirror || Shadow. Rally: Foresight 2.
 С3-14 || Fiery Echo || Deal 2 damage to an enemy creature and inflict Burn 1. Echo.
 Н1-13 || Scar-Bearing Veteran || Fury
-Н2-13 || Spiked Golem || Armor 1. Thorns 1.
+Н2-13 || Spiked Golem || Armor 2. Thorns 1.
 Н3-13 || Wandering Oracle || Ward. Rally: Foresight 2.
 К1-01 || Promissory Scribe || Rally: give an enemy creature Debt 1.
 К1-02 || Interest Collector || At the end of your turn: each enemy creature with Debt takes 1 damage.
