@@ -93,7 +93,6 @@ window.UI = {
  "Колода": "Deck",
  "Іскра": "Spark",
  "Найнятий": "Hired",
- "найм": "hire",
  "Наказ готовий": "Command ready",
  "Наказ: перезарядка": "Command: cooling down",
  "Мітки боргу на істоті. Коли їх 3 (у сильної істоти з Атакою 4+ — 4), вона переходить до суперника назавжди: у його хід — одразу, інакше на початку його ходу. Значок ⚖2/3 — скільки є і скільки треба.": "Debt marks on a creature. At 3 (4 for a strong creature with Attack 4+), it passes to the opponent for good: right away on their turn, otherwise at the start of their turn. The ⚖2/3 badge shows how many it has and how many are needed.",

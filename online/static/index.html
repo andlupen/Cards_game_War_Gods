@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Знамена Богів</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="/static/i18n.js?v=9"></script><!-- ?v= — як V в i18n.js: міняти разом, інакше телефон візьме старий файл з кешу -->
+<script src="/static/i18n.js?v=10"></script><!-- ?v= — як V в i18n.js: міняти разом, інакше телефон візьме старий файл з кешу -->
 <style>
 @font-face{font-family:'Philosopher';src:url('/static/fonts/Philosopher-Regular.woff') format('woff');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Philosopher';src:url('/static/fonts/Philosopher-Bold.woff') format('woff');font-weight:600 900;font-style:normal;font-display:swap}
@@ -158,6 +158,7 @@ h2{color:var(--gold);font-size:16px;margin:10px 0 6px}
 .guide .close{flex:none;margin-top:8px}
 .rulesbtn{display:block;margin:8px auto 2px;padding:7px 16px;font-size:13px}
 .mn .st b.debt{background:#6b4a0ee6;color:#ffe9a8;border:1px solid #f3d27a99}
+.mn .st .sn{display:flex;align-items:center}.mn .st .sn b{margin-left:-4px}
 .mn .st b{font-size:9px;background:#000b;border-radius:4px;padding:0 3px;line-height:14px;font-weight:700}
 .mid{display:flex;justify-content:space-between;align-items:center;padding:8px 4px;font-size:12px;color:var(--mute);
   background:url('/static/ui/divider.webp') center/92% auto no-repeat}
@@ -902,14 +903,12 @@ function mnHtml(m, own) {
   if (m.status.includes('Тінь')) cls.push('stealth');
   if (m.can_attack) cls.push('can');
   if (prev && !findMinion(prev, m.uid)) cls.push('new');
-  const IC = {'Щит': 'st_shield', 'Сон': 'st_sleep', 'Прокляття': 'st_curse', 'Тінь': 'st_shadow', 'Оберіг': 'st_ward', 'Гниль': 'st_poison', 'Кровотеча': 'st_poison'};
+  const IC = ST_IMG;
   let armor = 0;
   const st = m.status.filter(x => x !== 'Охоронець').map(x => {
     if (x.startsWith('Броня')) { armor = x.split(' ')[1]; return ''; }
     if (x.startsWith('Опік')) return `<i style="--ic:url('/static/ui/st_burn.webp')" title="${esc(kt(x))}"></i>`;
-    if (x.startsWith('Борг')) return `<b class="debt" title="${esc(kt(x))}">⚖${esc(x.split(' ')[1] || '')}</b>`;
-    if (x === 'Найнятий') return `<b class="debt" title="${esc(t('Найнятий'))}">${esc(t('найм'))}</b>`;
-    if (x === 'Перекуплений') return '';
+    if (x.startsWith('Борг')) return `<span class="sn" title="${esc(kt(x))}"><i style="--ic:url('/static/ui/st_debt.webp')"></i><b class="debt">${esc(x.split(' ')[1] || '')}</b></span>`;
     if (IC[x]) return `<i style="--ic:url('/static/ui/${IC[x]}.webp')" title="${esc(kt(x))}"></i>`;
     return `<b>${esc(kt(x))}</b>`;
   }).join('');
@@ -940,8 +939,9 @@ const KW_SVG = {
   'Пара': '<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>',
   'Поглинання': '<path d="M10 2h4v8h4l-6 7-6-7h4zM4 19h16v3H4z"/>',
 };
-const ST_IMG = {'Щит': 'st_shield', 'Сон': 'st_sleep', 'Прокляття': 'st_curse', 'Тінь': 'st_shadow', 'Оберіг': 'st_ward',
-  'Гниль': 'st_poison', 'Кровотеча': 'st_poison', 'Опік': 'st_burn', 'Броня': 'armor'};
+const ST_IMG = {'Щит': 'st_shield', 'Сон': 'st_moon', 'Прокляття': 'st_curse', 'Тінь': 'st_shadow', 'Оберіг': 'st_ward',
+  'Гниль': 'st_poison', 'Кровотеча': 'st_bleed', 'Опік': 'st_burn', 'Броня': 'armor', 'Відроджено': 'st_reborn',
+  'Борг': 'st_debt', 'Найнятий': 'st_hired', 'Перекуплений': 'st_bought'};
 const HELP = {
   'Борг': t('Мітки боргу на істоті. Коли їх 3 (у сильної істоти з Атакою 4+ — 4), вона переходить до суперника назавжди: у його хід — одразу, інакше на початку його ходу. Значок ⚖2/3 — скільки є і скільки треба.'),
   'Найм': t('Ворожа істота служить вам до кінця ходу й може одразу атакувати, потім повертається до власника.'),
@@ -974,7 +974,7 @@ const HELP = {
   'Кровотеча': t('Після кожної своєї атаки отримує 1 пошкодження. Зцілення знімає.'),
   'Відроджено': t('Відродження вже використано.'),
 };
-const kwBase = k => k.replace(/\s*\d+$/, '');
+const kwBase = k => k.replace(/\s*\d+(\/\d+)?$/, '');
 // пояснення слів із тексту карти (для карти в руці)
 const TERMS = [
   ['Клич', /Клич/, t('Спрацьовує, коли ви кладете цю карту з руки.')],
@@ -1062,8 +1062,9 @@ function guideHtml(tab) {
     <div class="tip">${t('Зелена рамка навколо вашої істоти означає: вона може атакувати зараз.')}</div>`;
   if (tab === 'Вміння') {
     const kws = ['Охоронець', 'Ривок', 'Наскок', 'Отрута', 'Вампіризм', 'Лють', 'Подвійний удар', 'Шипи', 'Регенерація', 'Відродження', 'Надмір', "Сум'яття"];
-    const sts = [['Щит', 'st_shield'], ['Броня', 'armor'], ['Тінь', 'st_shadow'], ['Оберіг', 'st_ward'], ['Сон', 'st_sleep'], ['Прокляття', 'st_curse'],
-      ['Опік', 'st_burn'], ['Гниль', 'st_poison'], ['Кровотеча', 'st_poison']];
+    const sts = [['Щит', 'st_shield'], ['Броня', 'armor'], ['Тінь', 'st_shadow'], ['Оберіг', 'st_ward'], ['Сон', 'st_moon'], ['Прокляття', 'st_curse'],
+      ['Опік', 'st_burn'], ['Гниль', 'st_poison'], ['Кровотеча', 'st_bleed'], ['Відроджено', 'st_reborn'],
+      ['Борг', 'st_debt'], ['Найнятий', 'st_hired'], ['Перекуплений', 'st_bought']];
     const E = '<span class="ic"></span>';
     return `<p>${t('Значки над міні-картою на полі — постійні вміння, значки в куті — стани. Затисніть істоту, щоб побачити, що саме діє на неї зараз.')}</p>
       <h3>${t('Вміння істот')}</h3>${kws.map(k => R(kwIcon(k), t(k) + (k === 'Шипи' || k === 'Регенерація' ? ' N' : ''), HELP[k])).join('')}
