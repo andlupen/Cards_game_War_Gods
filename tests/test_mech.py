@@ -715,6 +715,16 @@ def t_classic_variant():
     check('balanced: Нові заклепки дають +1 Броні', t.armor == 1, str(t.armor))
 
 
+def t_hammer_armor():
+    g, a, b = game()
+    t = put(g, a, vanilla(1, 5))
+    B['Н2-10']['after_hero_attack'](g, a, None)
+    check('Молот майстра горна: +1 Броні дружній істоті', t.armor_bonus == 1, str(t.armor_bonus))
+    g, a, b = game()
+    safe(lambda: B['Н2-10']['after_hero_attack'](g, a, None))
+    check('Молот майстра горна: без істот не падає', True)
+
+
 for n, f in list(globals().items()):
     if n.startswith('t_') and callable(f):
         run(n, f)

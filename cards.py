@@ -731,8 +731,8 @@ card('Н2', 1, 'Вежа-таран', 'creature', 5, 0, 8, ['Охоронець'
      eot=lambda g, p, m: g.damage(p, p.opp, 2, src=m))
 card('Н2', 1, 'Паровий дракон', 'creature', 6, 5, 6, ['Щит'], 'Щит', 'Конструкт')
 card('Н2', 1, 'Самостріл мурів', 'relic', 1, 2, 2, [], '')
-card('Н2', 1, 'Молот майстра горна', 'relic', 3, 3, 2, [], 'Після атаки вашого бога: Зцілення 2 вашому богові.',
-     after_hero_attack=lambda g, p, t: g.heal(p, 2))
+card('Н2', 1, 'Молот майстра горна', 'relic', 3, 3, 2, [], 'Після атаки вашого бога: дружня істота отримує +1 Броні.',
+     after_hero_attack=lambda g, p, t: g.add_armor(best_friend(g, p), 1))
 card('Н2', 1, 'Нові заклепки', 'spell', 1, text='Дружня істота: Зцілення 3 і +1 Броні.',
      spell=lambda g, p: (lambda t: (g.heal(t, 3), g.add_armor(t, 1)) if t else None)(best_friend(g, p)),
      can=lambda g, p: bool(friends(g, p)))
