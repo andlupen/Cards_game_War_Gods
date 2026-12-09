@@ -25,6 +25,7 @@ from fastapi.staticfiles import StaticFiles
 import game_core as G
 import forge
 import quests
+import variants
 import i18n as I18N                       # переклади (uk — першоджерело; ru, en — на межі виводу)
 from i18n import runtime as I18R
 
@@ -147,6 +148,8 @@ def catalog():
 
 CATALOG = catalog()
 CATALOGS = {l: I18R.localize_catalog(CATALOG, l) for l in I18N.LANGS}      # назви й тексти карт кожною мовою
+for _l, _c in CATALOGS.items():      # класичні тексти (variants.py): клієнт підставляє їх гравцям із CLASSIC_UIDS
+    _c['classic'] = {i: variants.text(_l, i) for i in variants.IDS}
 
 
 @app.get('/catalog.json')
@@ -401,14 +404,14 @@ def profile(uid, lang='uk'):
             cr = credit(con, uid)
             rows = con.execute('SELECT rowid, card, why, opened FROM coll WHERE uid=? ORDER BY rowid', (uid,)).fetchall()
             friends = con.execute('SELECT COUNT(*) FROM referrals WHERE ref_uid=? AND rewarded IN (1,2)', (uid,)).fetchone()[0]
-        return {'friends': friends, 'ref': ref_token(uid), 'wins': wins, 'streak': streak, 'next': CHEST_EVERY - (wins + cr) % CHEST_EVERY,
+        return {'classic': variants.is_classic(uid), 'friends': friends, 'ref': ref_token(uid), 'wins': wins, 'streak': streak, 'next': CHEST_EVERY - (wins + cr) % CHEST_EVERY,
                 'bot_wins': bw, 'bot_next': BOT_CHEST_EVERY - bw % BOT_CHEST_EVERY,
                 'coll': [r[1] for r in rows if r[1]],
                 'new': [{'id': r[0], 'card': r[1], 'why': I18R.tr_msg(lang, r[2])} for r in rows if not r[3]],
                 'quests': my_quests(uid, lang)}
     except Exception as e:
         print('profile error:', type(e).__name__, e, flush=True)
-        return {'friends': 0, 'ref': ref_token(uid), 'wins': 0, 'streak': 0, 'next': CHEST_EVERY, 'coll': [], 'new': [], 'quests': []}
+        return {'classic': variants.is_classic(uid), 'friends': 0, 'ref': ref_token(uid), 'wins': 0, 'streak': 0, 'next': CHEST_EVERY, 'coll': [], 'new': [], 'quests': []}
 
 
 def my_quests(uid, lang='uk'):
@@ -591,7 +594,7 @@ def start_match(room):
     names = [s['name'] for s in room.seats]
     gods = [s['deck']['god'] for s in room.seats]
     decks = [s['deck']['cards'] for s in room.seats]
-    room.match = G.Match(names, gods, decks)
+    room.match = G.Match(names, gods, decks, classic=[variants.is_classic(s['uid']) for s in room.seats])
     room.rematch = set()
     room.recorded = False
     room.qnew = {}

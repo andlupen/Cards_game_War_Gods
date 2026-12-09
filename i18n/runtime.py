@@ -342,6 +342,9 @@ def quest_tr(lang, uk_title):
 
 
 # ---------------------------------------------------------------- подання стану для клієнта
+CLASSIC_TEXT = {}      # класичні тексти карт окремих гравців; заповнює online/variants.py
+
+
 def _loc_card_fields(lang, d):
     """Підмінити name/text у словнику картки за її id (тільки відображення; id лишається)."""
     cid = d.get('id')
@@ -351,7 +354,7 @@ def _loc_card_fields(lang, d):
     if n:
         d['name'] = n
     if 'text' in d:
-        t = card_text(lang, cid, None)
+        t = CLASSIC_TEXT.get(lang, {}).get(cid) if d.get('classic') else card_text(lang, cid, None)
         if t is not None:
             d['text'] = t
 

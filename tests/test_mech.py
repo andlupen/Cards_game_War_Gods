@@ -115,37 +115,37 @@ def t_lifesteal():
 
 def t_armor():
     g, a, b = game()
-    w = put(g, a, vanilla(1, 5)); arm = put(g, b, B['Н2-02'])  # Броня 2
+    w = put(g, a, vanilla(1, 5)); arm = put(g, b, B['Н2-02']); g.add_armor(arm, 1)  # Броня 1 + 1 = 2
     g.minion_attack(a, w, arm)
     check('Броня 2: удар 1 не проходить', arm.dmg == 0)
     g, a, b = game()
-    w = put(g, a, vanilla(2, 5)); arm = put(g, b, B['Н2-02'])
+    w = put(g, a, vanilla(2, 5)); arm = put(g, b, B['Н2-02']); g.add_armor(arm, 1)
     g.minion_attack(a, w, arm)
     check('Броня 2: удар 2 не проходить (рівний Броні)', arm.dmg == 0)
     g, a, b = game()
-    w = put(g, a, vanilla(3, 5)); arm = put(g, b, B['Н2-02'])
+    w = put(g, a, vanilla(3, 5)); arm = put(g, b, B['Н2-02']); g.add_armor(arm, 1)
     g.minion_attack(a, w, arm)
     check('Броня 2: удар 3 завдає 1', arm.dmg == 1)
     g, a, b = game()
-    w = put(g, a, vanilla(5, 5)); arm = put(g, b, B['Н2-02'])
+    w = put(g, a, vanilla(5, 5)); arm = put(g, b, B['Н2-02']); g.add_armor(arm, 1)
     g.minion_attack(a, w, arm)
     check('Броня 2: удар 5 завдає 3', arm.dmg == 3)
     g, a, b = game()
-    p = put(g, a, B['М2-01']); arm = put(g, b, B['Н2-02'])
+    p = put(g, a, B['М2-01']); arm = put(g, b, B['Н2-02']); g.add_armor(arm, 1)
     g.minion_attack(a, p, arm)
     check('Броня 2 проти Отрути 1/1: удар не пройшов — отрута не діє', arm in b.board)
     g, a, b = game()
-    arm = put(g, b, B['Н2-02'])
+    arm = put(g, b, B['Н2-02']); g.add_armor(arm, 1)
     g.casting = a; g.damage(a, arm, 1, spell=True); g.casting = None
     check('Броня: закляття її ігнорують', arm.dmg == 1)
     g, a, b = game()
-    arm = put(g, a, B['Н2-02']); att = put(g, b, vanilla(1, 3))
+    arm = put(g, a, B['Н2-02']); g.add_armor(arm, 1); att = put(g, b, vanilla(1, 3))
     g.active = a
     g.minion_attack(a, arm, att)
     check('Броня діє і на контратаку', arm.dmg == 0 and att.dmg == 2)
     g, a, b = game()
     m = put(g, a, B['Н2-02']); g.add_armor(m, 2)
-    check('Підняття Броні: +2 → Броня 4', m.armor == 4)
+    check('Підняття Броні: +2 → Броня 3', m.armor == 3)
     g.silence(m)
     check('Прокляття знімає Броню (і бонусну)', m.armor == 0)
 
@@ -690,6 +690,29 @@ def t_pair():
     p1.hand.append(dict(K['Найманий арбалетник'])); safe(lambda: g.play(p1, p1.hand[-1], None))
     p1.hand.append(dict(K['Найманий арбалетник'])); safe(lambda: g.play(p1, p1.hand[-1], None))
     check('Пара: Найманий арбалетник теж', [m.atk(g) for m in p1.board if m.name == 'Найманий арбалетник'] == [3, 3])
+
+
+def t_classic_variant():
+    """Класичні карти (variants.py): у гравця з classic — Броня 2/2/3/2/2 і Заклепки +2, в інших — збалансовані."""
+    import variants as V
+    check('classic: дружина в списку', V.is_classic('tg550714485') and not V.is_classic('tg1'))
+    deck = ['Н2-02', 'Н2-03', 'Н2-06', 'Н2-13', 'НР-03', 'Н2-11'] * 5
+    m = GC.Match(['A', 'B'], ['Аурелія', 'Мортесса'], [list(deck), list(deck)], seed=3, classic=(True, False))
+    ps = list(m.g.p)
+    a = next(p for p in ps if p.classic); b = next(p for p in ps if not p.classic)
+    arm = lambda p: sorted({(c['id'], c.get('armor', 0)) for c in p.deck + p.hand if c.get('armor')})
+    check('classic: у класичного гравця старі значення',
+          dict(arm(a)) == {'Н2-02': 2, 'Н2-03': 2, 'Н2-06': 3, 'Н2-13': 2, 'НР-03': 2}, str(arm(a)))
+    check('classic: у звичайного — збалансовані', dict(arm(b)) == {'Н2-02': 1, 'Н2-03': 1, 'Н2-06': 2, 'Н2-13': 1, 'НР-03': 1}, str(arm(b)))
+    check('classic: базові карти не змінено', GC.BYID['Н2-02']['armor'] == 1 and GC.BYID['Н2-06']['armor'] == 2)
+    g, x, y = game()
+    t = put(g, x, vanilla(1, 5)); x.mana = 10
+    V.CARDS['Н2-11']['spell'](g, x)
+    check('classic: Нові заклепки дають +2 Броні', t.armor == 2, str(t.armor))
+    g, x, y = game()
+    t = put(g, x, vanilla(1, 5))
+    GC.BYID['Н2-11']['spell'](g, x)
+    check('balanced: Нові заклепки дають +1 Броні', t.armor == 1, str(t.armor))
 
 
 for n, f in list(globals().items()):

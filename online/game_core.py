@@ -202,13 +202,15 @@ def deck_cards(packs):
 class Match:
     """Одна партія двох живих гравців. seat 0 і 1."""
 
-    def __init__(self, names, gods, decks, seed=None):
+    def __init__(self, names, gods, decks, seed=None, classic=(False, False)):
+        import variants as V           # класичні значення Броні для окремих гравців (див. variants.py)
         self.rng = random.Random(seed)
         ps = []
         for i in range(2):
-            deck = [BYID[x] for x in decks[i]]
+            deck = [V.card(x, classic[i]) for x in decks[i]]
             self.rng.shuffle(deck)
             ps.append(Player(names[i], gods[i], deck, i))
+            ps[-1].classic = bool(classic[i])
         first = self.rng.randrange(2)
         self.first = first
         order = [ps[first], ps[1 - first]]
@@ -635,7 +637,7 @@ class Match:
                      'fresh': m.fresh,
                      'targets': [self._tref(t) for t in self.order_targets(m.owner, m)] if ok else []}
         can = mine and g.active is m.owner and self.phase == 'play' and m.can_attack() and m.atk(g) > 0
-        return {'uid': m.uid, 'id': m.card.get('id') or ('Т:' + m.card['name']), 'name': m.name,
+        return {'uid': m.uid, 'id': m.card.get('id') or ('Т:' + m.card['name']), 'classic': bool(m.card.get('classic')), 'name': m.name,
                 'atk': m.atk(g), 'hp': m.hp, 'maxhp': m.maxhp, 'base_atk': m.card['atk'], 'base_hp': m.card['hp'],
                 'dmg': m.dmg, 'token': m.token, 'status': st, 'kw': kw, 'can_attack': can, 'order': order,
                 'rushing': bool(can and m.exhausted and not m.has('Ривок')),
@@ -658,7 +660,7 @@ class Match:
         if c['id'] in EMP_ONLY and not (mine_turn and g.spent(p) >= c['emp']):
             kind = None
         return {'i': i, 'id': c['id'], 'name': c['name'], 'type': c['type'], 'cost': g.cost(p, c), 'base_cost': c['cost'],
-                'atk': c.get('atk'), 'hp': c.get('hp'), 'text': c.get('text', ''), 'echo': echo,
+                'atk': c.get('atk'), 'hp': c.get('hp'), 'text': c.get('text', ''), 'echo': echo, 'classic': bool(c.get('classic')),
                 'playable': bool(mine_turn and self.playable(p, c)), 'target': kind,
                 'emp': bool(c.get('emp')) and mine_turn and g.spent(p) >= c['emp'],
                 'targets': [self._tref(t) for t in self.targets_for_card(p, c)] if kind else []}
@@ -668,7 +670,7 @@ class Match:
         me, op = self.P(seat), self.P(1 - seat)
 
         def side(p, own):
-            d = {'seat': p.seat, 'name': p.name, 'god': p.god, 'hp': p.hp, 'mana': p.mana, 'max_mana': p.max_mana,
+            d = {'seat': p.seat, 'classic': getattr(p, 'classic', False), 'name': p.name, 'god': p.god, 'hp': p.hp, 'mana': p.mana, 'max_mana': p.max_mana,
                  'deck': len(p.deck), 'hand_n': len(p.hand), 'grave': len(p.grave),
                  'grave_top': p.grave[-1]['id'] if p.grave and p.grave[-1].get('id') else None,
                  'traps': len(p.traps), 'iskra': p.iskra,

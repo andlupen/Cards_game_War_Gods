@@ -476,8 +476,10 @@ const DK = () => (CAT && CAT.deck) || {packs: 2, size: 30, leg: 1, other: 3, hp:
 let PROF = null, chestQ = [], chestDone = [], ADMIN = false, RECON = false, everOpen = false;
 let mullSel = new Set();
 const $ = id => document.getElementById(id);
-const ASSET_V = 8;   // збільшуйте після оновлення картинок — обходить кеш Cloudflare і браузера
-const img = id => `/static/cards/${LANG === 'uk' ? '' : LANG + '/'}${String(id).replace('GOD:', 'GOD_')}.webp?v=${ASSET_V}`;     // ru/en — у підпапках
+const ASSET_V = 9;   // збільшуйте після оновлення картинок — обходить кеш Cloudflare і браузера
+// cls — класичний варіант карти (variants.py: окремі гравці грають старими значеннями Броні); за замовчуванням — як у мене
+const myClassic = () => !!(S ? S.me.classic : PROF && PROF.classic);
+const img = (id, cls) => `/static/cards/${(cls === undefined ? myClassic() : cls) && CAT && CAT.classic && CAT.classic[id] ? 'classic/' : ''}${LANG === 'uk' ? '' : LANG + '/'}${String(id).replace('GOD:', 'GOD_')}.webp?v=${ASSET_V}`;     // ru/en — у підпапках
 const art = id => `/static/art/${String(id).replace('GOD:', 'GOD_')}.webp?v=${ASSET_V}`;
 // «обличчя» колоди: найдорожча істота знамена
 const packFace = k => { const ids = CAT.packs[k].cards, cr = ids.filter(i => CAT.cards[i] && CAT.cards[i].type === 'creature');
@@ -570,7 +572,7 @@ function onMsg(m) {
   if (m.t === 'emote') { showEmote(m.seat, m.k); return; }
   if (m.t === 'forgeauto') { fg.cards = m.cards; fgSave(); renderLobby(); haptic('medium'); return; }
   const ovk = $('ov').dataset.kind;
-  if (m.prof) PROF = m.prof;
+  if (m.prof) { PROF = m.prof; if (PROF.classic && CAT && CAT.classic) for (const id in CAT.classic) if (CAT.cards[id]) CAT.cards[id].text = CAT.classic[id]; }
   if (m.t === 'lobby') { L = m; S = null; if (ovk === 'over' || ovk === 'menu') closeOv(); renderLobby(); maybeChest(); return; }
   if (m.t === 'state') { questToast(m); if (animBusy) { pendingState = m; return; } applyState(m); }
 }
@@ -1292,7 +1294,7 @@ function minionInfo(uid) {
   const btn = (own && m.order && m.order.ok ? `<button onclick="closeOv();startOrder(${uid})">${t('Наказ')}</button>` : '') +
     (own && m.can_attack && m.targets.length ? `<button onclick="closeOv();startAttack(${uid})">${t('Атакувати')}</button>` : '');
   if (m.order) rows += `<div class="row">${kwIcon('Наказ')}<div><b>${t('Наказ')} (${m.order.n})</b> — ${m.order.ok ? t('готовий: торкніться «Наказ».') : m.order.cd > 0 ? t('перезарядка: ще {n}.', {n: tn(['{n} хід', '{n} ходи', '{n} ходів'], m.order.cd)}) : m.order.fresh ? t('з наступного ходу.') : t('недоступний зараз.')} ${HELP['Наказ']}</div></div>`;
-  zoom(m.id, btn);
+  zoom(m.id, btn, m.classic);
   const ov = $('ov'); ov.querySelector('img.big').classList.add('lp');
   ov.querySelector('.btns').insertAdjacentHTML('beforebegin', `<div class="minfo"><div class="stats">
     <span class="${cmp(m.atk, m.base_atk)}">⚔ ${t('Атака')} ${m.atk}</span><span class="${m.hp < m.maxhp ? 'down' : cmp(m.maxhp, m.base_hp)}">♥ ${t("Здоров'я")} ${m.hp}/${m.maxhp}</span></div>
@@ -1367,7 +1369,7 @@ function renderGame() {
   coach();
 }
 function cardHtml(c, echo) {
-  return `<div class="hc ${c.playable ? 'ok' : ''}${c.emp ? ' emp' : ''}" data-i="${c.i}" data-echo="${echo ? 1 : 0}" onclick="clickCard(${c.i},${echo})"><img src="${img(c.id)}">
+  return `<div class="hc ${c.playable ? 'ok' : ''}${c.emp ? ' emp' : ''}" data-i="${c.i}" data-echo="${echo ? 1 : 0}" onclick="clickCard(${c.i},${echo})"><img src="${img(c.id, c.classic)}">
     ${c.cost !== c.base_cost ? `<span class="cst">${c.cost}</span>` : ''}${echo ? '<span class="ech">' + t('Відлуння') + '</span>' : ''}</div>`;
 }
 function floats() {
@@ -1385,9 +1387,9 @@ function floats() {
   }
 }
 // ---- взаємодія
-function zoom(id, btns) {
+function zoom(id, btns, cls) {
   const ov = $('ov'); ov.dataset.kind = 'zoom';
-  ov.innerHTML = `<img class="big" src="${img(id)}"><div class="btns">${btns || ''}<button class="ghost" onclick="closeOv()">${t('Закрити')}</button></div>`;
+  ov.innerHTML = `<img class="big" src="${img(id, cls)}"><div class="btns">${btns || ''}<button class="ghost" onclick="closeOv()">${t('Закрити')}</button></div>`;
   ov.classList.add('on'); ov.onclick = e => { if (e.target === ov) closeOv(); };
 }
 function closeOv() { $('ov').classList.remove('on', 'guideov'); $('ov').dataset.kind = ''; }
@@ -1395,7 +1397,7 @@ function clickCard(i, echo) {
   if (sel) cancelTarget();
   const c = (echo ? S.me.echo : S.me.hand)[i];
   const can = c.playable;
-  zoom(c.id, can ? `<button onclick="closeOv();playCard(${i},${echo})">${t('Зіграти')} (${c.cost})</button>` : '');
+  zoom(c.id, can ? `<button onclick="closeOv();playCard(${i},${echo})">${t('Зіграти')} (${c.cost})</button>` : '', c.classic);
   const rows = cardHelpRows(c.id);
   if (rows) { const ov = $('ov'); ov.querySelector('img.big').classList.add('lp');
     ov.querySelector('.btns').insertAdjacentHTML('beforebegin', `<div class="minfo">${rows}</div>`); }
@@ -1482,9 +1484,9 @@ function revealOpp() {
   const k = Math.min(S.log_n - prev.log_n, S.log.length); if (k <= 0) return;
   for (const line of (S.log_raw || S.log).slice(-k)) {      // розбір — за українським оригіналом рядка журналу
     let m = line.match(/^\s*(.+?) грає «(.+?)»/);
-    if (m && m[1] === (S.opp.name_raw || S.opp.name)) { revealQ.push({id: cardIdByName(m[2]), cap: t('{name} грає', {name: S.opp.name})}); continue; }
+    if (m && m[1] === (S.opp.name_raw || S.opp.name)) { revealQ.push({id: cardIdByName(m[2]), cls: S.opp.classic, cap: t('{name} грає', {name: S.opp.name})}); continue; }
     m = line.match(/⚑ Пастка (.+?): (.+)$/);
-    if (m) { revealQ.push({id: cardIdByName(m[2].trim()), cap: t('Спрацювала пастка!')}); continue; }
+    if (m) { revealQ.push({id: cardIdByName(m[2].trim()), cls: S.opp.classic, cap: t('Спрацювала пастка!')}); continue; }
     m = line.match(/🎲 (.+?): випало (\d)/);
     if (m) { const id = cardIdByName(m[1]), r = +m[2];
       revealQ.push({id, dice: r, cap: '🎲 ' + t('Випало {n}', {n: r}), sub: diceOutcome(id && CAT.cards[id] ? CAT.cards[id].text : '', r)}); }
@@ -1496,7 +1498,7 @@ function nextReveal() {
   if (!r.id && !r.dice) return nextReveal();
   revealBusy = true;
   const d = document.createElement('div'); d.className = 'reveal' + (r.dice ? ' dice' : '');
-  d.innerHTML = (r.id ? `<img src="${img(r.id)}">` : '') + (r.dice ? `<div class="die">${r.dice}</div>` : '') +
+  d.innerHTML = (r.id ? `<img src="${img(r.id, r.cls)}">` : '') + (r.dice ? `<div class="die">${r.dice}</div>` : '') +
                 `<b>${esc(r.cap)}</b>` + (r.sub ? `<i>${esc(r.sub)}</i>` : '');
   document.body.appendChild(d); sfx('reveal');
   const ms = r.dice ? 3300 : 2700;   // +0,3 с, щоб встигнути роздивитися карту суперника
@@ -1660,7 +1662,7 @@ function renderMull() {
   if (done) h += `<p class="mute" style="text-align:center">${t('Чекаємо на суперника…')}</p>`;
   else h += `<p class="mute" style="text-align:center">${t('Торкніться карт, які хочете замінити. Їх буде перемішано в колоду.')}</p>`;
   if (!done && COACH && !coachDone('mull')) h += `<div class="coachline">💡 ${t('Це твої перші карти. Дорогі карти (велике число в синьому кристалі) на початку ще не зіграти — торкнись їх, щоб замінити на інші. Або просто тисни «Залишити всі».')}</div>`;
-  h += '<div class="mull">' + S.me.hand.map((c, i) => `<div class="hc ${mullSel.has(i) ? 'x' : ''}" onclick="${done ? '' : `tgMull(${i})`}"><img src="${img(c.id)}"></div>`).join('') + '</div>';
+  h += '<div class="mull">' + S.me.hand.map((c, i) => `<div class="hc ${mullSel.has(i) ? 'x' : ''}" onclick="${done ? '' : `tgMull(${i})`}"><img src="${img(c.id, c.classic)}"></div>`).join('') + '</div>';
   $('lobbybody').innerHTML = `<div class="mute" style="text-align:center">${t('{a} ({ag}) проти {b} ({bg})', {a: esc(S.me.name), ag: esc(gn(S.me.god)), b: esc(S.opp.name), bg: esc(gn(S.opp.god))})}</div>` + h;
   $('lobbybar').innerHTML = done ? '' : `<button onclick="doMull()">${mullSel.size ? t('Замінити') + ' ' + mullSel.size : t('Залишити всі')}</button>`;
 }
