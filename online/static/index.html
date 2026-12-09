@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Знамена Богів</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="/static/i18n.js?v=8"></script><!-- ?v= — як V в i18n.js: міняти разом, інакше телефон візьме старий файл з кешу -->
+<script src="/static/i18n.js?v=9"></script><!-- ?v= — як V в i18n.js: міняти разом, інакше телефон візьме старий файл з кешу -->
 <style>
 @font-face{font-family:'Philosopher';src:url('/static/fonts/Philosopher-Regular.woff') format('woff');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Philosopher';src:url('/static/fonts/Philosopher-Bold.woff') format('woff');font-weight:600 900;font-style:normal;font-display:swap}
@@ -319,6 +319,8 @@ body:has(#ov.on) #coach{display:none}
 .netbad.on{display:block}
 .mull{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
 .mull .hc{width:min(30vw,150px)}
+.mull.fore .hc{cursor:pointer;border-radius:10px;transition:transform .15s}
+.mull.fore .hc.sel{outline:3px solid #f2c14e;outline-offset:2px;transform:translateY(-6px)}
 .mull .hc.x img{opacity:.35;filter:grayscale(1)}
 .mull .hc.x::after{content:"↺";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:42px;color:#fff}
 
@@ -1365,7 +1367,8 @@ function renderGame() {
   else if ((!prev || prev.phase === 'mulligan') && S.phase === 'play') turnBanner(myTurn());
   if (tg) { try { S.phase === 'play' ? tg.enableClosingConfirmation() : tg.disableClosingConfirmation(); } catch (e) {} }
   if (S.phase === 'over') overOverlay(); else if ($('ov').dataset.kind === 'over') closeOv();
-  if (S.phase === 'play' && S.me.foresee) foreseeOv(); else if ($('ov').dataset.kind === 'foresee') closeOv();
+  if (S.phase === 'play' && S.me.foresee) { if ($('ov').dataset.kind !== 'fzoom') foreseeOv(); }
+  else { foreSel = null; if (['foresee', 'fzoom'].includes($('ov').dataset.kind)) closeOv(); }
   if (sel) applyTargets();
   coach();
 }
@@ -1656,13 +1659,28 @@ function fire(tt) {
   else if (s.kind === 'power') act('power', {target: tt});
 }
 // ---- Передбачення: гравець обирає одну з верхніх карт колоди, решта — під низ
+// торкання карти — збільшити й прочитати (кнопка «Обрати»); вибір підтверджується окремою кнопкою
+let foreSel = null;
 function foreseeOv() {
   const ov = $('ov'); ov.dataset.kind = 'foresee'; ov.classList.remove('guideov');
+  const fs = S.me.foresee;
+  if (foreSel != null && !fs.some(c => c.i === foreSel)) foreSel = null;
   ov.innerHTML = `<div style="max-width:720px;margin:auto;text-align:center"><h2>${t('Передбачення')}</h2>
-    <p class="mute">${t('Оберіть карту в руку. Решта піде під низ колоди.')}</p>
-    <div class="mull">${S.me.foresee.map(c => `<div class="hc" onclick="act('foresee',{i:${c.i}})"><img src="${img(c.id, c.classic)}"></div>`).join('')}</div></div>`;
+    <p class="mute">${t('Торкніться карти, щоб прочитати її. Оберіть одну в руку — решта піде під низ колоди.')}</p>
+    <div class="mull fore">${fs.map(c => `<div class="hc ${foreSel === c.i ? 'sel' : ''}" onclick="foreZoom(${c.i})"><img src="${img(c.id, c.classic)}"></div>`).join('')}</div>
+    <div class="btns"><button ${foreSel == null ? 'disabled' : ''} onclick="foreOk()">${t('Підтвердити')}</button></div></div>`;
   ov.classList.add('on'); ov.onclick = null;
 }
+function foreZoom(i) {
+  const c = S.me.foresee.find(x => x.i === i); if (!c) return;
+  zoom(c.id, `<button onclick="foreSel=${i};foreseeOv()">${t('Обрати')}</button>`, c.classic);
+  const ov = $('ov'); ov.dataset.kind = 'fzoom'; ov.onclick = null;
+  const cl = ov.querySelector('.btns button.ghost'); if (cl) { cl.textContent = t('Назад'); cl.onclick = () => foreseeOv(); }
+  const rows = cardHelpRows(c.id);
+  if (rows) { ov.querySelector('img.big').classList.add('lp'); ov.querySelector('.btns').insertAdjacentHTML('beforebegin', `<div class="minfo">${rows}</div>`); }
+  haptic();
+}
+function foreOk() { if (foreSel == null) return; const i = foreSel; foreSel = null; act('foresee', {i}); }
 // ---- перездача, кінець
 function renderMull() {
   show('s-lobby');
