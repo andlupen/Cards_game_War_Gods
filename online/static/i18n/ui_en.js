@@ -323,6 +323,8 @@ window.UI = {
  "{a} ({ag}) проти {b} ({bg})": "{a} ({ag}) vs {b} ({bg})",
  "Замінити": "Replace",
  "Залишити всі": "Keep all",
+ "Передбачення": "Foresight",
+ "Оберіть карту в руку. Решта піде під низ колоди.": "Pick a card for your hand. The rest go to the bottom of your deck.",
  "🏆 Перемога!": "🏆 Victory!",
  "до скрині: {n}": "chest in: {n}",
  "Завдання виконано": "Quest completed",

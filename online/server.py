@@ -806,6 +806,8 @@ async def handle(room, uid, msg, ws):
             m.power(seat, msg.get('target'))
         elif a == 'iskra':
             m.iskra(seat)
+        elif a == 'foresee':
+            m.foresee_pick(seat, int(msg['i']))
         elif a == 'end':
             m.end_turn(seat)
         elif a == 'concede':

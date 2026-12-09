@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Знамена Богів</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="/static/i18n.js?v=7"></script><!-- ?v= — як V в i18n.js: міняти разом, інакше телефон візьме старий файл з кешу -->
+<script src="/static/i18n.js?v=8"></script><!-- ?v= — як V в i18n.js: міняти разом, інакше телефон візьме старий файл з кешу -->
 <style>
 @font-face{font-family:'Philosopher';src:url('/static/fonts/Philosopher-Regular.woff') format('woff');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Philosopher';src:url('/static/fonts/Philosopher-Bold.woff') format('woff');font-weight:600 900;font-style:normal;font-display:swap}
@@ -1365,6 +1365,7 @@ function renderGame() {
   else if ((!prev || prev.phase === 'mulligan') && S.phase === 'play') turnBanner(myTurn());
   if (tg) { try { S.phase === 'play' ? tg.enableClosingConfirmation() : tg.disableClosingConfirmation(); } catch (e) {} }
   if (S.phase === 'over') overOverlay(); else if ($('ov').dataset.kind === 'over') closeOv();
+  if (S.phase === 'play' && S.me.foresee) foreseeOv(); else if ($('ov').dataset.kind === 'foresee') closeOv();
   if (sel) applyTargets();
   coach();
 }
@@ -1653,6 +1654,14 @@ function fire(tt) {
   else if (s.kind === 'attack') act('attack', {uid: s.uid, target: tt});
   else if (s.kind === 'hero') act('hero', {target: tt});
   else if (s.kind === 'power') act('power', {target: tt});
+}
+// ---- Передбачення: гравець обирає одну з верхніх карт колоди, решта — під низ
+function foreseeOv() {
+  const ov = $('ov'); ov.dataset.kind = 'foresee'; ov.classList.remove('guideov');
+  ov.innerHTML = `<div style="max-width:720px;margin:auto;text-align:center"><h2>${t('Передбачення')}</h2>
+    <p class="mute">${t('Оберіть карту в руку. Решта піде під низ колоди.')}</p>
+    <div class="mull">${S.me.foresee.map(c => `<div class="hc" onclick="act('foresee',{i:${c.i}})"><img src="${img(c.id, c.classic)}"></div>`).join('')}</div></div>`;
+  ov.classList.add('on'); ov.onclick = null;
 }
 // ---- перездача, кінець
 function renderMull() {

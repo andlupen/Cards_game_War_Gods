@@ -40,6 +40,9 @@ for n in range(N):
     while m.phase == 'play' and steps < 3000:
         steps += 1
         s = m.active_seat(); v = m.view(s); me = v['me']
+        if me.get('foresee'):                       # Передбачення: спершу випадковий вибір
+            m.foresee_pick(s, rng.choice(me['foresee'])['i'])
+            continue
         acts = []
         for c in me['hand']:
             if c['playable']:

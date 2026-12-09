@@ -269,7 +269,44 @@ class Match:
             self.g.cleanup()
         except GameOver:
             self._finish()
+        for p in self.players:
+            self._open_foresee(p)
         self.updated = time.time()
+
+    # ---- Передбачення N: гравець бачить N верхніх карт і сам обирає одну в руку, решта — під низ колоди
+    def _open_foresee(self, p):
+        while not getattr(p, 'foresee_cur', None) and getattr(p, 'foresee_q', None) and self.phase == 'play':
+            n = p.foresee_q.pop(0)
+            top = p.deck[-n:]
+            if top:
+                del p.deck[-len(top):]
+                p.foresee_cur = top[::-1]          # перша — верхня карта колоди
+        if self.phase != 'play':
+            p.foresee_q, p.foresee_cur = [], getattr(p, 'foresee_cur', None)
+
+    def foresee_pick(self, seat, i):
+        p = self.P(seat)
+        cur = getattr(p, 'foresee_cur', None)
+        if not cur:
+            raise ValueError('Немає вибору Передбачення')
+        i = int(i)
+        if not 0 <= i < len(cur):
+            raise ValueError('Немає такої карти')
+        pick = cur.pop(i)
+        p.hand.append(pick)
+        for x in cur:
+            p.deck.insert(0, x)
+        p.foresee_cur = None
+        self.g.log(f"{p.name} обирає карту Передбачення.")
+        self._guard(lambda: None)
+
+    def _foresee_auto(self, p):
+        """Якщо гравець не обрав (кінець ходу, здача) — обираємо за нього, як ШІ."""
+        while getattr(p, 'foresee_cur', None):
+            cur = p.foresee_cur
+            ok = [k for k, x in enumerate(cur) if x['cost'] <= p.max_mana + 1]
+            k = max(ok, key=lambda k: cur[k]['cost']) if ok else min(range(len(cur)), key=lambda k: cur[k]['cost'])
+            self.foresee_pick(p.seat, k)
 
     # ---- дії
     def mulligan(self, seat, idxs):
@@ -294,6 +331,8 @@ class Match:
             raise ValueError('Зараз не фаза гри')
         if self.g.active.seat != seat:
             raise ValueError('Зараз хід суперника')
+        if getattr(self.P(seat), 'foresee_cur', None):
+            raise ValueError('Спершу оберіть карту Передбачення')
 
     def iskra(self, seat):
         self._need_turn(seat)
@@ -519,6 +558,8 @@ class Match:
         self._guard(go)
 
     def end_turn(self, seat):
+        if self.phase == 'play' and self.g.active.seat == seat:
+            self._foresee_auto(self.P(seat))
         self._need_turn(seat)
         g = self.g
         p = self.P(seat)
@@ -682,6 +723,9 @@ class Match:
                 d['hand'] = [self.card_view(p, c, i) for i, c in enumerate(p.hand)]
                 d['echo'] = [self.card_view(p, c, i, True) for i, c in enumerate(p.echo_zone)]
                 d['trap_ids'] = [c['id'] for c in p.traps]
+                fc = getattr(p, 'foresee_cur', None)
+                d['foresee'] = [{'i': k, 'id': c['id'], 'name': c['name'], 'cost': c['cost'], 'classic': bool(c.get('classic'))}
+                                for k, c in enumerate(fc)] if fc else None
                 r = p.relic
                 d['hero_can_attack'] = bool(self.phase == 'play' and g.active is p and r and not r['card'].get('no_attack')
                                             and not p.hero_attacked and not p.hero_frozen and r['atk'] + p.hero_temp_atk > 0)

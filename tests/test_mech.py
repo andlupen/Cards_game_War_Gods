@@ -725,6 +725,36 @@ def t_hammer_armor():
     check('Молот майстра горна: без істот не падає', True)
 
 
+def t_foresee_choice():
+    """Онлайн: Передбачення дає людині вибір; поки не обрано — інші дії заборонені; кінець ходу обирає сам."""
+    m = GC.Match(['A', 'B'], ['Селестор', 'Мортесса'], [GC.deck_cards(['С1', 'С2'])[:30], GC.deck_cards(['М1', 'М2'])[:30]], seed=5)
+    m.mulligan(0, []); m.mulligan(1, [])
+    s = m.active_seat(); p = m.P(s)
+    p.max_mana = p.mana = 10
+    p.hand.append(dict(next(c for c in GC.BYID.values() if c['name'] == 'Зоряна мапа')))
+    top = [c['id'] for c in p.deck[-4:]][::-1]
+    hn, dn = len(p.hand), len(p.deck)
+    m.play(s, len(p.hand) - 1)
+    v = m.view(s)['me']
+    check('Передбачення: показує 4 верхні карти', v['foresee'] and [c['id'] for c in v['foresee']] == top, str(v.get('foresee')))
+    check('Передбачення: суперник не бачить вибору', 'foresee' not in m.view(1 - s)['opp'])
+    try:
+        m.iskra(s); blocked = False
+    except ValueError:
+        blocked = True
+    check('Передбачення: поки не обрано — дії заборонені', blocked)
+    pick = v['foresee'][2]['id']
+    m.foresee_pick(s, 2)
+    check('Передбачення: обрана карта в руці', p.hand[-1]['id'] == pick and len(p.hand) == hn, str(len(p.hand)))
+    check('Передбачення: решта під низом колоди', len(p.deck) == dn - 1 and sorted(c['id'] for c in p.deck[:3]) == sorted(top[:2] + top[3:]))
+    check('Передбачення: вибір закрито', m.view(s)['me']['foresee'] is None)
+    # автовибір при кінці ходу
+    p.hand.append(dict(next(c for c in GC.BYID.values() if c['name'] == 'Зоряна мапа'))); p.mana = 10
+    m.play(s, len(p.hand) - 1)
+    m.end_turn(s)
+    check('Передбачення: кінець ходу обирає автоматично', not getattr(p, 'foresee_cur', None) and m.active_seat() == 1 - s)
+
+
 for n, f in list(globals().items()):
     if n.startswith('t_') and callable(f):
         run(n, f)

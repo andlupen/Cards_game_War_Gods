@@ -69,6 +69,9 @@ def biggest_enemy(g, p, pred=lambda m: True):
 def foresee(n):
     """Передбачення N: подивіться N верхніх карт, одну візьміть у руку, решту — під низ колоди."""
     def f(g, p, *a):
+        if getattr(g, 'human', False) and g.active is p:     # онлайн, грає людина: вибір робить гравець (Match.foresee_pick)
+            p.foresee_q = getattr(p, 'foresee_q', []) + [n]
+            return
         top = p.deck[-n:]
         if not top:
             return
