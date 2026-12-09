@@ -688,11 +688,15 @@ class Game:
         self.cleanup()
 
     def armor_cut(self, target, n):
-        # Броня N: удар істоти чи бога з Атакою N або менше не проходить зовсім (проходить лише Атака > N)
-        if isinstance(target, Minion) and target.armor and n <= target.armor:
-            self.events['armor_blocks'] = self.events.get('armor_blocks', 0) + 1
-            self.log(f"  Броня {target.name} відбила удар {n}")
-            return 0
+        # Броня N: кожен удар істоти чи бога слабшає на N (удар 5 по Броні 2 завдає 3); закляття Броню ігнорують
+        if isinstance(target, Minion) and target.armor and n > 0:
+            cut = max(0, n - target.armor)
+            if cut == 0:
+                self.events['armor_blocks'] = self.events.get('armor_blocks', 0) + 1
+                self.log(f"  Броня {target.name} відбила удар {n}")
+            else:
+                self.log(f"  Броня {target.name}: удар {n} → {cut}")
+            return cut
         return n
 
     def hero_attack(self, p, target):

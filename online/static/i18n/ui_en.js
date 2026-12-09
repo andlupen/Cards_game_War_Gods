@@ -117,7 +117,7 @@ window.UI = {
  "Якщо її удар убиває істоту, зайві пошкодження йдуть у ворожого бога.": "If its blow kills a creature, the excess damage goes to the enemy god.",
  "Атакує випадкову ціль із тих, кого можна атакувати (Охоронці все одно першочергові).": "Attacks a random target among those it can attack (Guardians still come first).",
  "Перше пошкодження поглинається повністю.": "The first damage is fully absorbed.",
- "Шкоди завдає лише удар з Атакою, більшою за Броню; рівний або слабший удар не проходить. Закляття її ігнорують.": "It is hurt only by a blow with Attack greater than its Armor; an equal or weaker blow does not get through. Spells ignore it.",
+ "Кожен удар істоти чи бога по ній слабшає на Броню: удар 5 по Броні 2 завдає 3. Закляття її ігнорують.": "Every hit by a creature or god is reduced by the Armor: a hit of 5 against Armor 2 deals 3. Spells ignore it.",
  "Її не можна атакувати, доки вона сама не вдарить.": "It cannot be attacked until it strikes.",
  "Перше вороже закляття на неї не діє.": "The first enemy spell has no effect on it.",
  "Пропускає свою наступну атаку.": "Skips its next attack.",

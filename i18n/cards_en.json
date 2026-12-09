@@ -623,11 +623,11 @@
   },
   "Н2-02": {
    "name": "Clockwork Soldier",
-   "text": "Armor 2"
+   "text": "Armor 1"
   },
   "Н2-03": {
    "name": "Carved Gate Warden",
-   "text": "Guardian. Armor 2."
+   "text": "Guardian. Armor 1."
   },
   "Н2-04": {
    "name": "Gearmaster",
@@ -639,7 +639,7 @@
   },
   "Н2-06": {
    "name": "Forge Golem",
-   "text": "Armor 3"
+   "text": "Armor 1"
   },
   "Н2-07": {
    "name": "Battering Tower",
@@ -659,7 +659,7 @@
   },
   "Н2-11": {
    "name": "New Rivets",
-   "text": "A friendly creature: Heal 3 and +2 Armor."
+   "text": "A friendly creature: Heal 3 and +1 Armor."
   },
   "Н2-12": {
    "name": "Copper Colossus",
@@ -819,7 +819,7 @@
   },
   "Н2-13": {
    "name": "Spiked Golem",
-   "text": "Armor 2. Thorns 1."
+   "text": "Armor 1. Thorns 1."
   },
   "Н3-13": {
    "name": "Wandering Oracle",
@@ -1767,7 +1767,7 @@
   },
   "НР-03": {
    "name": "Iron Golem",
-   "text": "Guardian. Armor 2."
+   "text": "Guardian. Armor 1."
   },
   "НР-04": {
    "name": "Drakeling",
@@ -1987,7 +1987,7 @@
   "Поглин": "Absorb: its Attack and health become yours",
   "Пара:": "Pair: same creature on board — both +1/+1",
   "Охоронець": "Guardian: enemies must hit it first",
-  "Брон": "Armor N: only hits above N get through",
+  "Брон": "Armor N: every hit is reduced by N",
   "Щит": "Shield: blocks the first hit",
   "Ривок": "Dash: may hit anything right away",
   "Наскок": "Pounce: may hit creatures right away",
@@ -2019,7 +2019,7 @@
   "Гниль": "Rot — at the start of its owner's turn the creature loses 1 Attack.",
   "Кровотеч": "Bleed — after each of its attacks the creature takes 1 damage.",
   "Охоронець": "Guardian — while it is on board, enemies can only hit it.",
-  "Брон": "Armor N — only a hit with Attack greater than N gets through.",
+  "Брон": "Armor N — every hit by a creature or god is reduced by N.",
   "Щит": "Shield — the first hit does no damage, it only removes the Shield.",
   "Шипи": "Thorns N — whoever hits this creature takes N damage.",
   "Оберіг": "Ward — the first enemy spell has no effect on this creature.",
