@@ -1828,6 +1828,10 @@
   "ФЛ-07": {
    "name": "Primeval Hydra",
    "text": "Guardian. Regeneration 4. Rally: all your other creatures gain Growth 1."
+  },
+  "НР-08": {
+   "name": "Purifying Light",
+   "text": "A friendly creature: remove Curse, Burn, Rot and Bleed. Heal 2."
   }
  },
  "gods": {

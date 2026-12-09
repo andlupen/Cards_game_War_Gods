@@ -95,3 +95,4 @@
 ФЗ-28 || Moss Tortoise || Guardian. Regeneration 2.
 ФР-15 || Living Root Bear || Regeneration 2. Rally: Heal 2 to all other friendly creatures.
 ФЛ-07 || Primeval Hydra || Guardian. Regeneration 4. Rally: all your other creatures gain Growth 1.
+НР-08 || Purifying Light || A friendly creature: remove Curse, Burn, Rot and Bleed. Heal 2.

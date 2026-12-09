@@ -775,6 +775,22 @@ def t_feron_regen():
     check('Гідра праліса: Регенерація 4', hy.dmg == 2, str(hy.dmg))
 
 
+def t_purify():
+    import rares
+    RR = {c['id']: c for c in rares.RARES}
+    c = RR['НР-08']
+    g, a, b = game()
+    m = put(g, a, vanilla(2, 5, kws=('Вампіризм',)))
+    g.silence(m); m.burn = 2; m.bleed = True; m.dmg = 3
+    check('Очисне світло: можна зіграти на прокляту істоту', c['can'](g, a))
+    c['spell'](g, a)
+    check('Очисне світло: Прокляття знято, вміння повернулись', not m.silenced and m.has('Вампіризм'))
+    check('Очисне світло: Опік і Кровотеча зняті, Зцілення 2', m.burn == 0 and not m.bleed and m.dmg == 1, f'{m.burn} {m.bleed} {m.dmg}')
+    g, a, b = game()
+    put(g, a, vanilla(2, 5))
+    check('Очисне світло: без поганих станів ШІ не грає', not c['can'](g, a))
+
+
 for n, f in list(globals().items()):
     if n.startswith('t_') and callable(f):
         run(n, f)

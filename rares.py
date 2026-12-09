@@ -592,6 +592,24 @@ rc('Ферон', 'Л', 'Гідра праліса', 'creature', 7, 6, 8, ['Ох�
    'Охоронець. Регенерація 4. Клич: усі інші ваші істоти отримують Зростання 1.', 'Звір', regen=4,
    bc=lambda g, p, m: [g.grow(x, 1) for x in friends(g, p, m)])
 
+# 2026-12-09: очищення — знімає Прокляття та негативні стани з дружньої істоти
+def _hurt_state(m):
+    return m.silenced or m.burn or m.rot_on or m.bleed
+
+
+def _purify(g, p):
+    t = best_friend(g, p, pred=_hurt_state)
+    if t is None:
+        return
+    g.cleanse(t)
+    t.silenced = False                      # вміння з самої карти повертаються
+    g.heal(t, 2)
+    g.log(f"  {t.name}: Очищення — стани знято")
+
+
+rc(NEU, 'Р', 'Очисне світло', 'spell', 2, text='Дружня істота: зніміть Прокляття, Опік, Гниль і Кровотечу. Зцілення 2.',
+   spell=_purify, can=lambda g, p: any(_hurt_state(m) for m in friends(g, p)))
+
 _cnt = {}
 for c in R:
     k = PFX[c['god']] + c['rarity']
