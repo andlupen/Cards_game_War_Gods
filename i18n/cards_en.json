@@ -1812,6 +1812,22 @@
   "Т5": {
    "name": "Mercenary",
    "text": "Pounce"
+  },
+  "ФЗ-27": {
+   "name": "Forest Hedgehog",
+   "text": "Thorns 1. Regeneration 1."
+  },
+  "ФЗ-28": {
+   "name": "Moss Tortoise",
+   "text": "Guardian. Regeneration 2."
+  },
+  "ФР-15": {
+   "name": "Living Root Bear",
+   "text": "Regeneration 2. Rally: Heal 2 to all other friendly creatures."
+  },
+  "ФЛ-07": {
+   "name": "Primeval Hydra",
+   "text": "Guardian. Regeneration 4. Rally: all your other creatures gain Growth 1."
   }
  },
  "gods": {

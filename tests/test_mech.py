@@ -755,6 +755,26 @@ def t_foresee_choice():
     check('Передбачення: кінець ходу обирає автоматично', not getattr(p, 'foresee_cur', None) and m.active_seat() == 1 - s)
 
 
+def t_feron_regen():
+    import rares
+    RR = {c['id']: c for c in rares.RARES}
+    g, a, b = game()
+    h = put(g, a, RR['ФЗ-27']); h.dmg = 2
+    g.end_turn(a)
+    check('Лісовий їжак: Регенерація 1 наприкінці ходу', h.dmg == 1, str(h.dmg))
+    g, a, b = game()
+    x = put(g, a, vanilla(1, 5)); x.dmg = 3
+    a.hand.append(dict(RR['ФР-15'])); safe(lambda: g.play(a, a.hand[-1], None))
+    check('Ведмідь живого кореня: Клич лікує інших на 2', x.dmg == 1, str(x.dmg))
+    g, a, b = game()
+    x = put(g, a, vanilla(1, 5))
+    a.hand.append(dict(RR['ФЛ-07'])); safe(lambda: g.play(a, a.hand[-1], None))
+    hy = [m for m in a.board if m.name == 'Гідра праліса'][0]
+    check('Гідра праліса: інші отримують Зростання 1', x.atk(g) == 2 and x.maxhp == 6 and hy.atk(g) == 6, f'{x.atk(g)}/{x.maxhp}')
+    hy.dmg = 6; g.end_turn(a)
+    check('Гідра праліса: Регенерація 4', hy.dmg == 2, str(hy.dmg))
+
+
 for n, f in list(globals().items()):
     if n.startswith('t_') and callable(f):
         run(n, f)
