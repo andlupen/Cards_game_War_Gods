@@ -21,3 +21,4 @@ deliver/*.pdf
 
 # картинки "Поділитися перемогою" (тимчасові)
 online/static/share/
+.claude/worktrees/
