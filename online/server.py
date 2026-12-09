@@ -186,6 +186,8 @@ def _schema(con):
     con.execute('CREATE TABLE IF NOT EXISTS feedback(id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL, uid TEXT, kind TEXT, text TEXT, ctx TEXT)')
     con.execute('CREATE TABLE IF NOT EXISTS players(uid TEXT PRIMARY KEY, name TEXT, first_seen REAL, last_seen REAL, visits INTEGER NOT NULL DEFAULT 0)')
     # запрошення друзів: rewarded 0 = чекає першої партії, 1 = скриню видано, 2 = зараховано без скрині (ліміт за день)
+    # Кузня колод: іменовані колоди гравця (на сервері, щоб були на будь-якому пристрої)
+    con.execute('CREATE TABLE IF NOT EXISTS decks(uid TEXT, name TEXT, god TEXT, cards TEXT, ts REAL, PRIMARY KEY(uid, name))')
     con.execute('CREATE TABLE IF NOT EXISTS referrals(uid TEXT PRIMARY KEY, ref_uid TEXT NOT NULL, ts REAL, rewarded INTEGER NOT NULL DEFAULT 0, rday TEXT)')
 
 
@@ -408,10 +410,45 @@ def profile(uid, lang='uk'):
                 'bot_wins': bw, 'bot_next': BOT_CHEST_EVERY - bw % BOT_CHEST_EVERY,
                 'coll': [r[1] for r in rows if r[1]],
                 'new': [{'id': r[0], 'card': r[1], 'why': I18R.tr_msg(lang, r[2])} for r in rows if not r[3]],
-                'quests': my_quests(uid, lang)}
+                'quests': my_quests(uid, lang), 'decks': my_decks(uid)}
     except Exception as e:
         print('profile error:', type(e).__name__, e, flush=True)
         return {'classic': variants.is_classic(uid), 'friends': 0, 'ref': ref_token(uid), 'wins': 0, 'streak': 0, 'next': CHEST_EVERY, 'coll': [], 'new': [], 'quests': []}
+
+
+DECKS_MAX, DECK_NAME_MAX = 3, 30
+
+
+def my_decks(uid):
+    try:
+        with db() as con:
+            rows = con.execute('SELECT name, god, cards FROM decks WHERE uid=? ORDER BY ts DESC', (uid,)).fetchall()
+        return [{'name': n, 'god': g, 'cards': json.loads(c)} for n, g, c in rows]
+    except Exception as e:
+        print('decks error:', type(e).__name__, e, flush=True)
+        return []
+
+
+def deck_save(uid, name, god, cards):
+    name = ' '.join(str(name or '').split())[:DECK_NAME_MAX]
+    if not name:
+        raise ValueError('Введіть назву колоди')
+    if not isinstance(god, str) or god not in G.C.GODS:
+        raise ValueError('Спершу оберіть бога')
+    if not isinstance(cards, list) or not cards or len(cards) > forge.SIZE or any(not isinstance(c, str) or c not in G.BYID for c in cards):
+        raise ValueError('Колода порожня або має зайві карти')
+    with db() as con:
+        new = con.execute('SELECT 1 FROM decks WHERE uid=? AND name=?', (uid, name)).fetchone() is None
+        if new and con.execute('SELECT COUNT(*) FROM decks WHERE uid=?', (uid,)).fetchone()[0] >= DECKS_MAX:
+            raise ValueError('Можна зберегти не більше 3 колод — видаліть зайву')
+        con.execute('INSERT INTO decks(uid, name, god, cards, ts) VALUES (?,?,?,?,?) '
+                    'ON CONFLICT(uid, name) DO UPDATE SET god=excluded.god, cards=excluded.cards, ts=excluded.ts',
+                    (uid, name, god, json.dumps(cards, ensure_ascii=False), time.time()))
+
+
+def deck_del(uid, name):
+    with db() as con:
+        con.execute('DELETE FROM decks WHERE uid=? AND name=?', (uid, str(name or '')))
 
 
 def my_quests(uid, lang='uk'):
@@ -767,6 +804,13 @@ async def handle(room, uid, msg, ws):
         cur = msg.get('cards')
         cur = [x for x in cur if isinstance(x, str)] if isinstance(cur, list) else []
         await send(ws, {'t': 'forgeauto', 'cards': forge.autofill(msg['god'], cur)})
+        return
+    elif t in ('decksave', 'deckdel'):
+        if t == 'decksave':
+            deck_save(uid, msg.get('name'), msg.get('god'), msg.get('cards'))
+        else:
+            deck_del(uid, msg.get('name'))
+        await send(ws, {'t': 'decks', 'decks': my_decks(uid), 'saved': t == 'decksave'})
         return
     elif t == 'emote':
         k = msg.get('k')

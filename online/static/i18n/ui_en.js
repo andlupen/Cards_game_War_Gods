@@ -1,6 +1,17 @@
 // Інтерфейс «Знамен Богів»: словник English. Ключ — українська фраза з t('…'); у множині — третя українська форма, значення — масив форм.
 // Перевіряється tests/test_i18n.py: усі ключі з index.html мають бути тут.
 window.UI = {
+ "Мої колоди": "My decks",
+ "Зберегти колоду": "Save deck",
+ "Збережених колод ще немає. Збери колоду й натисни «Зберегти колоду».": "No saved decks yet. Build a deck and tap “Save deck”.",
+ "Колоду «{n}» завантажено": "Deck “{n}” loaded",
+ "Видалити колоду «{n}»?": "Delete deck “{n}”?",
+ "Назва колоди": "Deck name",
+ "Та сама назва — колоду буде перезаписано.": "Same name overwrites that deck.",
+ "Зберегти": "Save",
+ "Введіть назву колоди": "Enter a deck name",
+ "Можна зберегти не більше 3 колод — видаліть зайву": "You can save up to 3 decks — delete one first",
+ "Колоду збережено": "Deck saved",
  "Нагороди додано в колоду: {n}": "Rewards added to the deck: {n}",
  "Правила": "Rules",
  "Навчання": "Tutorial",

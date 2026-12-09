@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Знамена Богів</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="/static/i18n.js?v=10"></script><!-- ?v= — як V в i18n.js: міняти разом, інакше телефон візьме старий файл з кешу -->
+<script src="/static/i18n.js?v=11"></script><!-- ?v= — як V в i18n.js: міняти разом, інакше телефон візьме старий файл з кешу -->
 <style>
 @font-face{font-family:'Philosopher';src:url('/static/fonts/Philosopher-Regular.woff') format('woff');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Philosopher';src:url('/static/fonts/Philosopher-Bold.woff') format('woff');font-weight:600 900;font-style:normal;font-display:swap}
@@ -395,6 +395,7 @@ body:has(#ov.on) #coach{display:none}
 /* ===== Кузня колод · завдання · емоції ===== */
 .toast.ok{background:#2c7a3aee;z-index:60}
 .modebar{display:flex;gap:6px;margin:4px 0}.modebar button{flex:1;padding:9px 6px}
+.fgdecks{border:1px solid #2c3560;border-radius:10px;padding:6px 8px;margin:6px 0;display:grid;gap:4px}.fgdk{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:7px;background:#1a2240;border:1px solid #2c3560;font-size:13.5px}.fgdk span{flex:1;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fgdk i{font-style:normal;font-size:12px}.fgdk u{text-decoration:none;color:#c66;padding:0 4px;cursor:pointer}.fgdk.on{border-color:#f3d27a}
 .fgsum{position:sticky;top:0;z-index:5;background:#0b1022f5;border:1px solid #a8853a88;border-radius:10px;padding:6px 8px;margin:6px 0}
 .fghead{display:flex;align-items:center;gap:10px;justify-content:space-between}.fghead b{color:var(--gold)}
 .fghead button.small{padding:3px 10px;font-size:12px}
@@ -573,6 +574,7 @@ function onMsg(m) {
   if (m.t === 'history') { showHistory(m.games); return; }
   if (m.t === 'fbok') { closeOv(); toast2(t('Дякуємо! Ми все прочитаємо 💛')); return; }
   if (m.t === 'emote') { showEmote(m.seat, m.k); return; }
+  if (m.t === 'decks') { if (PROF) PROF.decks = m.decks; if (m.saved) { closeOv(); toastOk(t('Колоду збережено')); } if (L && !S) renderLobby(); return; }
   if (m.t === 'forgeauto') { fg.cards = m.cards; fgSave(); renderLobby(); haptic('medium'); return; }
   const ovk = $('ov').dataset.kind;
   if (m.prof) { PROF = m.prof; if (PROF.classic && CAT && CAT.classic) for (const id in CAT.classic) if (CAT.cards[id]) CAT.cards[id].text = CAT.classic[id]; }
@@ -1749,15 +1751,58 @@ function fgMyRewards() { return ((PROF && PROF.coll) || []).filter(id => CAT.car
 function fgSave() { if (fg.god) try { localStorage.setItem(fgKey(fg.god), JSON.stringify(fg.cards)); } catch (e) {} }
 function fgPickGod(g) {
   if (fg.god === g) return;
-  fg = {god: g, cards: [], tab: 'own', cost: null};
-  try {   // остання колода цього бога: лишаємо лише те, що ще дозволено
-    const saved = JSON.parse(localStorage.getItem(fgKey(g)) || '[]'), have = new Set((PROF && PROF.coll) || []), cnt = {};
+  let saved = []; try { saved = JSON.parse(localStorage.getItem(fgKey(g)) || '[]'); } catch (e) {}
+  fgApply(g, saved);   // остання колода цього бога
+  renderLobby(); haptic();
+}
+function fgApply(g, saved, name) {   // поставити колоду: лишаємо лише те, що ще дозволено
+  fg = {god: g, cards: [], tab: (fg && fg.god === g && fg.tab) || 'own', cost: null, name: name || ''};
+  try {
+    const have = new Set((PROF && PROF.coll) || []), cnt = {};
     saved.forEach(id => { if (!CAT.cards[id]) return; cnt[id] = (cnt[id] || 0) + 1;
       const ok = fgIsRew(id) ? have.has(id) && cnt[id] === 1 && CAT.cards[id].god !== undefined && (CAT.cards[id].god === g || CAT.cards[id].god === 'Нейтральні') : cnt[id] <= fgMax(id);
       if (ok && fg.cards.length < CAT.forge.size) fg.cards.push(id); });
     fg.cards = fg.cards.filter((id, i, a) => !fgIsNeu(id) || a.slice(0, i + 1).filter(fgIsNeu).length <= CAT.forge.max_neu);
   } catch (e) {}
-  renderLobby(); haptic();
+}
+// ---- Мої колоди: до 3 іменованих колод на сервері (у профілі), видно з будь-якого пристрою
+const fgDecks = () => (PROF && PROF.decks) || [];
+function fgDecksHtml() {
+  const D = fgDecks();
+  let h = `<div class="fgdecks"><div class="fghead"><b>${t('Мої колоди')} ${D.length}/3</b>${fg.god && fg.cards.length ? `<button class="ghost small" onclick="fgSaveOv()">💾 ${t('Зберегти колоду')}</button>` : ''}</div>`;
+  h += D.length ? D.map((d, i) => `<div class="fgdk ${fg.name === d.name && fg.god === d.god ? 'on' : ''}"><span onclick="fgLoadDeck(${i})"><b>${esc(d.name)}</b> <i class="mute">${esc(gn(d.god))} · ${d.cards.length}/${CAT.forge.size}</i></span><u onclick="fgDelDeck(${i})">✕</u></div>`).join('')
+    : `<div class="mute" style="font-size:12.5px">${t('Збережених колод ще немає. Збери колоду й натисни «Зберегти колоду».')}</div>`;
+  return h + '</div>';
+}
+function fgLoadDeck(i) {
+  const d = fgDecks()[i]; if (!d) return;
+  fgApply(d.god, d.cards, d.name); fgSave(); renderLobby(); haptic();
+  toastOk(t('Колоду «{n}» завантажено', {n: d.name}));
+}
+function fgDelDeck(i) {
+  const d = fgDecks()[i]; if (!d) return;
+  if (!confirm(t('Видалити колоду «{n}»?', {n: d.name}))) return;
+  sendm({t: 'deckdel', name: d.name}); haptic();
+}
+function fgSaveOv() {
+  if (!fg.god || !fg.cards.length) { toast(t('Спершу оберіть бога')); return; }
+  const ov = $('ov'); ov.dataset.kind = 'decksave'; ov.classList.add('guideov');
+  const names = fgDecks().map(d => d.name);
+  ov.innerHTML = `<div class="guide fb"><h2>💾 ${t('Зберегти колоду')}</h2><div class="gbody">
+    <p class="mute">${esc(gn(fg.god))} · ${fg.cards.length}/${CAT.forge.size}</p>
+    <input id="dkname" maxlength="30" placeholder="${t('Назва колоди')}" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #a8853a88;background:#0b1022;color:#fff;font-size:16px">
+    ${names.length ? `<p class="mute" style="font-size:12px">${t('Та сама назва — колоду буде перезаписано.')}</p>` : ''}</div>
+    <div class="btns" style="display:flex;gap:8px"><button class="ghost" style="flex:1" onclick="closeOv()">${t('Закрити')}</button>
+      <button style="flex:1" onclick="fgSaveDeck()">${t('Зберегти')}</button></div></div>`;
+  ov.classList.add('on'); ov.onclick = e => { if (e.target === ov) closeOv(); };
+  const inp = $('dkname'); inp.value = fg.name || ''; inp.onkeydown = e => { if (e.key === 'Enter') fgSaveDeck(); };
+  setTimeout(() => inp.focus(), 50);
+}
+function fgSaveDeck() {
+  const name = ($('dkname').value || '').trim().replace(/\s+/g, ' ');
+  if (!name) { toast(t('Введіть назву колоди')); return; }
+  if (!fgDecks().some(d => d.name === name) && fgDecks().length >= 3) { toast(t('Можна зберегти не більше 3 колод — видаліть зайву')); return; }
+  fg.name = name; sendm({t: 'decksave', name, god: fg.god, cards: fg.cards}); haptic('medium');
 }
 function fgCan(id) {   // чи можна додати ще одну; інакше — текст причини
   const F = CAT.forge;
@@ -1851,7 +1896,7 @@ function fgUpdate() {
 function forgeBuilder() {
   fgAutoRewards();
   const F = CAT.forge;
-  let h = `<button class="ghost" style="width:100%;margin:4px 0" onclick="fgAuto()">🎲 ${t('Зібрати за мене')}</button>`;
+  let h = `<button class="ghost" style="width:100%;margin:4px 0" onclick="fgAuto()">🎲 ${t('Зібрати за мене')}</button>` + fgDecksHtml();
   h += `<h2>${t('1. Оберіть бога')}</h2><div class="grid gods" style="grid-template-columns:repeat(${GODS.length},1fr)">`;
   GODS.forEach(g => h += `<div class="${fg.god === g ? 'sel' : ''}" onclick="fgPickGod('${g}')"><img src="${img('GOD:' + g)}"></div>`);
   h += '</div>';
