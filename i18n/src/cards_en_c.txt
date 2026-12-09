@@ -15,7 +15,7 @@
 ФЛ-02 || Forefather Oak || Guardian. At the end of your turn: all your other creatures gain Growth 1.
 ФЛ-03 || Fang of the First Wolf || Whenever you play a Beast: it gains Pounce and Growth 1.
 ФЛ-04 || Feron, Father of the Fang || Dash. Overkill. Your other Beasts have Overkill.
-ФЛ-05 || Forest Serpent || Shadow. Venom.
+ФЛ-05 || Forest Serpent || Shadow. Lethal.
 ФЛ-06 || Primeval Beast || Dash. Overkill. Rally: summon two Wolf Pups.
 СЗ-01 || Stargazer's Apprentice || Spellcraft +1
 СЗ-02 || Astrologer of the Silver Tower || Rally: draw 1 card.
@@ -72,7 +72,7 @@
 НЗ-05 || Stone Troll || Regeneration 2
 НЗ-06 || Ram Golem || Overkill
 НЗ-07 || Wandering Bard || Empower 2: draw 1 card.
-НЗ-08 || Desert Scorpion || Venom
+НЗ-08 || Desert Scorpion || Lethal
 НЗ-09 || Bog Giant || Confusion
 НЗ-10 || Potion of Might || A friendly creature gains Growth 1. Empower 2: Growth 2.
 НЗ-11 || Trapper's Net || Trap. When an enemy creature attacks: Lull it, the attack is cancelled.

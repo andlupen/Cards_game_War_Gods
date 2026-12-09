@@ -163,7 +163,7 @@ def choose_target(g, p, a, targets):
     minions = [t for t in targets if isinstance(t, Minion)]
 
     def kills(t):
-        return (not t.shield) and aa >= t.armor and (t.hp <= aa or a.has('Отрута'))
+        return (not t.shield) and aa >= t.armor and (t.hp <= aa or a.has('Смертоносність'))
 
     def survives(t):
         ta = t.atk(g)
@@ -228,7 +228,7 @@ def attack_phase(g, p):
             else:
                 t = opp
         else:
-            k = [m for m in targets if killable(m, r['atk']) or 'Отрута' in r['card']['kws']]
+            k = [m for m in targets if killable(m, r['atk']) or 'Смертоносність' in r['card']['kws']]
             if k and p.hp > 8:
                 t = min(k, key=lambda m: m.atk(g))
         if t is not None and p.hp > (t.atk(g) if isinstance(t, Minion) else 0):

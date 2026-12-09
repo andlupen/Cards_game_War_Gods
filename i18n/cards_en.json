@@ -179,7 +179,7 @@
   },
   "М2-01": {
    "name": "Blackdew Spider",
-   "text": "Venom"
+   "text": "Lethal"
   },
   "М2-02": {
    "name": "Night Bloodsucker",
@@ -191,7 +191,7 @@
   },
   "М2-04": {
    "name": "Deadmarsh Viper",
-   "text": "Venom. Pounce."
+   "text": "Lethal. Pounce."
   },
   "М2-05": {
    "name": "Hungry Count",
@@ -207,7 +207,7 @@
   },
   "М2-08": {
    "name": "Viper's Tear",
-   "text": "A friendly creature gains Venom and +1 Attack until end of turn."
+   "text": "A friendly creature gains Lethal and +1 Attack until end of turn."
   },
   "М2-09": {
    "name": "Lullaby of Mortessa",
@@ -219,7 +219,7 @@
   },
   "М2-11": {
    "name": "Poisoner's Dagger",
-   "text": "Venom."
+   "text": "Lethal."
   },
   "М3-01": {
    "name": "Meek Corpse",
@@ -743,7 +743,7 @@
   },
   "Н4-08": {
    "name": "Desert Manticore",
-   "text": "Venom"
+   "text": "Lethal"
   },
   "Н4-09": {
    "name": "Bog Hydra",
@@ -923,7 +923,7 @@
   },
   "К3-02": {
    "name": "Poisonous Advisor",
-   "text": "Venom"
+   "text": "Lethal"
   },
   "К3-03": {
    "name": "Double Agent",
@@ -1247,7 +1247,7 @@
   },
   "МЗ-25": {
    "name": "Winter Cobra",
-   "text": "Venom"
+   "text": "Lethal"
   },
   "МЗ-26": {
    "name": "Frozen Giant",
@@ -1299,7 +1299,7 @@
   },
   "МР-11": {
    "name": "Shadow Assassin",
-   "text": "Shadow. Venom."
+   "text": "Shadow. Lethal."
   },
   "МР-12": {
    "name": "Plague Barrel",
@@ -1511,7 +1511,7 @@
   },
   "ФЛ-05": {
    "name": "Forest Serpent",
-   "text": "Shadow. Venom."
+   "text": "Shadow. Lethal."
   },
   "ФЛ-06": {
    "name": "Primeval Beast",
@@ -1739,7 +1739,7 @@
   },
   "НЗ-08": {
    "name": "Desert Scorpion",
-   "text": "Venom"
+   "text": "Lethal"
   },
   "НЗ-09": {
    "name": "Bog Giant",
@@ -1890,7 +1890,7 @@
   },
   "М2": {
    "name": "Black Blood",
-   "theme": "Venom, Vampirism, paying in blood"
+   "theme": "Lethal, Vampirism, paying in blood"
   },
   "М3": {
    "name": "Sacrificial Altar",
@@ -2011,7 +2011,7 @@
   "Щит": "Shield: blocks the first hit",
   "Ривок": "Dash: may hit anything right away",
   "Наскок": "Pounce: may hit creatures right away",
-  "Отрут": "Venom: kills any creature it hurts",
+  "Смертонос": "Lethal: kills any creature it hurts",
   "Вампіризм": "Vampirism: heals your god",
   "Клич": "Rally: when played from hand",
   "Передсмертний хрип": "Last Breath: when this creature dies",
@@ -2052,7 +2052,7 @@
   "Відлуння": "Echo — put the card sideways into the Crypt: it can be played from there once more.",
   "Ривок": "Dash — hits at once, the same turn: a creature or a god.",
   "Наскок": "Pounce — hits at once, the same turn, but only creatures.",
-  "Отрут": "Venom — a creature it wounds dies.",
+  "Смертонос": "Lethal — a creature it wounds dies.",
   "Вампіризм": "Vampirism — your god heals as much as the damage dealt.",
   "Клич": "Rally — triggers when you play this card from your hand.",
   "Передсмертний хрип": "Last Breath — triggers when this creature dies.",
@@ -2090,7 +2090,7 @@
   "Shield",
   "Dash",
   "Pounce",
-  "Venom",
+  "Lethal",
   "Vampirism",
   "Rally",
   "Pack",

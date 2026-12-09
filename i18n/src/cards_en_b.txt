@@ -49,7 +49,7 @@
 МЗ-22 || Shadow Cat || Shadow
 МЗ-23 || Bone Archer || Rally: deal 1 damage to an enemy creature.
 МЗ-24 || Corpse-Eating Ghoul || Whenever another friendly creature dies: Growth 1.
-МЗ-25 || Winter Cobra || Venom
+МЗ-25 || Winter Cobra || Lethal
 МЗ-26 || Frozen Giant || After it attacks: Lull the target.
 МЗ-27 || Funeral Bell || Destroy an enemy creature with health 2 or less.
 МР-01 || Bone Spinner || Whenever another friendly creature (not a token) dies: summon a Skeleton.
@@ -62,7 +62,7 @@
 МР-08 || Blood Sacrifice || Your god takes 2 damage. Transform a friendly creature into a random Mortessa creature costing 3 more.
 МР-09 || Frenzied Lich || Empower 3: transform an enemy creature into a Skeleton.
 МР-10 || Weeping Banshee || Last Breath: deal 2 damage to all enemy creatures.
-МР-11 || Shadow Assassin || Shadow. Venom.
+МР-11 || Shadow Assassin || Shadow. Lethal.
 МР-12 || Plague Barrel || Guardian. Last Breath: inflict Rot on all enemy creatures.
 МР-13 || Eternal Rest || Your god takes 2 damage. Destroy an enemy creature.
 МЛ-01 || Mortessa the Undying || Vampirism. Rally: summon up to two creatures costing 4 or less from your Crypt.

@@ -42,17 +42,17 @@
 М1-09 || Call from the Grave || Return a creature from your Crypt to your hand.
 М1-10 || Legion of the Nameless || Summon three Skeletons.
 М1-11 || Scythe of the Last Winter || When your god destroys a creature: summon a Skeleton.
-М2-01 || Blackdew Spider || Venom
+М2-01 || Blackdew Spider || Lethal
 М2-02 || Night Bloodsucker || Vampirism
 М2-03 || Witch of the Crimson Book || Rally: your god takes 2 damage. Draw 2 cards.
-М2-04 || Deadmarsh Viper || Venom. Pounce.
+М2-04 || Deadmarsh Viper || Lethal. Pounce.
 М2-05 || Hungry Count || Vampirism. Absorb: destroy a friendly creature — this gains its Attack and health.
 М2-06 || Crimson Prince || Vampirism. Rally: deal 2 damage to all other creatures.
 М2-07 || Blood Pact || Your god takes 4 damage. Gain 2 mana this turn.
-М2-08 || Viper's Tear || A friendly creature gains Venom and +1 Attack until end of turn.
+М2-08 || Viper's Tear || A friendly creature gains Lethal and +1 Attack until end of turn.
 М2-09 || Lullaby of Mortessa || Destroy a creature.
 М2-10 || Vampire's Kiss || Deal 3 damage to any target. Heal 3 to your god.
-М2-11 || Poisoner's Dagger || Venom.
+М2-11 || Poisoner's Dagger || Lethal.
 М3-01 || Meek Corpse || Rebirth
 М3-02 || Altar Priest || Whenever another friendly creature dies: this creature gains Growth 1.
 М3-03 || Lost Soul || Shadow. Last Breath: deal 1 damage to all enemy creatures.
@@ -183,7 +183,7 @@
 Н4-05 || Three-Headed Chimera || Rally: deal 2 damage to any target.
 Н4-06 || Ogre Maneater || 
 Н4-07 || Stone-Eyed Basilisk || Whenever this creature damages a creature: Lull that creature.
-Н4-08 || Desert Manticore || Venom
+Н4-08 || Desert Manticore || Lethal
 Н4-09 || Bog Hydra || At the end of your turn: this creature gains Growth 1.
 Н4-10 || Awakening of the Monster || A friendly creature gains Growth 2.
 Н4-11 || Mountain Giant || Guardian
@@ -228,7 +228,7 @@
 К2-10 || Double Pay || Hire an enemy creature with Attack 3 or less. Draw 1 card.
 К2-11 || Legion for Gold || Summon two Mercenaries (2/1, Pounce).
 К3-01 || Masked Spy || Shadow. Rally: give an enemy creature Debt 1.
-К3-02 || Poisonous Advisor || Venom
+К3-02 || Poisonous Advisor || Lethal
 К3-03 || Double Agent || Last Breath: give a random enemy creature Debt 2.
 К3-04 || Court Schemer || Rally: Lull an enemy creature and give it Debt 1.
 К3-05 || Shadow Treasurer || Shadow. At the end of your turn: give Debt 1 to a random enemy creature.

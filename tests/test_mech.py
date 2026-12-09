@@ -91,14 +91,14 @@ def t_shield():
     g, a, b = game()
     p = put(g, a, B['М2-01']); s = put(g, b, vanilla(3, 5, kws=('Щит',)))
     g.minion_attack(a, p, s)
-    check('Щит + Отрута: Щит рятує від отрути', s in b.board and not s.dead)
+    check('Щит + Смертоносність: Щит рятує від отрути', s in b.board and not s.dead)
 
 
 def t_poison():
     g, a, b = game()
     p = put(g, a, B['М2-01']); big = put(g, b, vanilla(8, 8))
     g.minion_attack(a, p, big)
-    check('Отрута: будь-яке пошкодження вбиває', big not in b.board)
+    check('Смертоносність: будь-яке пошкодження вбиває', big not in b.board)
 
 
 def t_lifesteal():
@@ -133,7 +133,7 @@ def t_armor():
     g, a, b = game()
     p = put(g, a, B['М2-01']); arm = put(g, b, B['Н2-02']); g.add_armor(arm, 1)
     g.minion_attack(a, p, arm)
-    check('Броня 2 проти Отрути 1/1: удар не пройшов — отрута не діє', arm in b.board)
+    check('Броня 2 проти Смертоносності 1/1: удар не пройшов — отрута не діє', arm in b.board)
     g, a, b = game()
     arm = put(g, b, B['Н2-02']); g.add_armor(arm, 1)
     g.casting = a; g.damage(a, arm, 1, spell=True); g.casting = None
@@ -263,9 +263,9 @@ def t_freeze():
 
 def t_silence():
     g, a, b = game()
-    m = put(g, b, vanilla(3, 3, kws=('Щит', 'Охоронець', 'Отрута')))
+    m = put(g, b, vanilla(3, 3, kws=('Щит', 'Охоронець', 'Смертоносність')))
     g.silence(m)
-    check('Прокляття: знімає Щит, Охоронця, Отруту', not m.shield and not m.has('Охоронець') and not m.has('Отрута'))
+    check('Прокляття: знімає Щит, Охоронця, Смертоносність', not m.shield and not m.has('Охоронець') and not m.has('Смертоносність'))
 
 
 def t_limits():

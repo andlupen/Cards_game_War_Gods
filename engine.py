@@ -109,7 +109,7 @@ class Minion:
 
     def value(self, g):
         v = self.atk(g) + self.hp
-        for k in ('Охоронець', 'Отрута', 'Вампіризм', 'Ривок', 'Надмір'):
+        for k in ('Охоронець', 'Смертоносність', 'Вампіризм', 'Ривок', 'Надмір'):
             if self.has(k):
                 v += 1
         if self.shield:
@@ -252,11 +252,11 @@ class Game:
                 return 0
             dealt = min(n, max(0, target.hp))   # Вампіризм рахує лише реально втрачене здоров'я
             target.dmg += n
-            # Отрута
+            # Смертоносність
             poison = False
-            if isinstance(src, Minion) and src.has('Отрута'):
+            if isinstance(src, Minion) and src.has('Смертоносність'):
                 poison = True
-            if src == 'relic' and src_owner.relic and 'Отрута' in src_owner.relic['card'].get('kws', ()):
+            if src == 'relic' and src_owner.relic and 'Смертоносність' in src_owner.relic['card'].get('kws', ()):
                 poison = True
             if poison:
                 target.dead = True

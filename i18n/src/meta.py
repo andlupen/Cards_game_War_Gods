@@ -20,7 +20,7 @@ uk -> ru -> en (ключові терміни; тримати однаково �
 Відлуння -> Эхо -> Echo
 Ривок -> Рывок -> Dash
 Наскок -> Наскок -> Pounce
-Отрута -> Яд -> Venom
+Смертоносність -> Смертоносность -> Lethal
 Вампіризм -> Вампиризм -> Vampirism
 Зграя -> Стая -> Pack
 Зростання -> Рост -> Growth
@@ -98,7 +98,7 @@ _PACKS = {
     'en': {
         'А1': ('Heavenly Watch', 'Guardians & Shields'), 'А2': ('Sacred Flame', 'Healing that strikes back'),
         'А3': ('Order of the Sun', 'Shields & buffs'), 'М1': ('Bone Legion', 'Skeletons & Last Breaths'),
-        'М2': ('Black Blood', 'Venom, Vampirism, paying in blood'), 'М3': ('Sacrificial Altar', 'Sacrificing your own creatures'),
+        'М2': ('Black Blood', 'Lethal, Vampirism, paying in blood'), 'М3': ('Sacrificial Altar', 'Sacrificing your own creatures'),
         'Ф1': ('Wolf Pack', 'Fast assault, Pack'), 'Ф2': ('Ancient Grove', 'Growth & big beasts'),
         'Ф3': ('Forest Storm', 'Elemental spirits & thunder'), 'С1': ('Starvault', 'Spells & Spellcraft'),
         'С2': ('Mirror Tower', 'Traps & control'), 'С3': ('Fire Elementals', 'Elementals & flame'),
@@ -110,7 +110,7 @@ _PACKS = {
     'ru': {
         'А1': ('Небесная Стража', 'Стражи и Щиты'), 'А2': ('Священное Пламя', 'Исцеление, которое бьёт'),
         'А3': ('Орден Солнца', 'Щиты и усиления'), 'М1': ('Костяной Легион', 'Скелеты и Предсмертные хрипы'),
-        'М2': ('Чёрная Кровь', 'Яд, Вампиризм, цена кровью'), 'М3': ('Жертвенный Алтарь', 'Жертвы собственных существ'),
+        'М2': ('Чёрная Кровь', 'Смертоносность, Вампиризм, цена кровью'), 'М3': ('Жертвенный Алтарь', 'Жертвы собственных существ'),
         'Ф1': ('Волчья Стая', 'Быстрый натиск, Стая'), 'Ф2': ('Древняя Роща', 'Рост и крупные звери'),
         'Ф3': ('Лесная Буря', 'Стихийные духи и громы'), 'С1': ('Звёздное Хранилище', 'Заклинания и Чары'),
         'С2': ('Зеркальная Башня', 'Ловушки и контроль'), 'С3': ('Огненные Элементали', 'Элементали и пламя'),
@@ -182,7 +182,7 @@ _REMIND = {
         'Щит': 'Shield: blocks the first hit',
         'Ривок': 'Dash: may hit anything right away',
         'Наскок': 'Pounce: may hit creatures right away',
-        'Отрут': 'Venom: kills any creature it hurts',
+        'Смертонос': 'Lethal: kills any creature it hurts',
         'Вампіризм': 'Vampirism: heals your god',
         'Клич': 'Rally: when played from hand',
         'Передсмертний хрип': 'Last Breath: when this creature dies',
@@ -208,7 +208,7 @@ _REMIND = {
         'Щит': 'Щит: гасит первый удар',
         'Ривок': 'Рывок: сразу бьёт кого угодно',
         'Наскок': 'Наскок: сразу бьёт только существ',
-        'Отрут': 'Яд: убивает любое существо',
+        'Смертонос': 'Смертоносность: убивает любое существо',
         'Вампіризм': 'Вампиризм: +здоровье вашему богу',
         'Клич': 'Клич: когда играете из руки',
         'Передсмертний хрип': 'Хрип: когда это существо гибнет',
@@ -253,7 +253,7 @@ _REMIND_LONG = {
         'Відлуння': 'Echo — put the card sideways into the Crypt: it can be played from there once more.',
         'Ривок': 'Dash — hits at once, the same turn: a creature or a god.',
         'Наскок': 'Pounce — hits at once, the same turn, but only creatures.',
-        'Отрут': 'Venom — a creature it wounds dies.',
+        'Смертонос': 'Lethal — a creature it wounds dies.',
         'Вампіризм': 'Vampirism — your god heals as much as the damage dealt.',
         'Клич': 'Rally — triggers when you play this card from your hand.',
         'Передсмертний хрип': 'Last Breath — triggers when this creature dies.',
@@ -296,7 +296,7 @@ _REMIND_LONG = {
         'Відлуння': 'Эхо — положите карту боком в Склеп: её можно сыграть оттуда ещё раз.',
         'Ривок': 'Рывок — бьёт сразу, в этот же ход: существо или бога.',
         'Наскок': 'Наскок — бьёт сразу, в этот же ход, но только существ.',
-        'Отрут': 'Яд — существо, которое он ранил, гибнет.',
+        'Смертонос': 'Смертоносность — существо, которое он ранил, гибнет.',
         'Вампіризм': 'Вампиризм — сколько урона нанесло, столько здоровья получает ваш бог.',
         'Клич': 'Клич — срабатывает, когда вы кладёте эту карту из руки.',
         'Передсмертний хрип': 'Хрип — срабатывает, когда это существо гибнет.',
@@ -319,12 +319,12 @@ _REMIND_LONG = {
 # слова, що виділяються жирним у тексті карти (рівно як KW в design.py для uk)
 _BOLD = {
     'en': ['Last Breath', 'Overkill', 'Confusion', 'Empower', 'Transform', 'Guardian', 'Thorns', 'Ward', 'Shadow', 'Fury',
-           'Double Strike', 'Regeneration', 'Rebirth', 'Foresight', 'Echo', 'Armor', 'Shield', 'Dash', 'Pounce', 'Venom',
+           'Double Strike', 'Regeneration', 'Rebirth', 'Foresight', 'Echo', 'Armor', 'Shield', 'Dash', 'Pounce', 'Lethal',
            'Vampirism', 'Rally', 'Pack', 'Growth', 'Spellcraft', 'Lull', 'Curse', 'Heal', 'Trap', 'Sacrifice',
            'Cannot attack', 'Durability', 'Debt', 'Hire', 'Burn', 'Rot', 'Bleed', 'Roll a die', 'roll a die'],
     'ru': ['Предсмертный хрип', 'Избыток', 'Смятение', 'Усиление', 'Превратите', 'Страж', 'Шипы', 'Оберег', 'Тень', 'Ярость',
            'Двойной удар', 'Регенерация', 'Возрождение', 'Предвидение', 'Эхо', 'Броня', 'Брони', 'Щит', 'Рывок', 'Наскок',
-           'Яд', 'Вампиризм', 'Клич', 'Стая', 'Рост', 'Чары', 'Усыпить', 'Усыпите', 'Проклясть', 'Исцеление', 'Ловушка',
+           'Смертоносность', 'Вампиризм', 'Клич', 'Стая', 'Рост', 'Чары', 'Усыпить', 'Усыпите', 'Проклясть', 'Исцеление', 'Ловушка',
            'Принесите в жертву', 'Не атакует', 'Прочность', 'Долг', 'Наймите', 'наймите', 'Ожог', 'Гниль', 'Кровотечение',
            'Бросьте кубик', 'бросьте кубик'],
 }
