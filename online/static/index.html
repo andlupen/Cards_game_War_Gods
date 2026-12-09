@@ -1773,12 +1773,12 @@ function fgCan(id) {   // чи можна додати ще одну; інакш
 function fgAdd(id, fromInfo) {
   if (!fromInfo && Date.now() - (window.__lpDone || 0) < 700) return;   // це було довге натискання
   const why = fgCan(id); if (why) { toast(why); return; }
-  fg.cards.push(id); fgSave(); renderLobby(); haptic();
+  fg.cards.push(id); fgSave(); fgUpdate(); haptic();
 }
 function fgRemove(id, fromInfo) {
   if (!fromInfo && Date.now() - (window.__lpDone || 0) < 700) return;
   const i = fg.cards.lastIndexOf(id); if (i < 0) return;
-  fg.cards.splice(i, 1); fgSave(); renderLobby(); haptic();
+  fg.cards.splice(i, 1); fgSave(); fgUpdate(); haptic();
 }
 // Кузня: нові нагороди (яких ще не пропонували для цього бога) самі стають у колоду; прибрані вручну — не повертаються
 function fgAutoRewards() {
@@ -1801,7 +1801,7 @@ function fgAutoRewards() {
   try { localStorage.setItem(key, JSON.stringify([...seen])); } catch (e) {}
   if (added) { fgSave(); setTimeout(() => toastOk(t('Нагороди додано в колоду: {n}', {n: added})), 300); }
 }
-function fgClear() { fg.cards = []; fgSave(); renderLobby(); }
+function fgClear() { fg.cards = []; fgSave(); fgUpdate(); }
 function fgAuto() {
   if (!fg.god) { toast(t('Спершу оберіть бога')); return; }
   const have = fg.cards.filter(fgIsRew), leg = have.filter(x => CAT.cards[x].rarity === 'Л').length;      // «зібрати за мене» — з найкращими нагородами
@@ -1821,6 +1821,33 @@ function forgeInfo(id) {   // довге натискання: велика ка
   if (rows) $('ov').querySelector('.btns').insertAdjacentHTML('beforebegin', `<div class="minfo">${rows}</div>`);
   haptic('medium');
 }
+function fgSumHtml() {   // колода: кількість, крива мани, список (торкніться — прибрати)
+  const F = CAT.forge, neuN = fg.cards.filter(fgIsNeu).length;
+  const uniq = [...new Set(fg.cards)].sort((a, b) => CAT.cards[a].cost - CAT.cards[b].cost || CAT.cards[a].name.localeCompare(CAT.cards[b].name, LANG));
+  const curve = Array(8).fill(0); fg.cards.forEach(id => curve[Math.min(7, CAT.cards[id].cost)]++);
+  const mx = Math.max(4, ...curve);
+  return `<div class="fgsum"><div class="fghead"><b>${t('Колода')} ${fg.cards.length}/${F.size}</b><span class="mute">${t('нейтральних')} ${neuN}/${F.max_neu}</span>${fg.cards.length ? '<button class="ghost small" onclick="fgClear()">' + t('Очистити') + '</button>' : ''}</div>
+    <div class="fgcurve">${curve.map((n, i) => `<i title="${t('Мана')} ${i === 7 ? '7+' : i}: ${n}"><s style="height:${Math.round(n / mx * 100)}%"></s><em>${i === 7 ? '7+' : i}</em></i>`).join('')}</div>
+    <div class="fglist">${uniq.length ? uniq.map(id => { const c = CAT.cards[id], n = fgCount(id);
+      return `<div class="fgrow ${fgIsRew(id) ? 'rew' : fgIsNeu(id) ? 'neu' : ''}" onclick="fgRemove('${id}')"><i>${c.cost}</i><span>${esc(c.name)}</span><b>${n > 1 ? '×' + n : ''}</b><u>✕</u></div>`; }).join('')
+      : '<div class="mute" style="padding:8px">' + t('Порожньо — торкайтесь карт нижче, щоб додати.') + '</div>'}</div></div>`;
+}
+// оновлення Кузні на місці, без перемальовування всього лобі (картинки не перезавантажуються, прокрутка не стрибає)
+function fgUpdate() {
+  const body = $('lobbybody'), sum = body && body.querySelector('.fgsum');
+  if (!sum || !fg.god) { renderLobby(); return; }
+  const ls = sum.querySelector('.fglist'), lsc = ls ? ls.scrollTop : 0;
+  sum.outerHTML = fgSumHtml();
+  const nl = body.querySelector('.fgsum .fglist'); if (nl) nl.scrollTop = lsc;
+  body.querySelectorAll('.fgc').forEach(el => {
+    const im = el.querySelector('img'), id = im && im.dataset.id; if (!id) return;
+    const n = fgCount(id), mxc = fgIsRew(id) ? 1 : fgMax(id), blocked = !!fgCan(id);
+    el.classList.toggle('in', !!n); el.classList.toggle('off', blocked && !n);
+    const sp = el.querySelector('.fgn'); if (sp) sp.textContent = n + '/' + mxc;
+  });
+  const rb = $('readybtn');
+  if (rb) { rb.disabled = !(fg.god && fg.cards.length === CAT.forge.size); rb.textContent = t('Готово') + ' · ' + fg.cards.length + '/' + CAT.forge.size; }
+}
 function forgeBuilder() {
   fgAutoRewards();
   const F = CAT.forge;
@@ -1829,17 +1856,9 @@ function forgeBuilder() {
   GODS.forEach(g => h += `<div class="${fg.god === g ? 'sel' : ''}" onclick="fgPickGod('${g}')"><img src="${img('GOD:' + g)}"></div>`);
   h += '</div>';
   if (!fg.god) return h + '<p class="mute">' + t('Далі збираєш 30 карт: обираєш з карт свого бога і до 10 нейтральних, не більше 2 однакових.') + '</p>';
-  const gp = CAT.gods[fg.god], neuN = fg.cards.filter(fgIsNeu).length;
+  const gp = CAT.gods[fg.god];
   h += `<p class="mute">${t('Сила')}: <b>${esc(gp.power)}</b> (${gp.power_cost}) — ${esc(gp.power_text)}</p>`;
-  // колода: кількість, крива мани, список (торкніться — прибрати)
-  const uniq = [...new Set(fg.cards)].sort((a, b) => CAT.cards[a].cost - CAT.cards[b].cost || CAT.cards[a].name.localeCompare(CAT.cards[b].name, LANG));
-  const curve = Array(8).fill(0); fg.cards.forEach(id => curve[Math.min(7, CAT.cards[id].cost)]++);
-  const mx = Math.max(4, ...curve);
-  h += `<div class="fgsum"><div class="fghead"><b>${t('Колода')} ${fg.cards.length}/${F.size}</b><span class="mute">${t('нейтральних')} ${neuN}/${F.max_neu}</span>${fg.cards.length ? '<button class="ghost small" onclick="fgClear()">' + t('Очистити') + '</button>' : ''}</div>
-    <div class="fgcurve">${curve.map((n, i) => `<i title="${t('Мана')} ${i === 7 ? '7+' : i}: ${n}"><s style="height:${Math.round(n / mx * 100)}%"></s><em>${i === 7 ? '7+' : i}</em></i>`).join('')}</div>
-    <div class="fglist">${uniq.length ? uniq.map(id => { const c = CAT.cards[id], n = fgCount(id);
-      return `<div class="fgrow ${fgIsRew(id) ? 'rew' : fgIsNeu(id) ? 'neu' : ''}" onclick="fgRemove('${id}')"><i>${c.cost}</i><span>${esc(c.name)}</span><b>${n > 1 ? '×' + n : ''}</b><u>✕</u></div>`; }).join('')
-      : '<div class="mute" style="padding:8px">' + t('Порожньо — торкайтесь карт нижче, щоб додати.') + '</div>'}</div></div>`;
+  h += fgSumHtml();
   // вкладки
   const rew = fgMyRewards();
   const tabs = [['own', esc(gn(fg.god))], ['neu', t('Нейтральні')]].concat(rew.length ? [['rew', t('Нагороди') + ' ' + rew.length]] : []);
