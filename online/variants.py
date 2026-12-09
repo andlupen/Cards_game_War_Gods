@@ -8,7 +8,7 @@
 import cards as C
 import game_core as G
 
-CLASSIC_UIDS = {'tg550714485'}
+CLASSIC_UIDS = set()   # порожньо: усі грають однаковими картами
 
 _ARMOR = {'Н2-02': 2, 'Н2-03': 2, 'Н2-06': 3, 'Н2-13': 2, 'НР-03': 2}
 

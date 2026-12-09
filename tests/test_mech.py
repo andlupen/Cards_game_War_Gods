@@ -695,7 +695,7 @@ def t_pair():
 def t_classic_variant():
     """Класичні карти (variants.py): у гравця з classic — Броня 2/2/3/2/2 і Заклепки +2, в інших — збалансовані."""
     import variants as V
-    check('classic: дружина в списку', V.is_classic('tg550714485') and not V.is_classic('tg1'))
+    check('classic: зараз нікого в списку', not V.is_classic('tg550714485') and not V.is_classic('tg1'))
     deck = ['Н2-02', 'Н2-03', 'Н2-06', 'Н2-13', 'НР-03', 'Н2-11'] * 5
     m = GC.Match(['A', 'B'], ['Аурелія', 'Мортесса'], [list(deck), list(deck)], seed=3, classic=(True, False))
     ps = list(m.g.p)
