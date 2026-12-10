@@ -20,6 +20,28 @@ METRICS = os.environ.get('TUNNEL_METRICS', '127.0.0.1:8301')
 API = f'https://api.telegram.org/bot{TOKEN}/'
 
 
+T = {
+    'uk': {'play': 'Грати', 'join': '▶️ Приєднатися', 'playb': '▶️ Грати', 'cmd': 'Почати гру',
+           'restart': 'Гра зараз перезапускається, спробуйте за хвилину.',
+           'invite': '⚔️ Вас запрошено у «Знамена Богів»!\nКімната {code}. Натисніть «Приєднатися».',
+           'hello': '⚔️ Знамена Богів\n\nНатисни «Грати», створи кімнату і надішли запрошення суперникові.'},
+    'ru': {'play': 'Играть', 'join': '▶️ Присоединиться', 'playb': '▶️ Играть', 'cmd': 'Начать игру',
+           'restart': 'Игра сейчас перезапускается, попробуйте через минуту.',
+           'invite': '⚔️ Вас пригласили в «Знамёна Богов»!\nКомната {code}. Нажмите «Присоединиться».',
+           'hello': '⚔️ Знамёна Богов\n\nНажми «Играть», создай комнату и отправь приглашение сопернику.'},
+    'en': {'play': 'Play', 'join': '▶️ Join', 'playb': '▶️ Play', 'cmd': 'Start the game',
+           'restart': 'The game is restarting, please try again in a minute.',
+           'invite': '⚔️ You are invited to Banners of the Gods!\nRoom {code}. Tap "Join".',
+           'hello': '⚔️ Banners of the Gods\n\nTap "Play" to battle the AI, or create a room and send the invite to a friend.'},
+}
+
+
+def lang_of(user):
+    """Мова з Telegram language_code: uk; ru/be/kk → ru; решта → en."""
+    l = ((user or {}).get('language_code') or '').lower().split('-')[0]
+    return 'uk' if l == 'uk' else 'ru' if l in ('ru', 'be', 'kk') else 'en'
+
+
 def call(method, **params):
     data = urllib.parse.urlencode({k: (json.dumps(v, ensure_ascii=False) if isinstance(v, (dict, list)) else v)
                                    for k, v in params.items()}).encode()
@@ -39,8 +61,12 @@ def game_url():
         return ''
 
 
-def set_menu(url):
-    call('setChatMenuButton', menu_button={'type': 'web_app', 'text': 'Грати', 'web_app': {'url': url}})
+def set_menu(url, chat_id=None, lang='uk'):
+    """Без chat_id — кнопка за замовчуванням; з chat_id — підписана мовою цього користувача."""
+    extra = {'chat_id': chat_id} if chat_id else {}
+    call('setChatMenuButton', menu_button={'type': 'web_app', 'text': T[lang]['play'], 'web_app': {'url': url}}, **extra)
+    if chat_id:
+        return
     print('menu button ->', url, flush=True)
 
 
@@ -54,7 +80,9 @@ def parse_start(arg):
 
 
 def main():
-    call('setMyCommands', commands=[{'command': 'start', 'description': 'Почати гру'}])
+    call('setMyCommands', commands=[{'command': 'start', 'description': T['uk']['cmd']}])
+    for lc in ('ru', 'en'):
+        call('setMyCommands', commands=[{'command': 'start', 'description': T[lc]['cmd']}], language_code=lc)
     offset, url = 0, ''
     while True:
         try:
@@ -69,19 +97,25 @@ def main():
                 text = (msg.get('text') or '').strip()
                 if not text.startswith('/start'):
                     continue
+                tr = T[lang_of(msg.get('from'))]
                 if not url:
-                    call('sendMessage', chat_id=msg['chat']['id'], text='Гра зараз перезапускається, спробуйте за хвилину.')
+                    call('sendMessage', chat_id=msg['chat']['id'], text=tr['restart'])
                     continue
+                if tr is not T['uk'] and msg['chat'].get('type') == 'private':
+                    try:
+                        set_menu(url, msg['chat']['id'], lang_of(msg.get('from')))
+                    except Exception:
+                        pass
                 code, ref = parse_start(text[6:].strip())
                 q = '&ref=' + ref if ref else ''
                 if code:
                     call('sendMessage', chat_id=msg['chat']['id'],
-                         text=f'⚔️ Вас запрошено у «Знамена Богів»!\nКімната {code}. Натисніть «Приєднатися».',
-                         reply_markup={'inline_keyboard': [[{'text': '▶️ Приєднатися', 'web_app': {'url': f'{url}?room={code}{q}'}}]]})
+                         text=tr['invite'].format(code=code),
+                         reply_markup={'inline_keyboard': [[{'text': tr['join'], 'web_app': {'url': f'{url}?room={code}{q}'}}]]})
                 else:
                     call('sendMessage', chat_id=msg['chat']['id'],
-                         text='⚔️ Знамена Богів\n\nНатисни «Грати», створи кімнату і надішли запрошення суперникові.',
-                         reply_markup={'inline_keyboard': [[{'text': '▶️ Грати', 'web_app': {'url': url + ('?' + q[1:] if q else '')}}]]})
+                         text=tr['hello'],
+                         reply_markup={'inline_keyboard': [[{'text': tr['playb'], 'web_app': {'url': url + ('?' + q[1:] if q else '')}}]]})
         except Exception as e:
             print('bot error:', type(e).__name__, flush=True)   # без тексту: у ньому може бути адреса з токеном
             time.sleep(5)
