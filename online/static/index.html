@@ -1493,7 +1493,7 @@ function revealOpp() {
     let m = line.match(/^\s*(.+?) грає «(.+?)»/);
     if (m && m[1] === (S.opp.name_raw || S.opp.name)) { revealQ.push({id: cardIdByName(m[2]), cls: S.opp.classic, cap: t('{name} грає', {name: S.opp.name})}); continue; }
     m = line.match(/⚑ Пастка (.+?): (.+)$/);
-    if (m) { revealQ.push({id: cardIdByName(m[2].trim()), cls: S.opp.classic, cap: t('Спрацювала пастка!')}); continue; }
+    if (m) { revealQ.push({id: cardIdByName(m[2].trim()), cls: S.opp.classic, cap: t('Спрацювала пастка!'), trap: 1}); continue; }
     m = line.match(/🎲 (.+?): випало (\d)/);
     if (m) { const id = cardIdByName(m[1]), r = +m[2];
       revealQ.push({id, dice: r, cap: '🎲 ' + t('Випало {n}', {n: r}), sub: diceOutcome(id && CAT.cards[id] ? CAT.cards[id].text : '', r)}); }
@@ -1508,7 +1508,7 @@ function nextReveal() {
   d.innerHTML = (r.id ? `<img src="${img(r.id, r.cls)}">` : '') + (r.dice ? `<div class="die">${r.dice}</div>` : '') +
                 `<b>${esc(r.cap)}</b>` + (r.sub ? `<i>${esc(r.sub)}</i>` : '');
   document.body.appendChild(d); sfx('reveal');
-  const ms = r.dice ? 3300 : 2700;   // +0,3 с, щоб встигнути роздивитися карту суперника
+  const ms = r.dice ? 3300 : r.trap ? 1700 : 2700;   // пастка, що спрацювала — 1,7 с; зіграна карта суперника — 2,7 с
   d.style.animationDuration = ms / 1000 + 's';
   setTimeout(() => { d.remove(); revealBusy = false; nextReveal(); }, ms);
 }

@@ -715,6 +715,21 @@ def t_classic_variant():
     check('balanced: Нові заклепки дають +1 Броні', t.armor == 1, str(t.armor))
 
 
+def t_trap_hidden():
+    """Викладену пастку суперник не бачить: у його журналі «X ставить пастку», у власника — назва карти."""
+    from i18n import runtime as R
+    m = GC.Match(['A', 'B'], ['Селестор', 'Ферон'], [['С2-09'] * 30, ['С2-09'] * 30], seed=5)
+    g = m.g
+    p = g.active
+    c = dict(GC.BYID['С2-09']); p.hand.append(c); p.mana = 10
+    g.play(p, c, None)
+    mine, theirs = m.view(p.seat)['log'], m.view(1 - p.seat)['log']
+    check('пастка: власник бачить назву', any('Руна варти' in l for l in mine), str(mine[-3:]))
+    check('пастка: суперник не бачить назву', not any('Руна варти' in l for l in theirs), str(theirs[-3:]))
+    check('пастка: суперник бачить «ставить пастку»', any(l.strip() == f'{p.name} ставить пастку (1)' for l in theirs), str(theirs[-3:]))
+    check('пастка: переклад EN', R.log_line('en', f'  {p.name} ставить пастку (1)') == f'  {p.name} sets a trap (1)')
+
+
 def t_hammer_armor():
     g, a, b = game()
     t = put(g, a, vanilla(1, 5))

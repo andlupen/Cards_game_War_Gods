@@ -739,4 +739,11 @@ class Match:
         return {'phase': self.phase, 'turn': g.turn, 'you': seat, 'active': self.active_seat(),
                 'mull_done': self.mull_done[seat], 'opp_mull_done': self.mull_done[1 - seat],
                 'winner': self.winner, 'me': side(me, True), 'opp': side(op, False),
-                'log': g.lines[-60:], 'log_n': len(g.lines), 'fx': self.fx}
+                'log': self._log_for(seat), 'log_n': len(g.lines), 'fx': self.fx}
+
+    def _log_for(self, seat):
+        """Останні рядки журналу; викладену суперником пастку видно лише як «X ставить пастку»."""
+        g = self.g
+        n = len(g.lines)
+        sec = getattr(g, 'secret', {})
+        return [sec[i][1] if i in sec and sec[i][0] != seat else g.lines[i] for i in range(max(0, n - 60), n)]

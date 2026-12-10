@@ -167,6 +167,7 @@ class Game:
         self.events = {'shield_pops': 0, 'traps': 0, 'fatigue': 0, 'max_face_burst': 0,
                        'deaths': 0, 'loops_guard': 0, 'hand_discards': 0, 'board_full_blocks': 0}
         self.card_play_log = []
+        self.secret = {}        # № рядка журналу → (місце гравця, текст для суперника): пастку суперник не бачить
         self.casting = None     # гравець, чиє закляття/пастка зараз діє (для Оберегу)
         self.empowered = False  # Посилення спрацювало для карти, що зараз розігрується
         self.last_target = None # ціль останньої атаки істоти (Сум'яття може її змінити)
@@ -575,6 +576,8 @@ class Game:
             p.hand.remove(c)
         p.stats['cards_played'] += 1
         self.card_play_log.append((p.seat, c['id']))
+        if c['type'] == 'trap' and self.log_on:
+            self.secret[len(self.lines)] = (p.seat, f"  {p.name} ставить пастку ({cost})")
         self.log(f"  {p.name} грає «{c['name']}» ({cost})")
         t = c['type']
         if t == 'creature':
