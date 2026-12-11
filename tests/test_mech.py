@@ -875,6 +875,16 @@ def t_ten_mana_legends():
     check('Знаменосець: +1/+1 іншим', x.atk(g) == 2 and x.maxhp == 2 and m.atk(g) == 3)
 
 
+def t_fire_elementals_draw():
+    """Вогняні Елементалі: Сильф вітрів — Передбачення 2, Ланцюг блискавиць — +1 карта."""
+    g, a, b = game(); put(g, b, vanilla(1, 5)); put(g, b, vanilla(1, 5))
+    hn = len(a.hand); B['С3-10']['spell'](g, a)
+    check('Ланцюг блискавиць: +1 карта', len(a.hand) == hn + 1, f'{hn} -> {len(a.hand)}')
+    g, a, b = game(); hn, dn = len(a.hand), len(a.deck)
+    m = put(g, a, B['С3-02']); B['С3-02']['bc'](g, a, m)
+    check('Сильф вітрів: Передбачення 2 (1 карта в руку)', len(a.hand) == hn + 1 and len(a.deck) == dn - 1, f'{len(a.hand)} {len(a.deck)}')
+
+
 for n, f in list(globals().items()):
     if n.startswith('t_') and callable(f):
         run(n, f)

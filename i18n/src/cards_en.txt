@@ -121,7 +121,7 @@
 С2-12 || Echo of the Soul || Trap. When your creature (not a token) dies: return it to your hand.
 С2-13 || Staff of Mirrors || After your god attacks: Lull the target if it survived.
 С3-01 || Ember Imp || Last Breath: deal 1 damage to the enemy god.
-С3-02 || Wind Sylph || Spellcraft +1
+С3-02 || Wind Sylph || Spellcraft +1. Rally: Foresight 2.
 С3-03 || Forge Salamander || Whenever this creature damages a creature: Burn 2.
 С3-04 || Granite Warden || Guardian. Command (2): deal 1 damage to any target.
 С3-05 || Spirit of the Frozen Spring || Whenever this creature damages a creature: Lull that creature.
@@ -129,7 +129,7 @@
 С3-07 || Phoenix of the Eternal Flame || Last Breath: deal 3 damage to the enemy god.
 С3-08 || Avatar of the Elements || Guardian. Shield.
 С3-09 || Red-Hot Brand || Deal 3 damage to an enemy creature and inflict Burn 2.
-С3-10 || Chain Lightning || Deal 2 damage to an enemy creature and 1 to all other enemy creatures.
+С3-10 || Chain Lightning || Deal 2 damage to an enemy creature and 1 to all other enemy creatures. Draw 1 card.
 С3-11 || Sun in the Palm || Deal 5 damage to any target.
 С3-12 || Aether Crystal || Cannot attack. Spellcraft +1. Whenever you play a spell: Durability −1.
 А1-12 || Scales of Aurelia || Roll a die. 1 — your god takes 2 damage. 2–3 — Heal 3 to your god. 4–5 — an ally gains Shield and Growth 1. 6 — destroy an enemy creature.

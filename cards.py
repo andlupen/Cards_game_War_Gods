@@ -517,7 +517,7 @@ card('С2', 1, 'Посох дзеркал', 'relic', 2, 2, 3, [], 'Після а
 card('С3', 2, 'Жаринний бісик', 'creature', 1, 2, 1, [],
      'Передсмертний хрип: завдайте 1 пошкодження ворожому богові.', 'Елементаль',
      dr=lambda g, p, m: g.damage(p, p.opp, 1))
-card('С3', 2, 'Сильф вітрів', 'creature', 2, 2, 3, [], 'Чари +1', 'Елементаль', chars=1)
+card('С3', 2, 'Сильф вітрів', 'creature', 2, 2, 3, [], 'Чари +1. Клич: Передбачення 2.', 'Елементаль', chars=1, bc=foresee(2))
 card('С3', 1, 'Саламандра горнила', 'creature', 2, 3, 3, [],
      'Щоразу, коли ця істота завдає пошкодження істоті: Опік 2.', 'Елементаль',
      on_damage_minion=lambda g, p, m, t: g.add_burn(t, 2))
@@ -537,9 +537,10 @@ card('С3', 1, 'Розпечене тавро', 'spell', 2, text='Завдайт
          best_kill(g, p, 3 + p.spellpower()) or biggest_enemy(g, p)),
      can=lambda g, p: biggest_enemy(g, p) is not None)
 card('С3', 1, 'Ланцюг блискавиць', 'spell', 3,
-     text='Завдайте 2 пошкодження ворожій істоті та 1 — усім іншим ворожим істотам.',
-     spell=lambda g, p: (lambda t: ([g.damage(p, x, (2 if x is t else 1) + p.spellpower(), spell=True)
-                                     for x in enemies(g, p)]))(best_kill(g, p, 2 + p.spellpower()) or biggest_enemy(g, p)),
+     text='Завдайте 2 пошкодження ворожій істоті та 1 — усім іншим ворожим істотам. Візьміть 1 карту.',
+     spell=lambda g, p: ((lambda t: ([g.damage(p, x, (2 if x is t else 1) + p.spellpower(), spell=True)
+                                      for x in enemies(g, p)]))(best_kill(g, p, 2 + p.spellpower()) or biggest_enemy(g, p)),
+                         g.draw(p)),
      can=lambda g, p: len(enemies(g, p)) >= 2)
 card('С3', 1, 'Сонце в долоні', 'spell', 4, text='Завдайте 5 пошкоджень будь-якій цілі.',
      spell=lambda g, p: dmg_any(g, p, 5),

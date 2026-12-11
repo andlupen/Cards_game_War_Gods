@@ -495,7 +495,7 @@
   },
   "С3-02": {
    "name": "Wind Sylph",
-   "text": "Spellcraft +1"
+   "text": "Spellcraft +1. Rally: Foresight 2."
   },
   "С3-03": {
    "name": "Forge Salamander",
@@ -527,7 +527,7 @@
   },
   "С3-10": {
    "name": "Chain Lightning",
-   "text": "Deal 2 damage to an enemy creature and 1 to all other enemy creatures."
+   "text": "Deal 2 damage to an enemy creature and 1 to all other enemy creatures. Draw 1 card."
   },
   "С3-11": {
    "name": "Sun in the Palm",
