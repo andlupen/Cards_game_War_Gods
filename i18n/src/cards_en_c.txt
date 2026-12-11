@@ -96,3 +96,9 @@
 ФР-15 || Living Root Bear || Regeneration 2. Rally: Heal 2 to all other friendly creatures.
 ФЛ-07 || Primeval Hydra || Guardian. Regeneration 4. Rally: all your other creatures gain Growth 1.
 НР-08 || Purifying Light || A friendly creature: remove Curse, Burn, Rot and Bleed. Heal 2.
+АЛ-07 || Eternal Dawn || Guardian. Shield. Rally: all other friendly creatures gain Shield and +2 Health. Heal 10 to your god.
+МЛ-07 || Mortessa, Mistress of the Crypt || Guardian. Rally: return the 3 strongest friendly creatures that died this battle to the board (with 1 Health). Last Breath: summon 3 Skeletons.
+ФЛ-08 || Heart of the Wild Forest || Dash. Ward. Rally: other friendly Beasts gain +3/+3 and Pounce.
+СЛ-07 || The Stopped Sky || After this turn, take another turn. Foresight 3.
+КЛ-03 || The Price of the Whole World || Rally: the strongest enemy creature switches to your side. Other enemy creatures gain Debt 2.
+НЛ-03 || Bannerbearer of the Alliance || Guardian. Rally: all other friendly creatures gain +1/+1.

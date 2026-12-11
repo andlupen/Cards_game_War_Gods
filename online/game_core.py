@@ -572,7 +572,11 @@ class Match:
             if g.turn >= 160:
                 g.winner = 'timeout'
                 raise GameOver()
-            g.start_turn(p.opp)
+            nxt = p.opp
+            if getattr(p, 'extra_turns', 0) > 0:      # Зупинене Небо: ще один хід того самого гравця
+                p.extra_turns -= 1
+                nxt = p
+            g.start_turn(nxt)
         self._guard(go)
 
     # ---- комп'ютерний суперник: хід по етапах (сервер робить паузи між ними, щоб людина бачила дії)

@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Знамена Богів</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="/static/i18n.js?v=11"></script><!-- ?v= — як V в i18n.js: міняти разом, інакше телефон візьме старий файл з кешу -->
+<script src="/static/i18n.js?v=12"></script>
+<script src="/static/news.js?v=20261211"></script><!-- новини «Що нового»; ?v= — дата останнього запису --><!-- ?v= — як V в i18n.js: міняти разом, інакше телефон візьме старий файл з кешу -->
 <style>
 @font-face{font-family:'Philosopher';src:url('/static/fonts/Philosopher-Regular.woff') format('woff');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Philosopher';src:url('/static/fonts/Philosopher-Bold.woff') format('woff');font-weight:600 900;font-style:normal;font-display:swap}
@@ -170,6 +171,7 @@ h2{color:var(--gold);font-size:16px;margin:10px 0 6px}
 .hc img{filter:drop-shadow(0 4px 8px #000c)}
 .hc img{width:100%;aspect-ratio:420/587;border-radius:6px;display:block}
 .hc.ok img{outline:2px solid #8fcf9c;outline-offset:-1px}
+.tools button{position:relative}.ndot{position:absolute;top:4px;right:10px;width:9px;height:9px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 2px #0008}
 .hc .hpb{position:absolute;bottom:-4px;right:-4px;background:radial-gradient(#7ee07e,#1f8a2e);color:#fff;font-weight:800;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:12px;box-shadow:0 0 0 2px #fff8;z-index:2}
 .hc .cst{position:absolute;top:-4px;left:-4px;background:radial-gradient(#8fc3ff,#2f6fd6);color:#fff;font-weight:800;border-radius:50%;width:22px;height:22px;
   display:flex;align-items:center;justify-content:center;font-size:12px;border:1.5px solid #fff}
@@ -518,7 +520,7 @@ function sfx(k) {
     else if (k === 'lose') { [392, 349, 311, 262].forEach((f, i) => tone(f, i * .2, .45, 'sine', .11)); }
   } catch (e) {}
 }
-function toggleMute() { MUTE = !MUTE; localStorage.setItem('vb_mute', MUTE ? '1' : '0'); if (!MUTE) { sfx('turn'); } menu(); }
+function toggleMute() { MUTE = !MUTE; localStorage.setItem('vb_mute', MUTE ? '1' : '0'); if (!MUTE) { sfx('turn'); } reMenu(); }
 function haptic(t) { try { tg && tg.HapticFeedback && (t === 'err' ? tg.HapticFeedback.notificationOccurred('error') : tg.HapticFeedback.impactOccurred(t || 'light')); } catch (e) {} }
 function toast(m) { const t = $('toast'); t.classList.remove('ok'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 2600); haptic('err'); }
 function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); if (id !== 'game') { const c = $('coach'); if (c) c.classList.remove('on'); } }
@@ -703,9 +705,23 @@ const pi = k => `<svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><path fi
 // верхній ряд лобі: довідка, навчання, ідеї, мова (+ адмінка) — компактні плитки зі значками
 function toolsHtml() {
   const T = [[pi('book'), t('Правила'), 'guide()'], [pi('cap'), t('Навчання'), 'learn()'], [pi('bulb'), t('Ідеї'), 'feedbackOv()'],
+             [pi('scroll') + (newsUnseen() ? '<i class="ndot"></i>' : ''), t('Що нового'), 'newsOv()'],
              [pi('globe'), (window.LANG_SHORT || LANG.toUpperCase()), 'langOv()']];
   if (ADMIN) T.push([pi('chart'), 'Адмін', 'adminPanel()']);       // адмін-панель лишається українською
   return `<div class="tools" style="--n:${T.length}">${T.map(([i, l, f]) => `<button class="ghost" onclick="${f}">${i}<span>${l}</span></button>`).join('')}</div>`;
+}
+// ---- «Що нового»: оновлення гри (новіше — зверху). Додаючи запис, пишіть усі три мови.
+function newsUnseen() {
+  if (!window.NEWS || !NEWS.length) return false; try { return (localStorage.getItem('vb_news') || '') < NEWS[0].d; } catch (e) { return false; } }
+function newsOv() {
+  try { localStorage.setItem('vb_news', NEWS[0].d); } catch (e) {}
+  const ov = $('ov'); ov.dataset.kind = 'news'; ov.classList.add('guideov');
+  const L = ['uk', 'en', 'ru'].includes(LANG) ? LANG : 'en';
+  ov.innerHTML = `<div class="guide"><h2>📜 ${t('Що нового')}</h2><div class="gbody">` +
+    NEWS.map(n => `<div class="collgod">${new Date(n.d + 'T12:00:00').toLocaleDateString(LOC, {day: 'numeric', month: 'long', year: 'numeric'})}</div><ul>` +
+      n[L].map(x => `<li>${esc(x)}</li>`).join('') + '</ul>').join('') +
+    `</div><button class="ghost close" onclick="closeOv();renderLobby()">${t('Закрити')}</button></div>`;
+  ov.classList.add('on'); ov.onclick = e => { if (e.target === ov) { closeOv(); renderLobby(); } };
 }
 function langOv() {
   const ov = $('ov'); ov.dataset.kind = 'lang';
@@ -1203,7 +1219,7 @@ function coachAct(a) {
 function toggleCoach() {
   COACH = !COACH; localStorage.setItem('vb_coach', COACH ? '1' : '0');
   if (COACH) TIP_KEYS.forEach(k => localStorage.removeItem('vb_tip_' + k));   // увімкнули знову — показуємо підказки спочатку
-  menu(); coach();
+  reMenu(); coach();
 }
 function coachOk() { if (coachKey) coachMark(coachKey); coach(); }
 function coachTip() {
@@ -1714,21 +1730,31 @@ function overOverlay() {
 function menu() {
   const ov = $('ov'); ov.dataset.kind = 'menu';
   ov.innerHTML = `<h2>${t('Меню')}</h2><div class="btns" style="flex-direction:column">
-    <button class="ghost small" onclick="learn()">🎓 ${t('Пройти навчання')}</button>
-    <button class="ghost" onclick="guide()">${t('Як грати · Правила')}</button>
-    <button class="ghost" onclick="feedbackOv()">💡 ${t('Ідеї та покращення')}</button>
-    <button class="ghost" onclick="toggleCoach()">${COACH ? '💡 ' + t('Підказки новачка: увімк.') : '💡 ' + t('Підказки новачка: вимк.')}</button>
-    <button class="ghost" onclick="toggleEmo()">${EMO_OFF ? '💬 ' + t('Увімкнути емоції суперника') : '🔇 ' + t('Вимкнути емоції суперника')}</button>
-    <button class="ghost" onclick="toggleMute()">${MUTE ? '🔇 ' + t('Звук вимкнено') : '🔊 ' + t('Звук увімкнено')}</button>
-    <button class="ghost" onclick="guide('Вміння')">${t('Що означають значки й вміння')}</button>
     <button class="ghost" onclick="toggleLog();closeOv()">${t('Хроніка партії')}</button>
+    <button class="ghost" onclick="guide('Вміння')">${t('Що означають значки й вміння')}</button>
+    <button class="ghost" onclick="guide()">${t('Як грати · Правила')}</button>
+    <button class="ghost" onclick="settingsOv()">⚙️ ${t('Налаштування')}</button>
     ${S.phase === 'play' ? `<button class="ghost" onclick="if(confirm(${jsq(t('Здатися?'))})){act('concede');closeOv()}">${t('Здатися')}</button>` : ''}
     ${S.phase === 'over' ? `<button onclick="sendm({t:'rematch'});closeOv()">${t('Реванш')}</button><button class="ghost" onclick="sendm({t:'newdecks'});closeOv()">${t('Нові колоди')}</button>` : ''}
     <button class="ghost" onclick="if(${S.phase === 'over'}||confirm(${jsq(t('Вийти в головне меню? Поточна партія залишиться без вас.'))}))mainMenu()">${t('Головне меню · нова кімната')}</button>
-    ${langBar()}
     <button class="ghost" onclick="closeOv()">${t('Закрити')}</button></div>`;
   ov.classList.add('on'); ov.onclick = e => { if (e.target === ov) closeOv(); };
 }
+// підменю «Налаштування»: перемикачі, мова, навчання, ідеї
+function settingsOv() {
+  const ov = $('ov'); ov.dataset.kind = 'settings';
+  ov.innerHTML = `<h2>⚙️ ${t('Налаштування')}</h2><div class="btns" style="flex-direction:column">
+    <button class="ghost" onclick="toggleMute()">${MUTE ? '🔇 ' + t('Звук вимкнено') : '🔊 ' + t('Звук увімкнено')}</button>
+    <button class="ghost" onclick="toggleEmo()">${EMO_OFF ? '💬 ' + t('Увімкнути емоції суперника') : '🔇 ' + t('Вимкнути емоції суперника')}</button>
+    <button class="ghost" onclick="toggleCoach()">${COACH ? '💡 ' + t('Підказки новачка: увімк.') : '💡 ' + t('Підказки новачка: вимк.')}</button>
+    <button class="ghost small" onclick="learn()">🎓 ${t('Пройти навчання')}</button>
+    <button class="ghost" onclick="feedbackOv()">💡 ${t('Ідеї та покращення')}</button>
+    ${langBar()}
+    <button class="ghost" onclick="menu()">← ${t('Назад')}</button></div>`;
+  ov.classList.add('on'); ov.onclick = e => { if (e.target === ov) closeOv(); };
+}
+// перемикачі викликаються з «Налаштувань» — перемальовуємо те вікно, що відкрите
+function reMenu() { $('ov').dataset.kind === 'settings' ? settingsOv() : menu(); }
 function toggleLog() { $('log').classList.toggle('on'); const l = $('loglines'); l.scrollTop = l.scrollHeight; }
 // =============================================================== «Кузня колод», завдання, емоції
 // ---- режим кімнати
@@ -1930,7 +1956,9 @@ function friendsOv() {
   const n = (PROF && PROF.friends) || 0;
   ov.innerHTML = `<div class="guide"><h2>👥 ${t('Запроси друга')}</h2><div class="gbody">
     <p>${t('Запроси друга — коли він зіграє першу партію, ти отримаєш скриню!')}</p>
-    <p class="mute">${t('Друзів, які вже зіграли: {n}. Скринь за друзів — до 3 на день.', {n: `<b style="color:var(--gold)">${n}</b>`})}</p></div>
+    <p class="mute">${t('Друзів, які вже зіграли: {n}. Скринь за друзів — до 3 на день.', {n: `<b style="color:var(--gold)">${n}</b>`})}</p>
+    ${PROF && PROF.ref_card ? `<p>${t('За {k} друзів — унікальна карта, якої немає у скринях:', {k: PROF.ref_need})} <b style="color:var(--gold)">${Math.min(n, PROF.ref_need)}/${PROF.ref_need}</b></p>
+      <img src="${img(PROF.ref_card)}" style="width:150px;display:block;margin:6px auto;border-radius:8px${(PROF.coll || []).includes(PROF.ref_card) ? '' : ';filter:grayscale(.6) brightness(.8)'}" onclick="zoom('${PROF.ref_card}')">` : ''}</div>
     <button onclick="invite('', ${jsq(t('Заходь у «Знамена Богів» — карткову гру з богами! ⚔️'))})">${tg && CFG.bot ? t('Запросити друга в гру') : t('Скопіювати посилання')}</button>
     <button class="ghost close" onclick="closeOv()">${t('Закрити')}</button></div>`;
   ov.classList.add('on'); ov.onclick = e => { if (e.target === ov) closeOv(); };
@@ -2048,7 +2076,7 @@ function questsOv() {
 // ---- емоції
 const EMOTES = ['Привіт!', 'Гарний хід!', 'Ой!', 'Подумаю…', 'Дякую за гру!'];
 let EMO_OFF = localStorage.getItem('vb_emo_off') === '1', emoNext = 0;
-function toggleEmo() { EMO_OFF = !EMO_OFF; localStorage.setItem('vb_emo_off', EMO_OFF ? '1' : '0'); if (EMO_OFF) document.querySelectorAll('.bubble').forEach(b => b.remove()); menu(); }
+function toggleEmo() { EMO_OFF = !EMO_OFF; localStorage.setItem('vb_emo_off', EMO_OFF ? '1' : '0'); if (EMO_OFF) document.querySelectorAll('.bubble').forEach(b => b.remove()); reMenu(); }
 function emoPop() {
   let p = $('emopop');
   if (p) { p.remove(); return; }

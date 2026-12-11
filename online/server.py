@@ -274,7 +274,25 @@ def referral_end(room, m):
             god = random.choice(gods) if gods else random.choice(list(G.C.GODS))
             draw_reward(con, inv, god, 'Твій друг зіграв першу партію')
             got.append(inv)
+        for inv in {r[0] for r in [con.execute('SELECT ref_uid FROM referrals WHERE uid=?', (s['uid'],)).fetchone()
+                                   for s in room.seats if s['uid'] != BOT_UID] if r}:
+            ref_card(con, inv)
     return got
+
+
+REF_CARD_FRIENDS = 3
+
+
+def ref_card_id():
+    return next((c['id'] for c in G.REWARDS if c.get('ref_only')), None)
+
+
+def ref_card(con, inv):
+    """3 друзі зіграли першу партію → унікальна карта (один раз)."""
+    cid = ref_card_id()
+    n = con.execute('SELECT COUNT(*) FROM referrals WHERE ref_uid=? AND rewarded IN (1,2)', (inv,)).fetchone()[0]
+    if cid and n >= REF_CARD_FRIENDS and cid not in owned(con, inv):
+        con.execute('INSERT INTO coll(uid, card, why, ts, opened) VALUES (?,?,?,?,0)', (inv, cid, '3 друзі приєдналися — унікальна карта', time.time()))
 
 
 async def notify_referral(invs):
@@ -354,7 +372,7 @@ def owned(con, uid):
 
 def draw_reward(con, uid, god, why, rng=random):
     have = owned(con, uid)
-    pool = [c for c in G.REWARDS if c['god'] in (god, G.NEU) and c['id'] not in have]      # свого бога або нейтральні
+    pool = [c for c in G.REWARDS if c['god'] in (god, G.NEU) and c['id'] not in have and not c.get('ref_only')]      # свого бога або нейтральні; карта за друзів — окремо
     card = rng.choices(pool, weights=[RARITY_W[c['rarity']] for c in pool])[0]['id'] if pool else None
     con.execute('INSERT INTO coll(uid, card, why, ts, opened) VALUES (?,?,?,?,0)', (uid, card, why, time.time()))
 
@@ -406,7 +424,7 @@ def profile(uid, lang='uk'):
             cr = credit(con, uid)
             rows = con.execute('SELECT rowid, card, why, opened FROM coll WHERE uid=? ORDER BY rowid', (uid,)).fetchall()
             friends = con.execute('SELECT COUNT(*) FROM referrals WHERE ref_uid=? AND rewarded IN (1,2)', (uid,)).fetchone()[0]
-        return {'classic': variants.is_classic(uid), 'friends': friends, 'ref': ref_token(uid), 'wins': wins, 'streak': streak, 'next': CHEST_EVERY - (wins + cr) % CHEST_EVERY,
+        return {'classic': variants.is_classic(uid), 'friends': friends, 'ref_card': ref_card_id(), 'ref_need': REF_CARD_FRIENDS, 'ref': ref_token(uid), 'wins': wins, 'streak': streak, 'next': CHEST_EVERY - (wins + cr) % CHEST_EVERY,
                 'bot_wins': bw, 'bot_next': BOT_CHEST_EVERY - bw % BOT_CHEST_EVERY,
                 'coll': [r[1] for r in rows if r[1]],
                 'new': [{'id': r[0], 'card': r[1], 'why': I18R.tr_msg(lang, r[2])} for r in rows if not r[3]],

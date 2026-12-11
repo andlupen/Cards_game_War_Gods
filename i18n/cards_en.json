@@ -1832,6 +1832,30 @@
   "НР-08": {
    "name": "Purifying Light",
    "text": "A friendly creature: remove Curse, Burn, Rot and Bleed. Heal 2."
+  },
+  "АЛ-07": {
+   "name": "Eternal Dawn",
+   "text": "Guardian. Shield. Rally: all other friendly creatures gain Shield and +2 Health. Heal 10 to your god."
+  },
+  "МЛ-07": {
+   "name": "Mortessa, Mistress of the Crypt",
+   "text": "Guardian. Rally: return the 3 strongest friendly creatures that died this battle to the board (with 1 Health). Last Breath: summon 3 Skeletons."
+  },
+  "ФЛ-08": {
+   "name": "Heart of the Wild Forest",
+   "text": "Dash. Ward. Rally: other friendly Beasts gain +3/+3 and Pounce."
+  },
+  "СЛ-07": {
+   "name": "The Stopped Sky",
+   "text": "After this turn, take another turn. Foresight 3."
+  },
+  "КЛ-03": {
+   "name": "The Price of the Whole World",
+   "text": "Rally: the strongest enemy creature switches to your side. Other enemy creatures gain Debt 2."
+  },
+  "НЛ-03": {
+   "name": "Bannerbearer of the Alliance",
+   "text": "Guardian. Rally: all other friendly creatures gain +1/+1."
   }
  },
  "gods": {

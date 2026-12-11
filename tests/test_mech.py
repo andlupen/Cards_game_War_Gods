@@ -823,6 +823,58 @@ def t_purify():
     check('Очисне світло: без поганих станів ШІ не грає', not c['can'](g, a))
 
 
+def t_ten_mana_legends():
+    """Легендарні карти на 10 мани і карта за друзів."""
+    import rares as R
+    by = {c['name']: c for c in R.RARES}
+    # Світанок Вічності
+    g, a, b = game(); x = put(g, a, vanilla(2, 2)); a.hp = 5
+    m = put(g, a, by['Світанок Вічності']); by['Світанок Вічності']['bc'](g, a, m)
+    check('Світанок: Щит і +2 здоров\'я іншим', x.shield and x.maxhp == 4, f'{x.shield} {x.maxhp}')
+    check('Світанок: Зцілення 10 богові', a.hp == min(E.HERO_HP, 15), str(a.hp))
+    # Мортесса: 3 найсильніші з Склепу з 1 здоров'ям
+    g, a, b = game()
+    for i, (at, hp, cost) in enumerate([(1, 1, 1), (5, 5, 5), (4, 4, 4), (3, 3, 3), (6, 6, 6)]):
+        a.grave.append(vanilla(at, hp, f'Мрець{i}', cost=cost))
+    a.grave.append(dict(id='S', name='Закляття', type='spell', cost=9))
+    m = put(g, a, by['Мортесса, Повелителька Склепу']); by['Мортесса, Повелителька Склепу']['bc'](g, a, m)
+    back = [x for x in a.board if x is not m]
+    check('Мортесса: повернулись 3 найсильніші', sorted(x.base_atk for x in back) == [4, 5, 6], str([x.base_atk for x in back]))
+    check('Мортесса: з 1 здоров\'ям', all(x.hp == 1 for x in back), str([x.hp for x in back]))
+    check('Мортесса: вони зникли зі Склепу', len(a.grave) == 3, str(len(a.grave)))
+    g, a, b = game()
+    m = put(g, a, by['Мортесса, Повелителька Склепу']); safe(lambda: by['Мортесса, Повелителька Склепу']['bc'](g, a, m))
+    check('Мортесса: порожній Склеп — без помилок', len(a.board) == 1)
+    # Серце Дикої Пущі
+    g, a, b = game(); w = put(g, a, vanilla(2, 2, sub='Звір'), ready=False); h = put(g, a, vanilla(2, 2), ready=False)
+    m = put(g, a, by['Серце Дикої Пущі']); by['Серце Дикої Пущі']['bc'](g, a, m)
+    check('Серце Пущі: Звір +3/+3 і Наскок', w.atk(g) == 5 and w.maxhp == 5 and w.has('Наскок') and not w.exhausted)
+    check('Серце Пущі: не-Звір без змін', h.atk(g) == 2 and h.maxhp == 2)
+    # Ціна Цілого Світу
+    g, a, b = game(); big = put(g, b, vanilla(6, 6)); s1 = put(g, b, vanilla(1, 1))
+    m = put(g, a, by['Ціна Цілого Світу']); by['Ціна Цілого Світу']['bc'](g, a, m)
+    check('Ціна Світу: найсильніша ворожа — у вас', big.owner is a and big in a.board)
+    check('Ціна Світу: решта — Борг 2', s1.debt == 2 and s1.owner is b, f'{s1.debt}')
+    # Зупинене Небо: онлайн — ще один хід того самого гравця
+    deck = ['С2-09'] * 30
+    mt = GC.Match(['A', 'B'], ['Селестор', 'Ферон'], [list(deck), list(deck)], seed=5)
+    mt.mulligan(0, []); mt.mulligan(1, [])
+    s = mt.active_seat(); p = mt.P(s); p.max_mana = p.mana = 10
+    p.hand.append(dict(by['Зупинене Небо']))
+    mt.play(s, len(p.hand) - 1)
+    if p.foresee_q if hasattr(p, 'foresee_q') else False:
+        mt._foresee_auto(p)
+    mt.end_turn(s)
+    check('Зупинене Небо: знову ваш хід', mt.active_seat() == s, str(mt.active_seat()))
+    mt.end_turn(s)
+    check('Зупинене Небо: потім хід суперника', mt.active_seat() == 1 - s)
+    # Знаменосець Союзу — лише за друзів
+    nb = by['Знаменосець Союзу']
+    check('Знаменосець: ref_only, нейтральний', nb.get('ref_only') and nb['god'] == R.NEU)
+    g, a, b = game(); x = put(g, a, vanilla(1, 1)); m = put(g, a, nb); nb['bc'](g, a, m)
+    check('Знаменосець: +1/+1 іншим', x.atk(g) == 2 and x.maxhp == 2 and m.atk(g) == 3)
+
+
 for n, f in list(globals().items()):
     if n.startswith('t_') and callable(f):
         run(n, f)

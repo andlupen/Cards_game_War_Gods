@@ -245,6 +245,10 @@ def ai_turn(g, p):
     use_power(g, p)
     attack_phase(g, p)   # для істот, що отримали Наскок/Ривок після розіграшу
     g.end_turn(p)
+    if getattr(p, 'extra_turns', 0) > 0:      # Зупинене Небо: ще один хід
+        p.extra_turns -= 1
+        ai_turn(g, p)
+        g.turn -= 1                             # черговість у циклі симулятора — за парністю ходу
 
 
 def mulligan(g, p, n):
