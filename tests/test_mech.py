@@ -715,6 +715,23 @@ def t_classic_variant():
     check('balanced: Нові заклепки дають +1 Броні', t.armor == 1, str(t.armor))
 
 
+def t_test_hp_bonus():
+    """Тест «більше здоров'я»: з hp_bonus=1 у обох гравців істоти мають +1 здоров'я, інші карти й база — без змін."""
+    import variants as V
+    check('hp_bonus: Андрій і дружина в списку', V.hp_bonus(['tg8959369026', 'tg1']) == 1 and V.hp_bonus(['tg550714485', 'tg2']) == 1)
+    check('hp_bonus: чужим гравцям — 0', V.hp_bonus(['tg1', 'tg2']) == 0)
+    deck = ['Н2-02', 'С2-09'] * 15
+    m = GC.Match(['A', 'B'], ['Аурелія', 'Мортесса'], [list(deck), list(deck)], seed=3, hp_bonus=1)
+    for p in m.g.p:
+        cr = [c for c in p.deck + p.hand if c['id'] == 'Н2-02']
+        check('hp_bonus: істота +1', all(c['hp'] == GC.BYID['Н2-02']['hp'] + 1 for c in cr), str([c['hp'] for c in cr][:3]))
+    check('hp_bonus: базова карта не змінена', GC.BYID['Н2-02']['hp'] == 3)
+    p = m.g.active
+    v = m.view(p.seat)['me']['hand']
+    cv = [c for c in v if c['id'] == 'Н2-02']
+    check('hp_bonus: у руці видно нове й базове здоров\'я', all(c['hp'] == 4 and c['base_hp'] == 3 for c in cv), str(cv[:1]))
+
+
 def t_trap_hidden():
     """Викладену пастку суперник не бачить: у його журналі «X ставить пастку», у власника — назва карти."""
     from i18n import runtime as R

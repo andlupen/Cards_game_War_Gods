@@ -202,12 +202,14 @@ def deck_cards(packs):
 class Match:
     """Одна партія двох живих гравців. seat 0 і 1."""
 
-    def __init__(self, names, gods, decks, seed=None, classic=(False, False)):
+    def __init__(self, names, gods, decks, seed=None, classic=(False, False), hp_bonus=0):
         import variants as V           # класичні значення Броні для окремих гравців (див. variants.py)
         self.rng = random.Random(seed)
         ps = []
         for i in range(2):
             deck = [V.card(x, classic[i]) for x in decks[i]]
+            if hp_bonus:                # тест «більше здоров'я» (variants.hp_bonus)
+                deck = [dict(c, hp=c['hp'] + hp_bonus) if c['type'] == 'creature' else c for c in deck]
             self.rng.shuffle(deck)
             ps.append(Player(names[i], gods[i], deck, i))
             ps[-1].classic = bool(classic[i])
@@ -701,7 +703,7 @@ class Match:
         if c['id'] in EMP_ONLY and not (mine_turn and g.spent(p) >= c['emp']):
             kind = None
         return {'i': i, 'id': c['id'], 'name': c['name'], 'type': c['type'], 'cost': g.cost(p, c), 'base_cost': c['cost'],
-                'atk': c.get('atk'), 'hp': c.get('hp'), 'text': c.get('text', ''), 'echo': echo, 'classic': bool(c.get('classic')),
+                'atk': c.get('atk'), 'hp': c.get('hp'), 'base_hp': BYID[c['id']].get('hp') if c['id'] in BYID else c.get('hp'), 'text': c.get('text', ''), 'echo': echo, 'classic': bool(c.get('classic')),
                 'playable': bool(mine_turn and self.playable(p, c)), 'target': kind,
                 'emp': bool(c.get('emp')) and mine_turn and g.spent(p) >= c['emp'],
                 'targets': [self._tref(t) for t in self.targets_for_card(p, c)] if kind else []}

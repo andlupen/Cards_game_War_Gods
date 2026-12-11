@@ -631,7 +631,8 @@ def start_match(room):
     names = [s['name'] for s in room.seats]
     gods = [s['deck']['god'] for s in room.seats]
     decks = [s['deck']['cards'] for s in room.seats]
-    room.match = G.Match(names, gods, decks, classic=[variants.is_classic(s['uid']) for s in room.seats])
+    room.match = G.Match(names, gods, decks, classic=[variants.is_classic(s['uid']) for s in room.seats],
+                         hp_bonus=variants.hp_bonus([s['uid'] for s in room.seats]))
     room.rematch = set()
     room.recorded = False
     room.qnew = {}

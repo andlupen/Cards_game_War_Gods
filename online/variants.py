@@ -36,6 +36,16 @@ except ImportError:
     pass
 
 
+# Тест «більше здоров'я»: якщо в матчі є хтось із цього списку — усі істоти ОБОХ гравців мають +HP_BONUS здоров'я.
+# Щоб вимкнути — зробити список порожнім.
+TEST_HP_UIDS = {'tg8959369026', 'tg550714485'}
+HP_BONUS = 1
+
+
+def hp_bonus(uids):
+    return HP_BONUS if any(u in TEST_HP_UIDS for u in uids) else 0
+
+
 def is_classic(uid):
     return uid in CLASSIC_UIDS
 
