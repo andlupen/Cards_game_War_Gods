@@ -87,6 +87,7 @@ h2{color:var(--gold);font-size:16px;margin:10px 0 6px}
 .gems{display:flex;gap:1px;flex-wrap:nowrap}
 .gem{width:14px;height:16px;background:url('/static/ui/mana_empty.webp') center/contain no-repeat}
 .gem.f{background-image:url('/static/ui/mana_full.webp')}
+.gem.x{filter:hue-rotate(-120deg) saturate(1.6) drop-shadow(0 0 3px #e5484d)}
 .chips{display:flex;gap:4px;flex-wrap:wrap}
 .chip{font-size:11px;padding:2px 7px;border-radius:8px;background:#0b1022cc;border:1px solid #a8853a88;color:#e9dcb8}
 .board{display:flex;justify-content:center;gap:6px;min-height:92px;align-items:center;padding:4px 0}
@@ -911,10 +912,10 @@ function toggleReward(id, fromInfo) {
 // ------------------------------------------------------------- гра
 function heroHtml(p, own) {
   const rel = p.relic ? `<span class="relb" style="background-image:url('${art(p.relic.id)}')" title="${esc(p.relic.name)}" onclick="event.stopPropagation();clickRelic(${p.seat})"><b>${p.relic.atk}/${p.relic.dur}</b></span>` : '';
-  let gems = ''; for (let i = 0; i < p.max_mana; i++) gems += `<span class="gem ${i < p.mana ? 'f' : ''}"></span>`;
+  let gems = ''; for (let i = 0; i < Math.max(p.max_mana, p.mana); i++) gems += `<span class="gem ${i < p.mana ? 'f' : ''}${i >= p.max_mana ? ' x' : ''}"></span>`;   // x — додаткова мана понад максимум (Угода на крові тощо)
   return `<div class="por" id="por${p.seat}" style="background-image:url('${art('GOD:' + p.god)}')" onclick="clickHero(${p.seat})"><span class="hp">${p.hp}</span>${rel}</div>
     <div class="info"><div class="name">${esc(p.name)} · ${esc(gn(p.god))}</div>
-      <div class="manarow"><span class="gems">${gems}</span><b>${p.mana}/${p.max_mana}</b></div>
+      <div class="manarow"><span class="gems">${gems}</span><b${p.mana > p.max_mana ? ' style="color:#ff7a7a"' : ''}>${p.mana}/${p.max_mana}</b></div>
       <div class="chips">${own ? '' : `<span class="chip">🂠 ${p.hand_n}</span>`}<span class="chip">${t('Колода')} ${p.deck}</span>${p.traps ? `<span class="chip">⚠ ${p.traps}</span>` : ''}${p.iskra ? (own ? `<button class="chip iskra" ${myTurn() ? '' : 'disabled'} onclick="act('iskra')">✦ ${t('Іскра')} +1</button>` : '<span class="chip">✦ ' + t('Іскра') + '</span>') : ''}</div></div>`;
 }
 function mnHtml(m, own) {
