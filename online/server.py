@@ -3,6 +3,7 @@
 
 Запуск:  BOT_TOKEN=... uvicorn server:app --host 127.0.0.1 --port 8300
 Для тесту в браузері без Telegram:  ALLOW_DEV=1  і відкрити  /?dev=Андрій
+Гості в браузері (без Telegram):  VB_GUESTS=1  (ключ підпису — VB_GUEST_KEY, інакше з BOT_TOKEN)
 """
 import os
 import re
@@ -13,6 +14,7 @@ import time
 import random
 import string
 import hashlib
+import secrets
 import asyncio
 import contextlib
 import sqlite3
@@ -37,6 +39,10 @@ ALLOW_DEV = os.environ.get('ALLOW_DEV', '') == '1'
 DB = os.environ.get('VB_DB', os.path.join(HERE, 'viyna.sqlite'))
 # адміни: Telegram id через кому (VB_ADMINS=123,456); локально з ALLOW_DEV адмін — будь-який dev-гравець
 ADMINS = {'tg' + x.strip().removeprefix('tg') for x in os.environ.get('VB_ADMINS', '').split(',') if x.strip()}
+# гості в браузері: токен (випадкова частина + підпис) живе лише в браузері гравця; uid = 'gw' + хеш токена
+GUESTS = os.environ.get('VB_GUESTS', '') == '1'
+GUEST_KEY = hashlib.sha256(b'vb-guest:' + (os.environ.get('VB_GUEST_KEY') or BOT_TOKEN or 'dev-only').encode()).digest()
+GUEST_PER_HOUR = 5       # нових гостей з одного IP за годину
 
 class _HideQuery(logging.Filter):
     """uvicorn пише у журнал WebSocket-адресу з ?init=… (ім'я, username, підпис Telegram) — ховаємо все після «?»."""
@@ -62,7 +68,7 @@ def index():
 
 @app.get('/config.json')
 def config():
-    return {'bot': os.environ.get('BOT_USERNAME', ''), 'app': os.environ.get('APP_NAME', ''), 'dev': ALLOW_DEV}
+    return {'bot': os.environ.get('BOT_USERNAME', ''), 'app': os.environ.get('APP_NAME', ''), 'dev': ALLOW_DEV, 'guests': GUESTS}
 
 
 @app.get('/health')
@@ -408,6 +414,8 @@ def award(room, m):
                 if bw % BOT_CHEST_EVERY == 0:
                     draw_reward(con, s['uid'], m.players[i].god, f"{bw}-та перемога над комп'ютером")
         return
+    if all(is_guest(s['uid']) for s in room.seats):
+        return                     # гість проти гостя: без скринь і сяйливих карт (захист від гри самому з собою у двох вкладках)
     with db() as con:
         for i in range(2):
             uid, god = room.seats[i]['uid'], m.players[i].god
@@ -588,6 +596,58 @@ def verify_init(init_data):
         return 'tg' + str(u['id']), name.strip() or 'Гравець'
     except Exception:
         return None
+
+
+# ------------------------------------------------------------------ гості (браузер без Telegram)
+GUEST_TOK = re.compile(r'^([A-Za-z0-9_-]{22})\.([0-9a-f]{32})$')
+GUEST_NEW = {}           # ip -> [час видачі токенів за останню годину]
+
+
+def is_guest(uid):
+    return isinstance(uid, str) and uid.startswith('gw')
+
+
+def guest_sig(rnd):
+    return hmac.new(GUEST_KEY, rnd.encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def guest_token():
+    rnd = secrets.token_urlsafe(16)[:22]
+    return rnd + '.' + guest_sig(rnd)
+
+
+def guest_name(name, uid):
+    """Ім'я гостя: без керівних символів і зайвих пробілів, до 20 символів."""
+    name = re.sub(r'[\x00-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2060-\u206f]', '', str(name or ''))
+    name = re.sub(r'\s+', ' ', name).strip()[:20].strip()
+    return name or 'Guest-' + uid[-4:].upper()
+
+
+def verify_guest(tok, name):
+    """Повертає (uid, ім'я) для підписаного токена гостя або None."""
+    if not GUESTS or not isinstance(tok, str):
+        return None
+    mt = GUEST_TOK.match(tok)
+    if not mt or not hmac.compare_digest(guest_sig(mt.group(1)), mt.group(2)):
+        return None
+    uid = 'gw' + hashlib.sha256(tok.encode()).hexdigest()[:24]
+    return uid, guest_name(name, uid)
+
+
+@app.post('/guest')
+async def guest_new(request: Request):
+    """Видати новий токен гостя (ліміт на IP)."""
+    if not GUESTS:
+        return JSONResponse({'error': 'off'}, status_code=403)
+    ip = request.headers.get('cf-connecting-ip') or (request.client.host if request.client else '?')
+    now = time.time()
+    for k in [k for k, v in GUEST_NEW.items() if not v or now - v[-1] > 3600]:
+        GUEST_NEW.pop(k, None)
+    recent = [t for t in GUEST_NEW.get(ip, []) if now - t < 3600]
+    if len(recent) >= GUEST_PER_HOUR:
+        return JSONResponse({'error': 'limit'}, status_code=429)
+    GUEST_NEW[ip] = recent + [now]
+    return {'token': guest_token()}
 
 
 # ------------------------------------------------------------------ кімнати
@@ -1039,19 +1099,21 @@ async def ws_endpoint(ws: WebSocket):
     who = verify_init(q.get('init', ''))
     if who is None and ALLOW_DEV and q.get('dev'):
         who = ('dev_' + q['dev'], q['dev'])
+    if who is None and q.get('guest'):
+        who = verify_guest(q.get('guest'), q.get('name', ''))
     if who is None:
-        await send(ws, {'t': 'fatal', 'msg': I18R.tr_msg(L, 'Відкрийте гру через бота в Telegram.')})
+        await send(ws, {'t': 'fatal', 'auth': 1, 'msg': I18R.tr_msg(L, 'Відкрийте гру через бота в Telegram.')})
         await ws.close()
         return
     uid, name = who
-    if seen(uid, name) and q.get('ref'):
+    if seen(uid, name) and q.get('ref') and not is_guest(uid):
         note_referral(uid, q.get('ref'))
     code = (q.get('room') or '').strip().upper()
     async with LOCK:
         if code and code in ROOMS:
             room = ROOMS[code]
         elif code and code not in ROOMS:
-            await send(ws, {'t': 'fatal', 'msg': I18R.tr_msg(L, f'Кімнату {code} не знайдено. Створіть нову.')})
+            await send(ws, {'t': 'fatal', 'noroom': 1, 'msg': I18R.tr_msg(L, f'Кімнату {code} не знайдено. Створіть нову.')})
             await ws.close()
             return
         else:
