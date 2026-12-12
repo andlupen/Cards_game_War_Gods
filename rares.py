@@ -700,7 +700,7 @@ rc('Каліксар', 'З', 'Найманий мечник', 'creature', 4, 3, 
 rc('Каліксар', 'З', 'Розписка', 'spell', 2,
    text='Дайте Борг 1 усім ворожим істотам з Атакою 3 або менше.',
    spell=lambda g, p: [g.add_debt(p, e, 1) for e in list(enemies(g, p)) if e.atk(g) <= 3],
-   can=lambda g, p: sum(1 for e in enemies(g, p) if e.atk(g) <= 3) >= 2)
+   can=lambda g, p: any(e.atk(g) <= 3 for e in enemies(g, p)))
 rc('Каліксар', 'Р', 'Казначей угод', 'creature', 4, 3, 5, [],
    'Наприкінці вашого ходу: дайте Борг 1 найслабшій ворожій істоті.', 'Людина', eot=_weakest_debt)
 rc('Каліксар', 'Р', 'Аукціоніст', 'creature', 5, 4, 4, [],

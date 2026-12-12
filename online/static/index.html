@@ -175,9 +175,11 @@ h2{color:var(--gold);font-size:16px;margin:10px 0 6px}
 .tools button{position:relative}.ndot{position:absolute;top:4px;right:10px;width:9px;height:9px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 2px #0008}
 /* сяйливі карти (лише вигляд): золотий перелив по рамці й відблиск, що пробігає */
 .mn.foil{border-color:transparent;box-shadow:0 0 0 1px #3a2a08,0 0 12px #f5cf6acc,0 4px 10px #000c}
-.mn.foil::before{content:"";position:absolute;inset:-3px;border-radius:10px;padding:3px;pointer-events:none;background:linear-gradient(135deg,#7a5a1c,#f7e08a 25%,#a8781f 45%,#fff3b8 60%,#8c6420 80%,#f2d375);
+.mn.foil::before{content:"";position:absolute;inset:-3px;border-radius:inherit;padding:3px;pointer-events:none;background:linear-gradient(135deg,#7a5a1c,#f7e08a 25%,#a8781f 45%,#fff3b8 60%,#8c6420 80%,#f2d375);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .mn.foil::after,.hc.foil::after,.foilc::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#fffadc80 47%,#ffffffc0 50%,transparent 66%);background-size:260% 100%;mix-blend-mode:overlay;animation:foilsw 3.6s ease-in-out infinite}
+.mn.foil.can{border-color:#8fcf9c;box-shadow:0 0 0 1px #2f5a3a,0 0 7px #6fb88370,0 0 12px #f5cf6a99}
+.mn.foil.can::before{display:none}
 @keyframes foilsw{0%{background-position:130% 0}60%,100%{background-position:-130% 0}}
 .hc.foil img{outline:3px solid #f2d375;outline-offset:-1px;box-shadow:0 0 14px #f5cf6acc}
 .hc.foil::after{border-radius:6px}
