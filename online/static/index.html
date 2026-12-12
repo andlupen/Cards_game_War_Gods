@@ -1615,27 +1615,40 @@ function diceOutcome(t, r) {
     const por = el.closest('.por'); if (por) return {kind: 'hero', seat: +por.id.replace('por', '')};
     return null;
   }
+  // прибрати все, що лишилось від перетягування (привид карти, стрілку, підсвітки) — без розіграшу
+  function abort() {
+    const s = st; st = null;
+    document.querySelectorAll('.dragghost').forEach(g => g.remove());
+    document.querySelectorAll('#hand .hc.dragging').forEach(h => h.classList.remove('dragging'));
+    const gm = $('game'); if (gm) gm.classList.remove('dropzone');
+    const mk = $('insmark'); if (mk) mk.style.display = 'none';
+    if (s && s.active && s.kind !== 'card') { $('arrow').classList.remove('on'); cancelTarget(); }
+  }
+  window.dragAbort = abort;
   document.addEventListener('pointerdown', e => {
+    if (st && st.pid !== e.pointerId) { abort(); return; }    // другий палець або загублений pointerup — скидаємо, а не плодимо привидів
+    if (st) abort();
     if (!S || S.phase !== 'play' || !myTurn() || $('ov').classList.contains('on')) return;
     const hc = e.target.closest && e.target.closest('#hand .hc');
     const mn = e.target.closest && e.target.closest('#myboard .mn');
     const por = e.target.closest && e.target.closest('#por' + S.me.seat);
     if (hc && hc.classList.contains('ok')) {
       const i = +hc.dataset.i, echo = hc.dataset.echo === '1';
-      st = {kind: 'card', x0: e.clientX, y0: e.clientY, el: hc, i, echo};
+      st = {kind: 'card', pid: e.pointerId, x0: e.clientX, y0: e.clientY, el: hc, i, echo};
     } else if (mn) {
       const m = findMinion(S, +mn.dataset.uid);
-      if (m && m.can_attack && m.targets.length) st = {kind: 'attack', x0: e.clientX, y0: e.clientY, el: mn, uid: m.uid, m};
-    } else if (por && S.me.hero_can_attack) st = {kind: 'hero', x0: e.clientX, y0: e.clientY, el: por};
+      if (m && m.can_attack && m.targets.length) st = {kind: 'attack', pid: e.pointerId, x0: e.clientX, y0: e.clientY, el: mn, uid: m.uid, m};
+    } else if (por && S.me.hero_can_attack) st = {kind: 'hero', pid: e.pointerId, x0: e.clientX, y0: e.clientY, el: por};
   });
   document.addEventListener('pointermove', e => {
-    if (!st) return;
+    if (!st || e.pointerId !== st.pid) return;
     const dx = e.clientX - st.x0, dy = e.clientY - st.y0;
     if (!st.active) {
       if (st.kind === 'card') { if (!(dy < -14 && Math.abs(dy) > Math.abs(dx) * 1.1)) { if (Math.abs(dx) > 14) st = null; return; } }
       else if (Math.hypot(dx, dy) < 14) return;
       st.active = true; window.__dragDone = Date.now() + 1e9;
       if (st.kind === 'card') {
+        document.querySelectorAll('.dragghost').forEach(x => x.remove());
         const g = document.createElement('div'); g.className = 'dragghost'; g.innerHTML = st.el.querySelector('img').outerHTML;
         document.body.appendChild(g); st.ghost = g; st.el.classList.add('dragging'); $('game').classList.add('dropzone'); haptic('light');
         const cc = (st.echo ? S.me.echo : S.me.hand)[st.i]; st.isCreature = !!cc && cc.type === 'creature';
@@ -1653,7 +1666,7 @@ function diceOutcome(t, r) {
     } else arrowTo(e.clientX, e.clientY);
   }, {passive: true});
   function end(e) {
-    if (!st) return; const s = st; st = null;
+    if (!st || e.pointerId !== st.pid) return; const s = st; st = null;
     if (!s.active) return;
     window.__dragDone = Date.now();
     if (s.kind === 'card') {
@@ -1666,6 +1679,9 @@ function diceOutcome(t, r) {
     }
   }
   document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+  // застосунок згорнули / перемкнули — pointerup може не прийти
+  document.addEventListener('visibilitychange', () => { if (document.hidden) abort(); });
+  window.addEventListener('blur', () => abort());
 })();
 // після перетягування браузер ще надсилає click — гасимо його
 document.addEventListener('click', e => {
