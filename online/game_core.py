@@ -202,7 +202,8 @@ def deck_cards(packs):
 class Match:
     """Одна партія двох живих гравців. seat 0 і 1."""
 
-    def __init__(self, names, gods, decks, seed=None, classic=(False, False), hp_bonus=0):
+    def __init__(self, names, gods, decks, seed=None, classic=(False, False), hp_bonus=0, foils=(frozenset(), frozenset())):
+        self.foils = [set(foils[0] or ()), set(foils[1] or ())]   # сяйливі карти кожного гравця: лише вигляд, на гру не впливають
         import variants as V           # класичні значення Броні для окремих гравців (див. variants.py)
         self.rng = random.Random(seed)
         ps = []
@@ -375,6 +376,8 @@ class Match:
                   'Зрадницький поцілунок': lambda g, p, m: m.atk(g) <= 1,
                   'Отруєний кубок': lambda g, p, m: m.debt > 0,
                   'Стягувач боргів': lambda g, p, m: m.debt > 0,
+                  'Аукціоніст': lambda g, p, m: m.atk(g) <= 3,
+                  'Боргова яма': lambda g, p, m: m.debt >= 2,
                   }
 
     def playable(self, p, c):
@@ -684,7 +687,9 @@ class Match:
                      'fresh': m.fresh,
                      'targets': [self._tref(t) for t in self.order_targets(m.owner, m)] if ok else []}
         can = mine and g.active is m.owner and self.phase == 'play' and m.can_attack() and m.atk(g) > 0
+        fo = self.foils[(m.orig or m.owner).seat] if hasattr(self, 'foils') else ()
         return {'uid': m.uid, 'id': m.card.get('id') or ('Т:' + m.card['name']), 'classic': bool(m.card.get('classic')), 'name': m.name,
+                'foil': (not m.token) and m.card.get('id') in fo,
                 'atk': m.atk(g), 'hp': m.hp, 'maxhp': m.maxhp, 'base_atk': m.card['atk'], 'base_hp': m.card['hp'],
                 'dmg': m.dmg, 'token': m.token, 'status': st, 'kw': kw, 'can_attack': can, 'order': order,
                 'rushing': bool(can and m.exhausted and not m.has('Ривок')),
@@ -707,7 +712,7 @@ class Match:
         if c['id'] in EMP_ONLY and not (mine_turn and g.spent(p) >= c['emp']):
             kind = None
         return {'i': i, 'id': c['id'], 'name': c['name'], 'type': c['type'], 'cost': g.cost(p, c), 'base_cost': c['cost'],
-                'atk': c.get('atk'), 'hp': c.get('hp'), 'base_hp': BYID[c['id']].get('hp') if c['id'] in BYID else c.get('hp'), 'text': c.get('text', ''), 'echo': echo, 'classic': bool(c.get('classic')),
+                'atk': c.get('atk'), 'hp': c.get('hp'), 'base_hp': BYID[c['id']].get('hp') if c['id'] in BYID else c.get('hp'), 'text': c.get('text', ''), 'echo': echo, 'classic': bool(c.get('classic')), 'foil': c['id'] in self.foils[p.seat] if hasattr(self, 'foils') else False,
                 'playable': bool(mine_turn and self.playable(p, c)), 'target': kind,
                 'emp': bool(c.get('emp')) and mine_turn and g.spent(p) >= c['emp'],
                 'targets': [self._tref(t) for t in self.targets_for_card(p, c)] if kind else []}

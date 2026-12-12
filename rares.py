@@ -675,6 +675,43 @@ rc(NEU, 'Л', 'Знаменосець Союзу', 'creature', 4, 3, 5, ['Охо
    'Охоронець. Клич: усі інші дружні істоти отримують +1/+1.', 'Людина', ref_only=True,
    bc=lambda g, p, m: [g.grow(x, 1) for x in friends(g, p, m)])
 
+# ======================= КАЛІКСАР: звичайні й рідкісні нагороди (2026-12-12) =======================
+def _weakest_debt(g, p, m=None):
+    es = enemies(g, p)
+    if es:
+        g.add_debt(p, min(es, key=lambda e: (e.atk(g), e.hp)), 1)
+
+
+def _rand_enemy_debt(g, p, m=None):
+    es = enemies(g, p)
+    if es:
+        g.add_debt(p, g.rng.choice(es), 1)
+
+
+rc('Каліксар', 'З', 'Дрібний позикодавець', 'creature', 1, 2, 1, [],
+   'Передсмертний хрип: дайте випадковій ворожій істоті Борг 1.', 'Людина', dr=_rand_enemy_debt)
+rc('Каліксар', 'З', 'Охоронець скарбниці', 'creature', 3, 2, 5, ['Охоронець', 'Броня'],
+   'Охоронець. Броня 1.', 'Людина', armor=1)
+rc('Каліксар', 'З', 'Нотаріус гільдії', 'creature', 2, 2, 3, [],
+   'Клич: якщо у суперника є істота з Боргом, візьміть 1 карту.', 'Людина',
+   bc=lambda g, p, m: g.draw(p) if _C._debtors(g, p) else None)
+rc('Каліксар', 'З', 'Найманий мечник', 'creature', 4, 3, 3, ['Наскок'],
+   'Наскок. Клич: покличте Найманця.', 'Людина', bc=summon_n('Найманець', 1))
+rc('Каліксар', 'З', 'Розписка', 'spell', 2,
+   text='Дайте Борг 1 усім ворожим істотам з Атакою 3 або менше.',
+   spell=lambda g, p: [g.add_debt(p, e, 1) for e in list(enemies(g, p)) if e.atk(g) <= 3],
+   can=lambda g, p: sum(1 for e in enemies(g, p) if e.atk(g) <= 3) >= 2)
+rc('Каліксар', 'Р', 'Казначей угод', 'creature', 4, 3, 5, [],
+   'Наприкінці вашого ходу: дайте Борг 1 найслабшій ворожій істоті.', 'Людина', eot=_weakest_debt)
+rc('Каліксар', 'Р', 'Аукціоніст', 'creature', 5, 4, 4, [],
+   'Клич: ворожа істота з Атакою 3 або менше переходить до вас.', 'Людина',
+   bc=lambda g, p, m: g.take_control(biggest_enemy(g, p, lambda x: x.atk(g) <= 3), p))
+rc('Каліксар', 'Р', 'Боргова яма', 'spell', 3,
+   text='Знищте ворожу істоту з Боргом 2 або більше. Візьміть 1 карту.',
+   spell=lambda g, p: (lambda t: (g.destroy(t), g.draw(p)) if t is not None and t.debt >= 2 else None)(
+       biggest_enemy(g, p, lambda x: x.debt >= 2)),
+   can=lambda g, p: any(e.debt >= 2 for e in enemies(g, p)))
+
 _cnt = {}
 for c in R:
     k = PFX[c['god']] + c['rarity']

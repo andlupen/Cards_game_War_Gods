@@ -885,6 +885,33 @@ def t_fire_elementals_draw():
     check('Сильф вітрів: Передбачення 2 (1 карта в руку)', len(a.hand) == hn + 1 and len(a.deck) == dn - 1, f'{len(a.hand)} {len(a.deck)}')
 
 
+def t_kaliksar_rewards():
+    """Каліксар: звичайні й рідкісні нагороди."""
+    import rares as R
+    by = {c['name']: c for c in R.RARES}
+    g, a, b = game(); e = put(g, b, vanilla(3, 3)); m = put(g, a, by['Дрібний позикодавець'])
+    by['Дрібний позикодавець']['dr'](g, a, m)
+    check('Дрібний позикодавець: Борг 1 при смерті', e.debt == 1)
+    g, a, b = game(); hn = len(a.hand); m = put(g, a, by['Нотаріус гільдії']); by['Нотаріус гільдії']['bc'](g, a, m)
+    check('Нотаріус: без боржників — без карти', len(a.hand) == hn)
+    e = put(g, b, vanilla(2, 2)); e.debt = 1; by['Нотаріус гільдії']['bc'](g, a, m)
+    check('Нотаріус: є боржник — +1 карта', len(a.hand) == hn + 1)
+    g, a, b = game(); m = put(g, a, by['Найманий мечник']); by['Найманий мечник']['bc'](g, a, m)
+    check('Найманий мечник: кличе Найманця', len(a.board) == 2 and a.board[1].name == 'Найманець')
+    g, a, b = game(); x, y, z = put(g, b, vanilla(1, 1)), put(g, b, vanilla(3, 3)), put(g, b, vanilla(5, 5))
+    by['Розписка']['spell'](g, a)
+    check('Розписка: Борг 1 істотам з Атакою ≤3', x.debt == 1 and y.debt == 1 and z.debt == 0)
+    g, a, b = game(); w, s_ = put(g, b, vanilla(1, 1)), put(g, b, vanilla(5, 5)); m = put(g, a, by['Казначей угод'])
+    by['Казначей угод']['eot'](g, a, m)
+    check('Казначей угод: Борг найслабшій', w.debt == 1 and s_.debt == 0)
+    g, a, b = game(); lo, hi = put(g, b, vanilla(3, 3)), put(g, b, vanilla(6, 6)); m = put(g, a, by['Аукціоніст'])
+    by['Аукціоніст']['bc'](g, a, m)
+    check('Аукціоніст: забирає істоту з Атакою ≤3', lo.owner is a and hi.owner is b)
+    g, a, b = game(); d1, d2 = put(g, b, vanilla(4, 4)), put(g, b, vanilla(2, 2)); d1.debt = 2; d2.debt = 1; hn = len(a.hand)
+    by['Боргова яма']['spell'](g, a); g.cleanup()
+    check('Боргова яма: знищує з Боргом 2+, +1 карта', d1.dead and not d2.dead and len(a.hand) == hn + 1)
+
+
 for n, f in list(globals().items()):
     if n.startswith('t_') and callable(f):
         run(n, f)

@@ -182,6 +182,7 @@ def _schema(con):
     con.execute('CREATE TABLE IF NOT EXISTS games(ts REAL, room TEXT, p0 TEXT, p1 TEXT, g0 TEXT, g1 TEXT, winner INTEGER, turns INTEGER)')
     con.execute('CREATE TABLE IF NOT EXISTS profile(uid TEXT PRIMARY KEY, wins INTEGER NOT NULL DEFAULT 0, streak INTEGER NOT NULL DEFAULT 0)')
     con.execute('CREATE TABLE IF NOT EXISTS coll(uid TEXT, card TEXT, why TEXT, ts REAL, opened INTEGER NOT NULL DEFAULT 0)')
+    con.execute('CREATE TABLE IF NOT EXISTS foils(uid TEXT, card TEXT, why TEXT, ts REAL, opened INTEGER NOT NULL DEFAULT 0)')   # сяйливі версії карт
     quests.init_db(con)
     con.execute('CREATE TABLE IF NOT EXISTS feedback(id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL, uid TEXT, kind TEXT, text TEXT, ctx TEXT)')
     con.execute('CREATE TABLE IF NOT EXISTS players(uid TEXT PRIMARY KEY, name TEXT, first_seen REAL, last_seen REAL, visits INTEGER NOT NULL DEFAULT 0)')
@@ -370,6 +371,22 @@ def owned(con, uid):
     return {r[0] for r in con.execute('SELECT card FROM coll WHERE uid=? AND card IS NOT NULL', (uid,))}
 
 
+FOIL_EVERY = 10          # сяйлива карта за кожну 10-ту перемогу над людиною (поки безкоштовно, без магазину)
+
+
+def my_foils(con, uid):
+    return {r[0] for r in con.execute('SELECT card FROM foils WHERE uid=?', (uid,))}
+
+
+def draw_foil(con, uid, god, why, rng=random):
+    """Сяйлива версія карти, яку гравець уже має: нагорода його бога / нейтральна або базова карта його бога."""
+    have, fo = owned(con, uid), my_foils(con, uid)
+    pool = [c['id'] for c in G.REWARDS if c['id'] in have and c['god'] in (god, G.NEU) and c['id'] not in fo]
+    pool += [c['id'] for c in G.C.CARDS if c['god'] == god and c['id'] not in fo and c['id'] not in pool]
+    if pool:
+        con.execute('INSERT INTO foils(uid, card, why, ts, opened) VALUES (?,?,?,?,0)', (uid, rng.choice(pool), why, time.time()))
+
+
 def draw_reward(con, uid, god, why, rng=random):
     have = owned(con, uid)
     pool = [c for c in G.REWARDS if c['god'] in (god, G.NEU) and c['id'] not in have and not c.get('ref_only')]      # свого бога або нейтральні; карта за друзів — окремо
@@ -414,6 +431,8 @@ def award(room, m):
                         'ON CONFLICT(uid) DO UPDATE SET wins=excluded.wins, streak=excluded.streak', (uid, wins, streak))
             for why in whys:
                 draw_reward(con, uid, god, why)
+            if m.winner == i and wins % FOIL_EVERY == 0:
+                draw_foil(con, uid, god, f'{wins}-та перемога — сяйлива карта')
 
 
 def profile(uid, lang='uk'):
@@ -423,11 +442,14 @@ def profile(uid, lang='uk'):
             wins, streak, bw = con.execute('SELECT wins, streak, bot_wins FROM profile WHERE uid=?', (uid,)).fetchone() or (0, 0, 0)
             cr = credit(con, uid)
             rows = con.execute('SELECT rowid, card, why, opened FROM coll WHERE uid=? ORDER BY rowid', (uid,)).fetchall()
+            frows = con.execute('SELECT rowid, card, why, opened FROM foils WHERE uid=? ORDER BY rowid', (uid,)).fetchall()
             friends = con.execute('SELECT COUNT(*) FROM referrals WHERE ref_uid=? AND rewarded IN (1,2)', (uid,)).fetchone()[0]
         return {'classic': variants.is_classic(uid), 'friends': friends, 'ref_card': ref_card_id(), 'ref_need': REF_CARD_FRIENDS, 'ref': ref_token(uid), 'wins': wins, 'streak': streak, 'next': CHEST_EVERY - (wins + cr) % CHEST_EVERY,
                 'bot_wins': bw, 'bot_next': BOT_CHEST_EVERY - bw % BOT_CHEST_EVERY,
                 'coll': [r[1] for r in rows if r[1]],
-                'new': [{'id': r[0], 'card': r[1], 'why': I18R.tr_msg(lang, r[2])} for r in rows if not r[3]],
+                'foils': [r[1] for r in frows],
+                'new': [{'id': r[0], 'card': r[1], 'why': I18R.tr_msg(lang, r[2])} for r in rows if not r[3]]
+                       + [{'id': 'f%d' % r[0], 'card': r[1], 'why': I18R.tr_msg(lang, r[2]), 'foil': True} for r in frows if not r[3]],
                 'quests': my_quests(uid, lang), 'decks': my_decks(uid)}
     except Exception as e:
         print('profile error:', type(e).__name__, e, flush=True)
@@ -500,7 +522,9 @@ def quest_end(room, m):
 
 def mark_opened(uid, ids):
     with db() as con:
-        con.executemany('UPDATE coll SET opened=1 WHERE uid=? AND rowid=?', [(uid, int(i)) for i in ids])
+        ids = [str(i) for i in ids][:200]
+        con.executemany('UPDATE coll SET opened=1 WHERE uid=? AND rowid=?', [(uid, int(i)) for i in ids if i.isdigit()])
+        con.executemany('UPDATE foils SET opened=1 WHERE uid=? AND rowid=?', [(uid, int(i[1:])) for i in ids if i[:1] == 'f' and i[1:].isdigit()])
 
 
 def history(uid, limit=40):
@@ -645,12 +669,21 @@ async def push(room):
                 await send(ws, I18R.localize_lobby(lobby_view(room, s['uid'], lang), lang))
 
 
+def seat_foils(room):
+    try:
+        with db() as con:
+            return [my_foils(con, s['uid']) if s['uid'] != BOT_UID else set() for s in room.seats]
+    except Exception as e:
+        print('foils error:', type(e).__name__, e, flush=True)
+        return [set(), set()]
+
+
 def start_match(room):
     names = [s['name'] for s in room.seats]
     gods = [s['deck']['god'] for s in room.seats]
     decks = [s['deck']['cards'] for s in room.seats]
     room.match = G.Match(names, gods, decks, classic=[variants.is_classic(s['uid']) for s in room.seats],
-                         hp_bonus=variants.hp_bonus([s['uid'] for s in room.seats]))
+                         hp_bonus=variants.hp_bonus([s['uid'] for s in room.seats]), foils=seat_foils(room))
     room.rematch = set()
     room.recorded = False
     room.qnew = {}

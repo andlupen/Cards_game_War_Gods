@@ -84,6 +84,7 @@ window.UI = {
  "Скарбниця богів": "Treasury of the Gods",
  "Скриня — за кожну 3-тю перемогу, ще одна — за 3 перемоги поспіль, утішна — за 3 поразки поспіль. Карта випадає того бога, яким ви грали, або нейтральна (її може взяти будь-який бог). ★ — рідкісна, ★★ — легендарна.": "A chest for every 3rd win, another for 3 wins in a row, and a consolation chest for 3 losses in a row. The card comes from the god you played, or a neutral one (any god can take it). ★ — rare, ★★ — legendary.",
  "Скриня!": "Chest!",
+ "Сяйлива карта!": "Shining card!",
  "Торкніться, щоб відкрити": "Tap to open",
  "Наступна скриня": "Next chest",
  "Забрати": "Collect",

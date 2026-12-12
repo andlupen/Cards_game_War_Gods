@@ -1856,6 +1856,38 @@
   "НЛ-03": {
    "name": "Bannerbearer of the Alliance",
    "text": "Guardian. Rally: all other friendly creatures gain +1/+1."
+  },
+  "КЗ-01": {
+   "name": "Petty Moneylender",
+   "text": "Last Breath: give a random enemy creature Debt 1."
+  },
+  "КЗ-02": {
+   "name": "Vault Guard",
+   "text": "Guardian. Armor 1."
+  },
+  "КЗ-03": {
+   "name": "Guild Notary",
+   "text": "Rally: if your opponent has a creature with Debt, draw 1 card."
+  },
+  "КЗ-04": {
+   "name": "Hired Swordsman",
+   "text": "Pounce. Rally: summon a Mercenary."
+  },
+  "КЗ-05": {
+   "name": "IOU",
+   "text": "Give Debt 1 to all enemy creatures with Attack 3 or less."
+  },
+  "КР-01": {
+   "name": "Treasurer of Deals",
+   "text": "At the end of your turn: give the weakest enemy creature Debt 1."
+  },
+  "КР-02": {
+   "name": "The Auctioneer",
+   "text": "Rally: an enemy creature with Attack 3 or less switches to your side."
+  },
+  "КР-03": {
+   "name": "Debtors' Pit",
+   "text": "Destroy an enemy creature with Debt 2 or more. Draw 1 card."
   }
  },
  "gods": {
