@@ -186,6 +186,10 @@ h2{color:var(--gold);font-size:16px;margin:10px 0 6px}
 .hc.foil::after{border-radius:6px}
 .foilc{position:relative;display:block;border-radius:8px;box-shadow:0 0 0 3px #f2d375,0 0 14px #f5cf6acc}
 .foilc img{display:block;width:100%;border-radius:8px}
+.foilt{position:relative;display:block;border-radius:6px}.foilt img{display:block;width:100%}
+.foilt::after,.fgc.foil::after{content:"";position:absolute;inset:0;border-radius:6px;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#fffadc80 47%,#ffffffc0 50%,transparent 66%);background-size:260% 100%;mix-blend-mode:overlay;animation:foilsw 3.6s ease-in-out infinite}
+.foilt::before,.fgc.foil::before{content:"✨";position:absolute;top:6px;right:7px;z-index:2;font-size:19px;line-height:1;pointer-events:none;filter:drop-shadow(0 0 3px #000)}
+.overlay .foilc.fz{display:inline-block;border-radius:12px;box-shadow:0 0 0 3px #f2d375,0 0 26px #f5cf6acc}.overlay .foilc.fz img.big{box-shadow:none}.overlay .foilc.fz::after{border-radius:12px}
 .hc .hpb{position:absolute;bottom:-4px;right:-4px;background:radial-gradient(#7ee07e,#1f8a2e);color:#fff;font-weight:800;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:12px;box-shadow:0 0 0 2px #fff8;z-index:2}
 .hc .cst{position:absolute;top:-4px;left:-4px;background:radial-gradient(#8fc3ff,#2f6fd6);color:#fff;font-weight:800;border-radius:50%;width:22px;height:22px;
   display:flex;align-items:center;justify-content:center;font-size:12px;border:1.5px solid #fff}
@@ -833,11 +837,11 @@ function collection() {
   const fo = new Set((PROF && PROF.foils) || []);
   let h = `<div class="guide"><h2>${t('Скарбниця богів')}</h2><p class="mute">${t('Скриня — за кожну 3-тю перемогу, ще одна — за 3 перемоги поспіль, утішна — за 3 поразки поспіль. Карта випадає того бога, яким ви грали, або нейтральна (її може взяти будь-який бог). ★ — рідкісна, ★★ — легендарна.')}</p><div class="gbody">`;
   // усі сяйливі (і базові карти бога, яких нема серед нагород нижче)
-  if (fo.size) h += `<div class="collgod">✨ ${t('Сяйливі карти')} · ${fo.size}</div><div class="grid cardgrid">` + [...fo].map(id => `<span class="foilc" onclick="zoom('${id}')"><img src="${img(id)}" loading="lazy"></span>`).join('') + '</div>';
+  if (fo.size) h += `<div class="collgod">✨ ${t('Сяйливі карти')} · ${fo.size}</div><div class="grid cardgrid">` + [...fo].map(id => `<span class="foilc" onclick="zoom('${id}',0,0,1)"><img src="${img(id)}" loading="lazy"></span>`).join('') + '</div>';
   GODS.concat(['Нейтральні']).forEach(g => {
     const ids = CAT.rewards[g] || [];
     h += `<div class="collgod">${esc(gn(g))} · ${ids.filter(i => have.has(i)).length}/${ids.length}</div><div class="grid cardgrid">`;
-    ids.forEach(id => h += have.has(id) ? (fo.has(id) ? `<span class="foilc" onclick="zoom('${id}')"><img src="${img(id)}" loading="lazy"></span>` : `<img src="${img(id)}" loading="lazy" onclick="zoom('${id}')">`) : `<img src="${img('BACK')}" class="locked" loading="lazy">`);
+    ids.forEach(id => h += have.has(id) ? (fo.has(id) ? `<span class="foilc" onclick="zoom('${id}',0,0,1)"><img src="${img(id)}" loading="lazy"></span>` : `<img src="${img(id)}" loading="lazy" onclick="zoom('${id}')">`) : `<img src="${img('BACK')}" class="locked" loading="lazy">`);
     h += '</div>';
   });
   ov.innerHTML = h + `</div><button class="ghost close" onclick="closeOv()">${t('Закрити')}</button></div>`;
@@ -921,13 +925,13 @@ function deckBuilder() {
     deck.rewards = deck.rewards.filter(id => mine.includes(id));
     if (mine.length) {
       h += `<h2>${t('3. Нагороди зі Скарбниці')}</h2><div class="mute" style="margin-bottom:6px">${t('Найкращі нагороди вже в колоді. Торкніться карти, щоб прибрати чи додати, затисніть — щоб прочитати. До {a} нагород і {b} (★★), замість кожної відкладається одна карта знамен ({c} вибрано).', {a: DK().other, b: tn(['{n} легендарну', '{n} легендарні', '{n} легендарних'], DK().leg), c: deck.rewards.length})}</div><div class="grid cardgrid">`;
-      mine.forEach(id => h += `<img src="${img(id)}" class="rw ${deck.rewards.includes(id) ? 'on' : ''}" data-id="${id}" onclick="toggleReward('${id}')" loading="lazy">`);
+      mine.forEach(id => { const im = `<img src="${img(id)}" class="rw ${deck.rewards.includes(id) ? 'on' : ''}" data-id="${id}" onclick="toggleReward('${id}')" loading="lazy">`; h += isFo(id) ? `<span class="foilt">${im}</span>` : im; });
       h += '</div>';
     }
     const cards = deck.packs.flatMap(k => CAT.packs[k].cards);
     const need = cards.length + deck.rewards.length - DK().size;
     if (need > 0) h += `<h2>${mine.length ? 4 : 3}. ${t('Відкладіть')} ${tn(['{n} карту', '{n} карти', '{n} карт'], need)}</h2><div class="mute" style="margin-bottom:6px">${t('Торкніться карт, які не братимете ({a}/{b}). Можна не вибирати — тоді навмання.', {a: deck.aside.length, b: need})}</div><div class="grid cardgrid">`;
-    if (need > 0) { cards.forEach((id, i) => h += `<img src="${img(id)}" class="${deck.aside.includes(i) ? 'aside' : ''}" onclick="toggleAside(${i},${need})" loading="lazy">`);
+    if (need > 0) { cards.forEach((id, i) => { const im = `<img src="${img(id)}" class="${deck.aside.includes(i) ? 'aside' : ''}" onclick="toggleAside(${i},${need})" loading="lazy">`; h += isFo(id) && !deck.aside.includes(i) ? `<span class="foilt">${im}</span>` : im; });
     h += '</div>'; }
   }
   return h;
@@ -1368,7 +1372,7 @@ function rewardInfo(id) {
   const rows = Object.keys(HELP).filter(k => txt.includes(k) || (k === 'Найм' && /найм/i.test(txt)))
     .map(k => `<div class="row">${kwIcon(k)}<div><b>${esc(t(k))}</b> — ${HELP[k]}</div></div>`).join('');
   const on = deck.rewards.includes(id);
-  zoom(id, `<button onclick="closeOv();toggleReward('${id}',true)">${on ? t('Прибрати з колоди') : t('Додати в колоду')}</button>`);
+  zoom(id, `<button onclick="closeOv();toggleReward('${id}',true)">${on ? t('Прибрати з колоди') : t('Додати в колоду')}</button>`, undefined, isFo(id));
   if (rows) $('ov').querySelector('.btns').insertAdjacentHTML('beforebegin', `<div class="minfo">${rows}</div>`);
   haptic('medium');
 }
@@ -1388,7 +1392,7 @@ function minionInfo(uid) {
   const btn = (own && m.order && m.order.ok ? `<button onclick="closeOv();startOrder(${uid})">${t('Наказ')}</button>` : '') +
     (own && m.can_attack && m.targets.length ? `<button onclick="closeOv();startAttack(${uid})">${t('Атакувати')}</button>` : '');
   if (m.order) rows += `<div class="row">${kwIcon('Наказ')}<div><b>${t('Наказ')} (${m.order.n})</b> — ${m.order.ok ? t('готовий: торкніться «Наказ».') : m.order.cd > 0 ? t('перезарядка: ще {n}.', {n: tn(['{n} хід', '{n} ходи', '{n} ходів'], m.order.cd)}) : m.order.fresh ? t('з наступного ходу.') : t('недоступний зараз.')} ${HELP['Наказ']}</div></div>`;
-  zoom(m.id, btn, m.classic);
+  zoom(m.id, btn, m.classic, m.foil);
   const ov = $('ov'); ov.querySelector('img.big').classList.add('lp');
   ov.querySelector('.btns').insertAdjacentHTML('beforebegin', `<div class="minfo"><div class="stats">
     <span class="${cmp(m.atk, m.base_atk)}">⚔ ${t('Атака')} ${m.atk}</span><span class="${m.hp < m.maxhp ? 'down' : cmp(m.maxhp, m.base_hp)}">♥ ${t("Здоров'я")} ${m.hp}/${m.maxhp}</span></div>
@@ -1490,9 +1494,10 @@ function floats() {
   }
 }
 // ---- взаємодія
-function zoom(id, btns, cls) {
+const isFo = id => ((PROF && PROF.foils) || []).includes(id);   // сяйлива карта гравця
+function zoom(id, btns, cls, foil) {
   const ov = $('ov'); ov.dataset.kind = 'zoom';
-  ov.innerHTML = `<img class="big" src="${img(id, cls)}"><div class="btns">${btns || ''}<button class="ghost" onclick="closeOv()">${t('Закрити')}</button></div>`;
+  ov.innerHTML = `${foil ? '<span class="foilc fz">' : ''}<img class="big" src="${img(id, cls)}">${foil ? '</span>' : ''}<div class="btns">${btns || ''}<button class="ghost" onclick="closeOv()">${t('Закрити')}</button></div>`;
   ov.classList.add('on'); ov.onclick = e => { if (e.target === ov) closeOv(); };
 }
 function closeOv() { $('ov').classList.remove('on', 'guideov'); $('ov').dataset.kind = ''; }
@@ -1500,7 +1505,7 @@ function clickCard(i, echo) {
   if (sel) cancelTarget();
   const c = (echo ? S.me.echo : S.me.hand)[i];
   const can = c.playable;
-  zoom(c.id, can ? `<button onclick="closeOv();playCard(${i},${echo})">${t('Зіграти')} (${c.cost})</button>` : '', c.classic);
+  zoom(c.id, can ? `<button onclick="closeOv();playCard(${i},${echo})">${t('Зіграти')} (${c.cost})</button>` : '', c.classic, c.foil);
   const rows = cardHelpRows(c.id);
   if (rows) { const ov = $('ov'); ov.querySelector('img.big').classList.add('lp');
     ov.querySelector('.btns').insertAdjacentHTML('beforebegin', `<div class="minfo">${rows}</div>`); }
@@ -1785,13 +1790,13 @@ function foreseeOv() {
   if (foreSel != null && !fs.some(c => c.i === foreSel)) foreSel = null;
   ov.innerHTML = `<div style="max-width:720px;margin:auto;text-align:center"><h2>${t('Передбачення')}</h2>
     <p class="mute">${t('Торкніться карти, щоб прочитати її. Оберіть одну в руку — решта піде під низ колоди.')}</p>
-    <div class="mull fore">${fs.map(c => `<div class="hc ${foreSel === c.i ? 'sel' : ''}" onclick="foreZoom(${c.i})"><img src="${img(c.id, c.classic)}"></div>`).join('')}</div>
+    <div class="mull fore">${fs.map(c => `<div class="hc ${foreSel === c.i ? 'sel' : ''}${isFo(c.id) ? ' foil' : ''}" onclick="foreZoom(${c.i})"><img src="${img(c.id, c.classic)}"></div>`).join('')}</div>
     <div class="btns"><button ${foreSel == null ? 'disabled' : ''} onclick="foreOk()">${t('Підтвердити')}</button></div></div>`;
   ov.classList.add('on'); ov.onclick = null;
 }
 function foreZoom(i) {
   const c = S.me.foresee.find(x => x.i === i); if (!c) return;
-  zoom(c.id, `<button onclick="foreSel=${i};foreseeOv()">${t('Обрати')}</button>`, c.classic);
+  zoom(c.id, `<button onclick="foreSel=${i};foreseeOv()">${t('Обрати')}</button>`, c.classic, isFo(c.id));
   const ov = $('ov'); ov.dataset.kind = 'fzoom'; ov.onclick = null;
   const cl = ov.querySelector('.btns button.ghost'); if (cl) { cl.textContent = t('Назад'); cl.onclick = () => foreseeOv(); }
   const rows = cardHelpRows(c.id);
@@ -1807,7 +1812,7 @@ function renderMull() {
   if (done) h += `<p class="mute" style="text-align:center">${t('Чекаємо на суперника…')}</p>`;
   else h += `<p class="mute" style="text-align:center">${t('Торкніться карт, які хочете замінити. Їх буде перемішано в колоду.')}</p>`;
   if (!done && COACH && !coachDone('mull')) h += `<div class="coachline">💡 ${t('Це твої перші карти. Дорогі карти (велике число в синьому кристалі) на початку ще не зіграти — торкнись їх, щоб замінити на інші. Або просто тисни «Залишити всі».')}</div>`;
-  h += '<div class="mull">' + S.me.hand.map((c, i) => `<div class="hc ${mullSel.has(i) ? 'x' : ''}" onclick="${done ? '' : `tgMull(${i})`}"><img src="${img(c.id, c.classic)}"></div>`).join('') + '</div>';
+  h += '<div class="mull">' + S.me.hand.map((c, i) => `<div class="hc ${mullSel.has(i) ? 'x' : ''}${c.foil ? ' foil' : ''}" onclick="${done ? '' : `tgMull(${i})`}"><img src="${img(c.id, c.classic)}"></div>`).join('') + '</div>';
   $('lobbybody').innerHTML = `<div class="mute" style="text-align:center">${t('{a} ({ag}) проти {b} ({bg})', {a: esc(S.me.name), ag: esc(gn(S.me.god)), b: esc(S.opp.name), bg: esc(gn(S.opp.god))})}</div>` + h;
   $('lobbybar').innerHTML = done ? '' : `<button onclick="doMull()">${mullSel.size ? t('Замінити') + ' ' + mullSel.size : t('Залишити всі')}</button>`;
 }
@@ -1987,7 +1992,7 @@ function forgeInfo(id) {   // довге натискання: велика ка
   const rows = Object.keys(HELP).filter(k => txt.includes(k) || (k === 'Найм' && /найм/i.test(txt)))
     .map(k => `<div class="row">${kwIcon(k)}<div><b>${esc(t(k))}</b> — ${HELP[k]}</div></div>`).join('');
   const n = fgCount(id);
-  zoom(id, `<button onclick="closeOv();fgAdd('${id}',true)">${t('Додати')}</button>${n ? `<button class="ghost" onclick="closeOv();fgRemove('${id}',true)">${t('Прибрати')}</button>` : ''}`);
+  zoom(id, `<button onclick="closeOv();fgAdd('${id}',true)">${t('Додати')}</button>${n ? `<button class="ghost" onclick="closeOv();fgRemove('${id}',true)">${t('Прибрати')}</button>` : ''}`, undefined, isFo(id));
   if (rows) $('ov').querySelector('.btns').insertAdjacentHTML('beforebegin', `<div class="minfo">${rows}</div>`);
   haptic('medium');
 }
@@ -2042,7 +2047,7 @@ function forgeBuilder() {
   if (fg.tab === 'rew') h += `<div class="mute" style="margin-bottom:6px">${t('Нагороди зі Скарбниці: до {a} і {b} (★★). Затисніть карту, щоб прочитати.', {a: DK().other, b: tn(['{n} легендарна', '{n} легендарні', '{n} легендарні'], DK().leg)})}</div>`;
   h += '<div class="grid cardgrid fggrid">';
   ids.forEach(id => { const n = fgCount(id), mxc = fgIsRew(id) ? 1 : fgMax(id), blocked = !!fgCan(id);
-    h += `<div class="fgc ${n ? 'in' : ''} ${blocked && !n ? 'off' : ''}"><img class="fg ${fgIsRew(id) ? 'rw' : ''}" data-id="${id}" src="${img(id)}" loading="lazy" onclick="fgAdd('${id}')"><span class="fgn">${n}/${mxc}</span></div>`; });
+    h += `<div class="fgc ${n ? 'in' : ''} ${blocked && !n ? 'off' : ''}${isFo(id) ? ' foil' : ''}"><img class="fg ${fgIsRew(id) ? 'rw' : ''}" data-id="${id}" src="${img(id)}" loading="lazy" onclick="fgAdd('${id}')"><span class="fgn">${n}/${mxc}</span></div>`; });
   h += ids.length ? '</div>' : '</div><p class="mute">' + t('Тут немає карт такої вартості.') + '</p>';
   return h;
 }
