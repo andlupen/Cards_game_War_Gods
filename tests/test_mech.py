@@ -462,11 +462,11 @@ def t_turret():
     g, p1, p2 = game()
     tw = put(g, p1, T)
     g.end_turn(p1)
-    check('Вежа: без ворожих істот — без помилок', tw.hp == 4 and p2.hp == E.HERO_HP)
+    check('Вежа: без ворожих істот — без помилок', tw.hp == 5 and p2.hp == E.HERO_HP)
     f = put(g, p1, vanilla(1, 3, 'Свій'))
     e1 = put(g, p2, vanilla(1, 3, 'В1')); e2 = put(g, p2, vanilla(1, 3, 'В2'))
     g.end_turn(p1)
-    check('Вежа: рівно 1 пошкодження одній ворожій істоті', sorted([e1.hp, e2.hp]) == [2, 3] and f.hp == 3 and tw.hp == 4,
+    check('Вежа: рівно 1 пошкодження одній ворожій істоті', sorted([e1.hp, e2.hp]) == [2, 3] and f.hp == 3 and tw.hp == 5,
           f'{e1.hp} {e2.hp} {f.hp}')
     g.end_turn(p2)
     check('Вежа: у хід суперника не стріляє', sorted([e1.hp, e2.hp]) == [2, 3])
@@ -619,7 +619,7 @@ def t_absorb():
     m = g.summon(p1, K['Гуль-ненажера'])
     g.absorb(m, t)
     g.cleanup()
-    check("Поглинання: істота отримує Атаку і здоров'я жертви", m.atk(g) == 3 + 2 and m.maxhp == 4 + 4)
+    check("Поглинання: істота отримує Атаку і здоров'я жертви", m.atk(g) == 3 + 2 and m.maxhp == 5 + 4)
     check('Поглинання: жертва гине і йде у Склеп', t.dead and any(c['name'] == 'Жертва' for c in p1.grave))
     # Передсмертний хрип поглиненої спрацьовує
     g, p1, p2 = game()
@@ -677,10 +677,10 @@ def t_pair():
     p1.hand += [dict(K['Гоблін-шкуродер']), dict(K['Гоблін-шкуродер'])]
     safe(lambda: g.play(p1, p1.hand[-1], None))
     first = p1.board[0]
-    check('Пара: сама по собі без бонусу', first.atk(g) == 2 and first.maxhp == 1)
+    check('Пара: сама по собі без бонусу', first.atk(g) == 2 and first.maxhp == 2)
     safe(lambda: g.play(p1, p1.hand[-1], None))
     second = p1.board[1]
-    check('Пара: друга така сама — обидві +1/+1', first.atk(g) == 3 and first.maxhp == 2 and second.atk(g) == 3 and second.maxhp == 2)
+    check('Пара: друга така сама — обидві +1/+1', first.atk(g) == 3 and first.maxhp == 3 and second.atk(g) == 3 and second.maxhp == 3)
     g, p1, p2 = game()
     put(g, p2, dict(K['Гоблін-шкуродер']))
     p1.hand.append(dict(K['Гоблін-шкуродер'])); safe(lambda: g.play(p1, p1.hand[-1], None))
@@ -718,18 +718,19 @@ def t_classic_variant():
 def t_test_hp_bonus():
     """Тест «більше здоров'я»: з hp_bonus=1 у обох гравців істоти мають +1 здоров'я, інші карти й база — без змін."""
     import variants as V
-    check('hp_bonus: Андрій і дружина в списку', V.hp_bonus(['tg8959369026', 'tg1']) == 1 and V.hp_bonus(['tg550714485', 'tg2']) == 1)
+    check('hp_bonus: тест завершено, нікому не діє', V.hp_bonus(['tg8959369026', 'tg550714485']) == 0)
+    check('+1 здоров\'я вписано в карти: Заводний солдат 2/4', GC.BYID['Н2-02']['hp'] == 4 and C.TOKENS['Кістяк']['hp'] == 1)
     check('hp_bonus: чужим гравцям — 0', V.hp_bonus(['tg1', 'tg2']) == 0)
     deck = ['Н2-02', 'С2-09'] * 15
     m = GC.Match(['A', 'B'], ['Аурелія', 'Мортесса'], [list(deck), list(deck)], seed=3, hp_bonus=1)
     for p in m.g.p:
         cr = [c for c in p.deck + p.hand if c['id'] == 'Н2-02']
         check('hp_bonus: істота +1', all(c['hp'] == GC.BYID['Н2-02']['hp'] + 1 for c in cr), str([c['hp'] for c in cr][:3]))
-    check('hp_bonus: базова карта не змінена', GC.BYID['Н2-02']['hp'] == 3)
+    check('hp_bonus: базова карта не змінена', GC.BYID['Н2-02']['hp'] == 4)
     p = m.g.active
     v = m.view(p.seat)['me']['hand']
     cv = [c for c in v if c['id'] == 'Н2-02']
-    check('hp_bonus: у руці видно нове й базове здоров\'я', all(c['hp'] == 4 and c['base_hp'] == 3 for c in cv), str(cv[:1]))
+    check('hp_bonus: у руці видно нове й базове здоров\'я', all(c['hp'] == 5 and c['base_hp'] == 4 for c in cv), str(cv[:1]))
 
 
 def t_trap_hidden():

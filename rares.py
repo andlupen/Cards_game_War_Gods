@@ -722,6 +722,9 @@ for c in R:
 
 ORDER = {'З': 0, 'Р': 1, 'Л': 2}
 R.sort(key=lambda c: (['Аурелія', 'Мортесса', 'Ферон', 'Селестор', 'Каліксар', 'Нейтральні'].index(c['god']), ORDER[c['rarity']], c['id']))
+for c in R:                     # +1 здоров'я істотам, як і в cards.py (HP_PLUS)
+    if c['type'] == 'creature':
+        c['hp'] += _C.HP_PLUS
 RARES = R
 
 if __name__ == '__main__':
