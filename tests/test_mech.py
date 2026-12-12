@@ -913,6 +913,33 @@ def t_kaliksar_rewards():
     check('Боргова яма: знищує з Боргом 2+, +1 карта', d1.dead and not d2.dead and len(a.hand) == hn + 1)
 
 
+def t_give_regen():
+    import rares
+    RR = {c['id']: c for c in rares.RARES}
+    keeper, weaver = RR['АР-15'], RR['МР-14']
+    check('Хранителька: 3 мана, Людина', keeper['cost'] == 3 and keeper['god'] == 'Аурелія')
+    check('Плетільниця: 4 мана, Нежить', weaver['cost'] == 4 and weaver['god'] == 'Мортесса')
+    g, a, b = game()
+    m = put(g, a, vanilla(3, 6))
+    k = put(g, a, keeper)
+    keeper['bc'](g, a, k)
+    check('Хранителька: інша істота отримує Регенерацію 2', m.regen == 2 and k.regen == 0, f'{m.regen} {k.regen}')
+    m.dmg = 3
+    g.end_turn(a)
+    check('Надана Регенерація лікує наприкінці ходу', m.dmg == 1, str(m.dmg))
+    g.silence(m)
+    check('Прокляття знімає надану Регенерацію', m.regen == 0 and m.regen_bonus == 0)
+    g, a, b = game()
+    m1 = put(g, a, vanilla(1, 4)); m2 = put(g, a, vanilla(2, 4))
+    e = put(g, b, vanilla(2, 4))
+    w = put(g, a, weaver)
+    weaver['bc'](g, a, w)
+    check('Плетільниця: усі інші ваші — Регенерація 1', m1.regen == 1 and m2.regen == 1 and w.regen == 0 and e.regen == 0)
+    import rares as _r
+    hed = put(g, a, RR['ФЗ-27'])
+    g.give_regen(hed, 1)
+    check('Надана додається до власної (Їжак 1+1)', hed.regen == 2, str(hed.regen))
+
 for n, f in list(globals().items()):
     if n.startswith('t_') and callable(f):
         run(n, f)

@@ -110,3 +110,5 @@
 КР-01 || Treasurer of Deals || At the end of your turn: give the weakest enemy creature Debt 1.
 КР-02 || The Auctioneer || Rally: an enemy creature with Attack 3 or less switches to your side.
 КР-03 || Debtors' Pit || Destroy an enemy creature with Debt 2 or more. Draw 1 card.
+АР-15 || Keeper of the Springs || Rally: give another friendly creature Regeneration 2.
+МР-14 || Fleshweaver || Rally: all your other creatures gain Regeneration 1.

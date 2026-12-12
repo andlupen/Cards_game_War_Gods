@@ -1888,6 +1888,14 @@
   "КР-03": {
    "name": "Debtors' Pit",
    "text": "Destroy an enemy creature with Debt 2 or more. Draw 1 card."
+  },
+  "АР-15": {
+   "name": "Keeper of the Springs",
+   "text": "Rally: give another friendly creature Regeneration 2."
+  },
+  "МР-14": {
+   "name": "Fleshweaver",
+   "text": "Rally: all your other creatures gain Regeneration 1."
   }
  },
  "gods": {

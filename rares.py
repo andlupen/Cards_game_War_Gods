@@ -712,6 +712,14 @@ rc('Каліксар', 'Р', 'Боргова яма', 'spell', 3,
        biggest_enemy(g, p, lambda x: x.debt >= 2)),
    can=lambda g, p: any(e.debt >= 2 for e in enemies(g, p)))
 
+# 2026-12-12: надана Регенерація — не лише Ферон
+rc('Аурелія', 'Р', 'Хранителька джерел', 'creature', 3, 2, 3, [],
+   'Клич: дайте іншій дружній істоті Регенерацію 2.', 'Людина',
+   bc=lambda g, p, m: g.give_regen(best_friend(g, p, m), 2))
+rc('Мортесса', 'Р', 'Плетільниця плоті', 'creature', 4, 3, 4, [],
+   'Клич: усі інші ваші істоти отримують Регенерацію 1.', 'Нежить',
+   bc=lambda g, p, m: [g.give_regen(x, 1) for x in friends(g, p, m)])
+
 _cnt = {}
 for c in R:
     k = PFX[c['god']] + c['rarity']

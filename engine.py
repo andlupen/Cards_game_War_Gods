@@ -52,6 +52,7 @@ class Minion:
         self.fresh = True      # Наказ: істоту щойно зіграно — у цей хід наказу ще не віддати
         self.order_cd = 0      # Наказ: скільки ходів власника лишилось до перезарядки
         self.orig = None       # справжній власник, якщо істоту забрали (туди ж іде карта після смерті)
+        self.regen_bonus = 0   # Регенерація, надана іншою картою (додається до власної)
 
     @property
     def name(self):
@@ -61,6 +62,10 @@ class Minion:
         if self.silenced:
             return None
         return self.card.get(key)
+
+    @property
+    def regen(self):
+        return 0 if self.silenced else self.card.get('regen', 0) + self.regen_bonus
 
     @property
     def armor(self):
@@ -369,6 +374,7 @@ class Game:
             return
         self.cleanse(m)
         m.armor_bonus = 0
+        m.regen_bonus = 0
         m.debt = 0
         m.silenced = True
         m.shield = False
@@ -392,6 +398,10 @@ class Game:
     def give_shield(self, m):
         if m and not m.dead:
             m.shield = True
+
+    def give_regen(self, m, n):
+        if m and not m.dead:
+            m.regen_bonus += n
 
     def spent(self, p):
         """Скільки мани гравець уже витратив цього ходу (для Посилення)."""
@@ -760,7 +770,7 @@ class Game:
 
     def end_turn(self, p):
         for m in list(p.board):
-            rg = 0 if m.silenced else m.card.get('regen', 0)
+            rg = m.regen
             if rg and m.dmg > 0:
                 self.heal(m, rg)
         for m in list(p.board):

@@ -673,8 +673,8 @@ class Match:
         if not m.silenced:
             if m.card.get('thorns'):
                 kw.append(f"Шипи {m.card['thorns']}")
-            if m.card.get('regen'):
-                kw.append(f"Регенерація {m.card['regen']}")
+            if m.regen:
+                kw.append(f"Регенерація {m.regen}")
             if 'Відродження' in m.kws and not m.reborn:
                 kw.append('Відродження')
             if m.card.get('aura_adj_atk'):
