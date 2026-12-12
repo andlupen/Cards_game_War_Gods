@@ -16,6 +16,8 @@ from engine import Player, Game, GameOver  # noqa: E402
 from cards import PACKS, pack_list, CARDS, TOKENS  # noqa: E402
 
 AS.share(CARDS, rares.RARES, list(TOKENS.values()))
+if os.environ.get('TWEAK'):           # експерименти без правок коду, напр. TWEAK="import engine; engine.DEBT_ATK_MAX=2"
+    exec(os.environ['TWEAK'])
 SMART = os.environ.get('AI', 'smart') == 'smart'
 TURN = AS.smart_turn if SMART else sim.ai_turn
 GODS5 = ['Аурелія', 'Мортесса', 'Ферон', 'Селестор', 'Каліксар']
@@ -126,10 +128,15 @@ def main():
     nc = int(sys.argv[2]) if len(sys.argv) > 2 else 300
     t0 = time.time()
     print(f'ШІ: {"сильний (перебір дій)" if SMART else "простий"}; колода {SIZE}, здоров\'я {GC.E.HERO_HP}, нагород до {GC.DECK["other"]}+{GC.DECK["leg"]}')
-    pool = mp.Pool()
-    gods_report(pool, ng, False, 'A1. БОГИ, лише знамена')
-    gods_report(pool, ng, True, 'A2. БОГИ, повна колекція (10 нагород)')
+    pool = mp.Pool(max(1, (os.cpu_count() or 4) - int(os.environ.get("FREE_CPU", "2"))))   # лишаємо ядра вільними
+    parts = os.environ.get('PARTS', 'A1,A2,B').split(',')   # напр. PARTS=A1 — лише боги без нагород
+    if 'A1' in parts:
+        gods_report(pool, ng, False, 'A1. БОГИ, лише знамена')
+    if 'A2' in parts:
+        gods_report(pool, ng, True, 'A2. БОГИ, повна колекція (10 нагород)')
     t1 = time.time()
+    if 'B' not in parts:
+        pool.close(); print(f'\nУсього {time.time()-t0:.0f} с'); return
     cards = list(rares.RARES)
     jobs = [(c['id'], s, u) for c in cards for s in range(nc) for u in (0, 1)]
     res = defaultdict(lambda: [0, 0]); cerr = Counter()

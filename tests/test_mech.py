@@ -352,7 +352,7 @@ def t_powers():
 def t_match_api():
     m = GC.Match(['A', 'B'], ['Мортесса', 'Ферон'], [GC.deck_cards(['М1', 'М2'])[:30], GC.deck_cards(['Ф1', 'Ф2'])[:30]], seed=7)
     first = m.P(m.first); second = m.P(1 - m.first)
-    check('Старт: перший 3 карти, другий 5 + Іскра', len(first.hand) == 3 and len(second.hand) == 5 and second.iskra and not first.iskra)
+    check('Старт: перший 3 карти, другий 4 + Іскра', len(first.hand) == 3 and len(second.hand) == 4 and second.iskra and not first.iskra)
     m.mulligan(m.first, [0, 1]); m.mulligan(1 - m.first, [])
     check('Перездача: розмір руки зберігся; після добору 4', len(first.hand) == 4)
     try:
@@ -478,7 +478,7 @@ def t_kaliksar():
     K = {c['name']: c for c in list(C.CARDS) + list(rares.RARES) if c['god'] == 'Каліксар'}
     # Борг 3 у свій хід — одразу переходить, втомлена
     g, p1, p2 = game()
-    e = put(g, p2, vanilla(3, 3, 'Боржник'))
+    e = put(g, p2, vanilla(2, 3, 'Боржник'))
     g.add_debt(p1, e, 2)
     check('Борг: 2 мітки — ще у власника', e.owner is p2 and e.debt == 2)
     g.add_debt(p1, e, 1)
@@ -495,7 +495,7 @@ def t_kaliksar():
     check('Борг у хід суперника: поки що не переходить', e.owner is p2)
     g.active = p1; safe(lambda: g.start_turn(p1))
     check('Борг: переходить на початку ходу кредитора', e.owner is p1)
-    # сильна істота (Атака 4+) — потрібно 4 мітки; Атака 3 — як і раніше 3
+    # сильніша істота (Атака 3+) — потрібно 4 мітки; Атака 2 — 3
     g, p1, p2 = game()
     big = put(g, p2, vanilla(4, 4, 'Сильний'))
     g.add_debt(p1, big, 3)
@@ -505,7 +505,10 @@ def t_kaliksar():
     g, p1, p2 = game()
     mid = put(g, p2, vanilla(3, 5, 'Середній'))
     g.add_debt(p1, mid, 3)
-    check('Борг: істота з Атакою 3 переходить на 3 мітках', mid.owner is p1)
+    check('Борг: істота з Атакою 3 на 3 мітках ще у власника', mid.owner is p2 and g.debt_need(mid) == 4)
+    low = put(g, p2, vanilla(2, 5, 'Слабкий'))
+    g.add_debt(p1, low, 3)
+    check('Борг: істота з Атакою 2 переходить на 3 мітках', low.owner is p1)
     # Найм: готова атакувати, повертається наприкінці ходу
     g, p1, p2 = game()
     e = put(g, p2, vanilla(2, 4, 'Найм'))

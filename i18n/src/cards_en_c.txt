@@ -106,7 +106,7 @@
 КЗ-02 || Vault Guard || Guardian. Armor 1.
 КЗ-03 || Guild Notary || Rally: if your opponent has a creature with Debt, draw 1 card.
 КЗ-04 || Hired Swordsman || Pounce. Rally: summon a Mercenary.
-КЗ-05 || IOU || Give Debt 1 to all enemy creatures with Attack 3 or less.
+КЗ-05 || IOU || Give Debt 1 to all enemy creatures with Attack 3 or less. Draw 1 card.
 КР-01 || Treasurer of Deals || At the end of your turn: give the weakest enemy creature Debt 1.
 КР-02 || The Auctioneer || Rally: an enemy creature with Attack 3 or less switches to your side.
 КР-03 || Debtors' Pit || Destroy an enemy creature with Debt 2 or more. Draw 1 card.

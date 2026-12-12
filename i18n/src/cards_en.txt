@@ -7,7 +7,7 @@
 А1-07 || Archangel of the First Ray || Guardian. Rally: all your other creatures gain Shield.
 А1-08 || Blessing of Solmar || Give a friendly creature Shield. Draw 1 card.
 А1-09 || Wall of Radiance || Summon two Sentinels. Heal 3 to your god.
-А1-10 || Verdict of Dawn || Destroy an enemy creature with Attack 5 or more.
+А1-10 || Verdict of Dawn || Destroy an enemy creature with Attack 4 or more.
 А1-11 || Mace of the Sworn || After your god attacks: Heal 2 to your god.
 А2-01 || Zealous Neophyte || Shield
 А2-02 || Priestess of the Sacred Fire || Whenever your god restores health, deal 1 damage to the enemy god.
@@ -16,7 +16,7 @@
 А2-05 || Knight of the Burning Circle || Shield. Vampirism.
 А2-06 || High Priestess of Solmar || At the end of your turn: Heal 2 to your god and all your creatures.
 А2-07 || Seraph of Retribution || Dash. Vampirism.
-А2-08 || Punishing Ray || Deal 2 damage to any target. Heal 2 to your god.
+А2-08 || Punishing Ray || Deal 3 damage to any target. Heal 2 to your god.
 А2-09 || Morning Litany || Heal 4 to your god. Draw 2 cards.
 А2-10 || Noon Flare || Deal 2 damage to all enemy creatures. Heal 4 to your god.
 А2-11 || Sword of the Solstice || Vampirism.
@@ -45,10 +45,10 @@
 М2-01 || Blackdew Spider || Lethal
 М2-02 || Night Bloodsucker || Vampirism
 М2-03 || Witch of the Crimson Book || Rally: your god takes 2 damage. Draw 2 cards.
-М2-04 || Deadmarsh Viper || Lethal. Pounce.
+М2-04 || Deadmarsh Viper || Lethal.
 М2-05 || Hungry Count || Vampirism. Absorb: destroy a friendly creature — this gains its Attack and health.
 М2-06 || Crimson Prince || Vampirism. Rally: deal 2 damage to all other creatures.
-М2-07 || Blood Pact || Your god takes 4 damage. Gain 2 mana this turn.
+М2-07 || Blood Pact || Your god takes 5 damage. Gain 2 mana this turn.
 М2-08 || Viper's Tear || A friendly creature gains Lethal and +1 Attack until end of turn.
 М2-09 || Lullaby of Mortessa || Destroy a creature.
 М2-10 || Vampire's Kiss || Deal 3 damage to any target. Heal 3 to your god.
@@ -256,5 +256,5 @@
 АЗ-15 || Battering-Ram Knight || Overkill
 АЗ-16 || Radiant Rider || Pounce. Overkill.
 АЗ-17 || Confessor of Dawn || Rally: Heal 2 to your god. Empower 3: also give another friendly creature Shield.
-АЗ-18 || Penance || Transform an enemy creature into a Sentinel (0/2, Guardian).
+АЗ-18 || Penance || Transform an enemy creature into a Sentinel (1/3, Guardian).
 АЗ-19 || Angel Breaker || Overkill. Empower 3: gains Shield.

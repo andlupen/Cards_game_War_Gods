@@ -3,6 +3,8 @@
 На кожному кроці ходу пробує кожну доступну дію (зіграти карту, атакувати конкретну ціль, сила бога, кінець ходу)
 на копії гри, дограє хід простим ШІ (sim.py), оцінює позицію й виконує найкращу дію."""
 import copy
+import os
+import random
 import sim
 from engine import Minion, GameOver
 from cards import friends, enemies
@@ -101,7 +103,28 @@ def apply(g, p, a):
     g.cleanup() if hasattr(g, 'cleanup') else None
 
 
-def score_action(g, p, a):
+DEPTH = int(os.environ.get('DEPTH', '3'))   # скільки ходів ПІСЛЯ поточного дограти (суперник, ми, суперник)
+TOPK = int(os.environ.get('TOPK', '4'))     # скільки найкращих дій перевіряти глибоко
+ROLLS = int(os.environ.get('ROLLS', '2'))   # скільки варіантів майбутнього (добори, кубики) усереднювати
+WDEEP = float(os.environ.get('WDEEP', '0.65'))
+
+
+def rollout(g2, p2, depth):
+    """Дограти ще depth ходів простим ШІ (суперник, ми, ...), не виходячи за межі гри."""
+    try:
+        who = p2.opp
+        for _ in range(depth):
+            if g2.winner:
+                break
+            sim.ai_turn(g2, who)
+            who = who.opp
+    except GameOver:
+        pass
+    except Exception:
+        pass
+
+
+def after_action(g, p, a):
     g2 = clone(g)
     p2 = g2.p[g.p.index(p)]
     try:
@@ -109,13 +132,37 @@ def score_action(g, p, a):
             g2.end_turn(p2)
         else:
             if apply(g2, p2, a) == 'noop':
-                return -1e9
+                return None, None
             finish_turn(g2, p2)
     except GameOver:
         pass
     except Exception:
+        return None, None
+    return g2, p2
+
+
+def score_action(g, p, a):
+    g2, p2 = after_action(g, p, a)
+    if g2 is None:
         return -1e9
     return evaluate(g2, p2)
+
+
+def deep_score(g, p, a, base):
+    """Оцінка дії з поглядом на DEPTH ходів уперед: дограємо поточний хід, потім ходи по черзі простим ШІ."""
+    if base <= -1e8 or base >= 1e6 or DEPTH <= 0:
+        return base
+    tot = 0.0
+    for r in range(ROLLS):
+        g2, p2 = after_action(g, p, a)
+        if g2 is None:
+            return -1e9
+        if not g2.winner:
+            g2.rng = random.Random(g.rng.random())
+            rollout(g2, p2, DEPTH)
+        # дисконтований підсумок: позиція після нашого ходу + позиція через DEPTH ходів
+        tot += (1 - WDEEP) * base + WDEEP * evaluate(g2, p2)
+    return tot / ROLLS
 
 
 def smart_turn(g, p):
@@ -127,7 +174,10 @@ def smart_turn(g, p):
         acts = actions(g, p)
         if len(acts) == 1:
             break
-        best = max(acts, key=lambda a: score_action(g, p, a))
+        sc = [(score_action(g, p, a), k) for k, a in enumerate(acts)]
+        sc.sort(reverse=True)
+        top = [(deep_score(g, p, acts[k], v), -k) for v, k in sc[:TOPK]]
+        best = acts[-max(top)[1]]
         if best[0] == 'end':
             break
         if apply(g, p, best) == 'noop':

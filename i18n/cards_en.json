@@ -39,7 +39,7 @@
   },
   "А1-10": {
    "name": "Verdict of Dawn",
-   "text": "Destroy an enemy creature with Attack 5 or more."
+   "text": "Destroy an enemy creature with Attack 4 or more."
   },
   "А1-11": {
    "name": "Mace of the Sworn",
@@ -75,7 +75,7 @@
   },
   "А2-08": {
    "name": "Punishing Ray",
-   "text": "Deal 2 damage to any target. Heal 2 to your god."
+   "text": "Deal 3 damage to any target. Heal 2 to your god."
   },
   "А2-09": {
    "name": "Morning Litany",
@@ -191,7 +191,7 @@
   },
   "М2-04": {
    "name": "Deadmarsh Viper",
-   "text": "Lethal. Pounce."
+   "text": "Lethal."
   },
   "М2-05": {
    "name": "Hungry Count",
@@ -203,7 +203,7 @@
   },
   "М2-07": {
    "name": "Blood Pact",
-   "text": "Your god takes 4 damage. Gain 2 mana this turn."
+   "text": "Your god takes 5 damage. Gain 2 mana this turn."
   },
   "М2-08": {
    "name": "Viper's Tear",
@@ -1035,7 +1035,7 @@
   },
   "АЗ-18": {
    "name": "Penance",
-   "text": "Transform an enemy creature into a Sentinel (0/2, Guardian)."
+   "text": "Transform an enemy creature into a Sentinel (1/3, Guardian)."
   },
   "АЗ-19": {
    "name": "Angel Breaker",
@@ -1875,7 +1875,7 @@
   },
   "КЗ-05": {
    "name": "IOU",
-   "text": "Give Debt 1 to all enemy creatures with Attack 3 or less."
+   "text": "Give Debt 1 to all enemy creatures with Attack 3 or less. Draw 1 card."
   },
   "КР-01": {
    "name": "Treasurer of Deals",
@@ -1904,7 +1904,7 @@
    "title": "Lady of Dawn",
    "domain": "Light / Protection",
    "power": "Dawn Sentinel",
-   "power_text": "Summon a 0/2 Sentinel token with Guardian."
+   "power_text": "Summon a 1/3 Sentinel token with Guardian."
   },
   "Мортесса": {
    "name": "Mortessa",
@@ -2062,8 +2062,8 @@
   "god_power": "Divine power · once per turn",
   "mana": "MANA",
   "health": "HEALTH",
-  "debt_note": "Debt: 3 marks (Attack 4+: 4) — it is yours.",
-  "debt_short": "Debt: at 3 marks (Attack 4+: 4) the creature is yours."
+  "debt_note": "Debt: 3 marks (Attack 3+: 4) — it is yours.",
+  "debt_short": "Debt: at 3 marks (Attack 3+: 4) the creature is yours."
  },
  "remind": {
   "Наказ": "Command N: once per N turns, attack stays",
@@ -2087,7 +2087,7 @@
   "Склеп": "Crypt: your discard pile and the dead",
   "Пожертв": "Sacrifice: destroy your own creature",
   "Міцність": "Durability: uses left",
-  "Борг": "Debt: 3 marks — yours (Attack 4+: 4)",
+  "Борг": "Debt: 3 marks — yours (Attack 3+: 4)",
   "найм": "Hire: serves you until end of turn",
   "Найм": "Hire: serves you until end of turn"
  },
@@ -2096,7 +2096,7 @@
   "Сусідство": "Adjacency — affects the creatures directly to the left and right.",
   "Поглин": "Absorb — pick your creature: it dies and this one gains its Attack and health.",
   "Пара:": "Pair — the same creature is already on board: both gain +1/+1 permanently.",
-  "Борг": "Debt — marks on an enemy creature; at 3 marks (Attack 4+: at 4) it comes over to you.",
+  "Борг": "Debt — marks on an enemy creature; at 3 marks (Attack 3+: at 4) it comes over to you.",
   "найм": "Hire — an enemy creature serves you until end of turn and can attack at once.",
   "кубик": "Die — roll a D6 and follow the line for the number rolled.",
   "Опік": "Burn X — at the start of its owner's turn the creature takes 1 damage; for X turns.",

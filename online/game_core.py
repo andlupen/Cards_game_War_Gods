@@ -222,7 +222,7 @@ class Match:
         self.phase = 'mulligan'
         self.mull_done = [False, False]
         for k, p in enumerate(order):
-            n = 3 if k == 0 else 5
+            n = 3 if k == 0 else 4
             for _ in range(n):
                 if p.deck:
                     p.hand.append(p.deck.pop())

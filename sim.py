@@ -8,7 +8,7 @@ from engine import Game, Player, Minion, GameOver, BOARD_MAX, TRAP_MAX
 from cards import PACKS, GODS, TOKENS, pack_list, friends, enemies, best_kill, killable, dmg_any, CARDS
 
 
-EXTRA2 = 1
+EXTRA2 = 0
 SKIP1 = False
 YASNA = 'base'
 
