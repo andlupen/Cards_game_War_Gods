@@ -270,6 +270,7 @@ img{-webkit-user-drag:none;-webkit-touch-callout:none}
 .mid button{min-height:36px;min-width:40px;padding:6px 12px!important}
 /* перетягування карти з руки на поле */
 .hand{touch-action:pan-x}
+@media (hover:hover) and (pointer:fine){.hand{scrollbar-width:thin;scrollbar-color:#c9a45a88 transparent}}
 .hc.dragging{opacity:.25}
 .dragghost{position:fixed;z-index:40;pointer-events:none;width:min(34vw,140px);transform:translate(-50%,-62%) rotate(-3deg);transition:filter .12s}
 .dragghost img{width:100%;border-radius:8px;display:block;box-shadow:0 10px 26px #000}
@@ -1408,6 +1409,13 @@ function minionInfo(uid) {
   ['pointerup', 'pointercancel', 'scroll'].forEach(ev => document.addEventListener(ev, stop, true));
   document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.mn, #hand .hc, img.rw, img.fg')) e.preventDefault(); });
 })();
+// Колесо миші над рукою гортає карти вбік (на ПК без тачпада інакше їх не видно)
+document.addEventListener('wheel', e => {
+  const h = e.target.closest && e.target.closest('.hand');
+  if (!h || h.scrollWidth <= h.clientWidth + 1 || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+  h.scrollLeft += e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY;
+  e.preventDefault();
+}, { passive: false });
 function findMinion(st, uid) { if (!st) return null; for (const s of [st.me, st.opp]) for (const m of s.board) if (m.uid === uid) return m; return null; }
 function myTurn() { return S && S.phase === 'play' && S.active === S.you; }
 
