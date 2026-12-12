@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Знамена Богів</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="/static/i18n.js?v=13"></script>
+<script src="/static/i18n.js?v=14"></script>
 <script src="/static/news.js?v=20261212"></script><!-- новини «Що нового»; ?v= — дата останнього запису --><!-- ?v= — як V в i18n.js: міняти разом, інакше телефон візьме старий файл з кешу -->
 <style>
 @font-face{font-family:'Philosopher';src:url('/static/fonts/Philosopher-Regular.woff') format('woff');font-weight:400;font-style:normal;font-display:swap}
@@ -323,6 +323,12 @@ body:has(#ov.on) #coach{display:none}
 .reveal i{display:block;text-align:center;margin-top:3px;font-style:normal;font-size:12px;color:#fff;background:#000a;border-radius:8px;padding:4px 6px}
 .reveal .die{position:absolute;right:-12px;top:-12px;width:46px;height:46px;border-radius:10px;background:linear-gradient(#fff8e6,#e6d3a4);color:#5a1d10;
   font:900 30px/46px var(--f-title);text-align:center;box-shadow:0 2px 10px #000,inset 0 0 0 2px #b8913f;animation:dieroll .6s ease-out}
+.reveal.trap{pointer-events:auto;cursor:pointer}
+.reveal.trap img{box-shadow:0 0 26px #000,0 0 0 3px #e5484d,0 0 20px #e5484daa}
+.reveal.trap b,.reveal.settrap b{color:#ff8a7a;font-size:14px}
+.reveal.settrap{width:min(30vw,120px)}
+.reveal.settrap img{box-shadow:0 0 26px #000,0 0 0 3px #e5484d,0 0 18px #e5484d88}
+.reveal.settrap i,.reveal.settrap b{width:min(70vw,260px);margin-left:50%;transform:translateX(-50%)}
 @keyframes dieroll{0%{transform:rotate(-260deg) scale(.3)}100%{transform:none}}
 .hc.emp img{box-shadow:0 0 0 2px #ffd36a,0 0 14px 3px #ffb52e}
 .atkglow{box-shadow:0 0 0 3px #ff5a3c,0 0 22px 6px #ff3c1eaa!important;transition:box-shadow .2s}
@@ -1525,8 +1531,10 @@ function revealOpp() {
   for (const line of (S.log_raw || S.log).slice(-k)) {      // розбір — за українським оригіналом рядка журналу
     let m = line.match(/^\s*(.+?) грає «(.+?)»/);
     if (m && m[1] === (S.opp.name_raw || S.opp.name)) { revealQ.push({id: cardIdByName(m[2]), cls: S.opp.classic, cap: t('{name} грає', {name: S.opp.name})}); continue; }
+    m = line.match(/^\s*(.+?) ставить пастку/);
+    if (m && m[1] === (S.opp.name_raw || S.opp.name)) { revealQ.push({id: 'BACK', cap: '⚠ ' + t('{name} ставить пастку', {name: S.opp.name}), sub: t('Вона спрацює сама, коли ви виконаєте її умову.'), setTrap: 1}); continue; }
     m = line.match(/⚑ Пастка (.+?): (.+)$/);
-    if (m) { revealQ.push({id: cardIdByName(m[2].trim()), cls: S.opp.classic, cap: t('Спрацювала пастка!'), trap: 1}); continue; }
+    if (m) { revealQ.push({id: cardIdByName(m[2].trim()), cls: S.opp.classic, cap: '⚠ ' + t('Спрацювала пастка!'), sub: t('Торкніться, щоб роздивитися'), trap: 1}); continue; }
     m = line.match(/🎲 (.+?): випало (\d)/);
     if (m) { const id = cardIdByName(m[1]), r = +m[2];
       revealQ.push({id, dice: r, cap: '🎲 ' + t('Випало {n}', {n: r}), sub: diceOutcome(id && CAT.cards[id] ? CAT.cards[id].text : '', r)}); }
@@ -1537,11 +1545,12 @@ function nextReveal() {
   if (revealBusy) return; const r = revealQ.shift(); if (!r) return;
   if (!r.id && !r.dice) return nextReveal();
   revealBusy = true;
-  const d = document.createElement('div'); d.className = 'reveal' + (r.dice ? ' dice' : '');
+  const d = document.createElement('div'); d.className = 'reveal' + (r.dice ? ' dice' : '') + (r.trap ? ' trap' : '') + (r.setTrap ? ' settrap' : '');
+  if (r.trap && r.id) d.onclick = () => zoom(r.id, null, r.cls);     // пастку можна відкрити великою й роздивитися
   d.innerHTML = (r.id ? `<img src="${img(r.id, r.cls)}">` : '') + (r.dice ? `<div class="die">${r.dice}</div>` : '') +
                 `<b>${esc(r.cap)}</b>` + (r.sub ? `<i>${esc(r.sub)}</i>` : '');
   document.body.appendChild(d); sfx('reveal');
-  const ms = r.dice ? 3300 : r.trap ? 1700 : 2700;   // пастка, що спрацювала — 1,7 с; зіграна карта суперника — 2,7 с
+  const ms = r.dice ? 3300 : r.trap ? 3800 : r.setTrap ? 2200 : 2700;   // спрацьована пастка — 3,8 с (і торк — збільшити); поставлена — 2,2 с
   d.style.animationDuration = ms / 1000 + 's';
   setTimeout(() => { d.remove(); revealBusy = false; nextReveal(); }, ms);
 }
