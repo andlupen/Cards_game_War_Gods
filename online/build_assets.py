@@ -70,6 +70,10 @@ def main(argv):
     with ProcessPoolExecutor(6) as ex:
         for lang in langs:
             list(ex.map(one, [(k, lang, force) for k in sel]))
+    if ids:      # арти для поля теж, інакше нові істоти на полі без картинки
+        for k in ids:
+            if os.path.exists(os.path.join(ROOT, 'art', k + '.png')):
+                art(k + '.png')
     if 'uk' not in langs or ids:
         for lang in langs:
             print(lang, len([f for f in os.listdir(card_dir(lang)) if f.endswith('.webp')]))
