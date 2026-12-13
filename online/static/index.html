@@ -511,7 +511,7 @@ const DK = () => (CAT && CAT.deck) || {packs: 2, size: 30, leg: 1, other: 3, hp:
 let PROF = null, chestQ = [], chestDone = [], ADMIN = false, RECON = false, everOpen = false;
 let mullSel = new Set();
 const $ = id => document.getElementById(id);
-const ASSET_V = 16;   // збільшуйте після оновлення картинок — обходить кеш Cloudflare і браузера
+const ASSET_V = 17;   // збільшуйте після оновлення картинок — обходить кеш Cloudflare і браузера
 // cls — класичний варіант карти (variants.py: окремі гравці грають старими значеннями Броні); за замовчуванням — як у мене
 const myClassic = () => !!(S ? S.me.classic : PROF && PROF.classic);
 const img = (id, cls) => `/static/cards/${(cls === undefined ? myClassic() : cls) && CAT && CAT.classic && CAT.classic[id] ? 'classic/' : ''}${LANG === 'uk' ? '' : LANG + '/'}${String(id).replace('GOD:', 'GOD_')}.webp?v=${ASSET_V}`;     // ru/en — у підпапках

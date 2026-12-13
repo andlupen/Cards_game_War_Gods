@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Нова сорочка карти (29.11): чотири боги в чвертях, золотий медальйон, симетрія на 180°."""
+"""Сорочка карти (13.12): п'ять богів у секторах навколо золотого медальйона."""
 import os; os.makedirs(os.path.join(os.path.dirname(os.path.abspath(__file__)), '_tmp'), exist_ok=True)
 import os, math
 from PIL import Image, ImageFilter, ImageEnhance, ImageDraw, ImageChops
@@ -9,33 +9,39 @@ from reportlab.lib.utils import ImageReader
 import i18n
 from design import H, THEME, emblem, outlined_text, corner_orn, rad_grad, rrect, CW, CH
 
-BG = '_tmp/back_bg_v2.jpg'
-GODS = ['Аурелія', 'Ферон', 'Мортесса', 'Селестор']   # верх-ліво, верх-право, низ-право, низ-ліво (по колу)
-TINT = {'Аурелія': (255, 190, 90), 'Мортесса': (110, 160, 235), 'Ферон': (120, 190, 90), 'Селестор': (165, 115, 255)}
-FOC = {'Аурелія': .40, 'Мортесса': .5, 'Ферон': .42, 'Селестор': .47}
+BG = '_tmp/back_bg_v3.jpg'
+GODS = ['Аурелія', 'Ферон', 'Мортесса', 'Каліксар', 'Селестор']   # по колу за годинниковою стрілкою, перший — вгорі
+ANG = {g: 90 - 72 * i for i, g in enumerate(GODS)}   # напрям сектора, градуси (математичні, вгору = 90)
+TINT = {'Каліксар': (230, 150, 60), 'Аурелія': (255, 190, 90), 'Мортесса': (110, 160, 235), 'Ферон': (120, 190, 90), 'Селестор': (165, 115, 255)}
+FOC = {'Каліксар': .5, 'Аурелія': .40, 'Мортесса': .5, 'Ферон': .42, 'Селестор': .47}
 
 
 def _bg():
     if os.path.exists(BG): return BG
     W, Hh = 1500, 2100
     base = Image.new('RGB', (W, Hh), (8, 11, 28))
-    qw, qh = W // 2, Hh // 2
-    pos = [(0, 0), (qw, 0), (qw, qh), (0, qh)]
-    for g, (px, py) in zip(GODS, pos):
+    cxp, cyp = W / 2, Hh / 2
+    for g in GODS:
         im = Image.open(f'art/БОГ-{g}.png').convert('RGB')
         iw, ih = im.size
-        # кадр навколо обличчя
-        cw = int(ih * qw / qh * .62); ch = int(ih * .62)
+        cw = int(ih * .62 * 1.05); ch = int(ih * .62)
         cx = int(iw * FOC[g]); x0 = max(0, min(iw - cw, cx - cw // 2)); y0 = int(ih * .04)
-        im = im.crop((x0, y0, x0 + cw, y0 + ch)).resize((qw + 260, qh + 260), Image.LANCZOS)
+        pw, ph = int(W * .78), int(W * .78 / 1.05)
+        im = im.crop((x0, y0, x0 + cw, y0 + ch)).resize((pw, ph), Image.LANCZOS)
         im = im.filter(ImageFilter.GaussianBlur(3))
         im = ImageEnhance.Color(im).enhance(.8)
         im = Image.blend(im, Image.new('RGB', im.size, TINT[g]), .16)
         im = ImageEnhance.Brightness(im).enhance(.72)
-        m = Image.new('L', im.size, 0); d = ImageDraw.Draw(m)
-        d.rectangle([130, 130, im.size[0] - 130, im.size[1] - 130], fill=255)
-        m = m.filter(ImageFilter.GaussianBlur(90))
-        base.paste(im, (px - 130, py - 130), m)
+        a = math.radians(ANG[g]); dx, dy = math.cos(a), -math.sin(a)
+        px, py = int(cxp + dx * Hh * .30 - pw / 2), int(cyp + dy * Hh * .30 - ph / 2)
+        layer = Image.new('RGB', (W, Hh)); layer.paste(im, (px, py))
+        m = Image.new('L', (W, Hh), 0); d = ImageDraw.Draw(m)
+        far = 3 * Hh
+        pts = [(cxp, cyp)] + [(cxp + math.cos(math.radians(ANG[g] + k)) * far, cyp - math.sin(math.radians(ANG[g] + k)) * far) for k in (-36, -18, 0, 18, 36)]
+        d.polygon(pts, fill=255)
+        pm = Image.new('L', (W, Hh), 0); ImageDraw.Draw(pm).rectangle([px + 40, py + 40, px + pw - 40, py + ph - 40], fill=255)
+        m = ImageChops.multiply(m.filter(ImageFilter.GaussianBlur(28)), pm.filter(ImageFilter.GaussianBlur(50)))
+        base.paste(layer, (0, 0), m)
     # віньєтка + синє тонування
     v = Image.new('L', (W, Hh), 0); d = ImageDraw.Draw(v)
     for i in range(60):
@@ -66,10 +72,15 @@ def draw_back(c, x, y):
     p = c.beginPath(); p.roundRect(x, y, CW, CH, 3 * mm); c.clipPath(p, stroke=0, fill=0)
     c.drawImage(ImageReader(_bg()), x, y, CW, CH)
     c.restoreState()
-    # хрестоподібний поділ на чверті — тонкі золоті промені
+    # п'ять тонких золотих променів між секторами
     cx, cy = x + CW / 2, y + CH / 2
-    c.setStrokeColor(Color(gold.red, gold.green, gold.blue, alpha=.55)); c.setLineWidth(.45)
-    c.line(cx, y + 6 * mm, cx, y + CH - 6 * mm); c.line(x + 6 * mm, cy, x + CW - 6 * mm, cy)
+    c.saveState()
+    p = c.beginPath(); p.roundRect(x + 6 * mm, y + 6 * mm, CW - 12 * mm, CH - 12 * mm, 2 * mm); c.clipPath(p, stroke=0, fill=0)
+    c.setStrokeColor(Color(gold.red, gold.green, gold.blue, alpha=.5)); c.setLineWidth(.45)
+    for g in GODS:
+        a = math.radians(ANG[g] + 36)
+        c.line(cx + math.cos(a) * 19 * mm, cy + math.sin(a) * 19 * mm, cx + math.cos(a) * 80 * mm, cy + math.sin(a) * 80 * mm)
+    c.restoreState()
     # рамки
     c.setStrokeColor(gold); c.setLineWidth(1.2)
     c.roundRect(x + 2.8 * mm, y + 2.8 * mm, CW - 5.6 * mm, CH - 5.6 * mm, 2.4 * mm, stroke=1, fill=0)
@@ -98,9 +109,8 @@ def draw_back(c, x, y):
     rad_grad(c, rrect(c, cx - 1.6 * mm, cy - 1.6 * mm, 3.2 * mm, 3.2 * mm, 1.6 * mm), cx - .4 * mm, cy + .4 * mm, 1.8 * mm,
              ['#fff4c8', '#e8c868', '#8a6a1c'], [0, .5, 1])
     # емблеми богів у своїх чвертях
-    angs = {'Аурелія': 135, 'Ферон': 45, 'Мортесса': -45, 'Селестор': -135}
-    for g, a in angs.items():
-        a = math.radians(a); ex, ey = cx + math.cos(a) * (R + 6.2 * mm), cy + math.sin(a) * (R + 6.2 * mm) * 1.18
+    for g in GODS:
+        a = math.radians(ANG[g]); ex, ey = cx + math.cos(a) * (R + 5.6 * mm), cy + math.sin(a) * (R + 5.6 * mm) * 1.12
         T = THEME[g]; acc = H(T['acc'])
         for i in range(8, 0, -1):
             c.setFillColor(Color(acc.red, acc.green, acc.blue, alpha=.05)); c.circle(ex, ey, 3.4 * mm + i * .45 * mm, stroke=0, fill=1)
