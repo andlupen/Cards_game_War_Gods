@@ -73,7 +73,22 @@ def _ray_star(c, cx, cy, r_long, r_short, n, gold, gold2):
         c.setFillColor(gold if k % 2 == 0 else gold2); c.drawPath(p, stroke=0, fill=1)
 
 
+# Готовий мальований арт сорочки (art/BACK.png) — лише поки на ньому ті самі боги, що й у грі.
+# Додали нового бога — генеруй новий арт і онови BACK_ART_GODS; до того сорочка малюється кодом.
+BACK_ART = 'art/BACK.png'
+BACK_ART_GODS = {'Аурелія', 'Ферон', 'Мортесса', 'Каліксар', 'Селестор'}
+
+
 def draw_back(c, x, y):
+    if os.path.exists(BACK_ART) and set(GODS) == BACK_ART_GODS:
+        c.saveState()
+        p = c.beginPath(); p.roundRect(x, y, CW, CH, 3 * mm); c.clipPath(p, stroke=0, fill=0)
+        im = Image.open(BACK_ART).convert('RGB')
+        iw, ih = im.size; k = min(CW / iw, CH / ih)      # вписати цілком (рамка арту не обрізається)
+        c.setFillColor(Color(*[v / 255 for v in im.getpixel((2, ih // 2))])); c.rect(x, y, CW, CH, stroke=0, fill=1)
+        c.drawImage(ImageReader(im), x + (CW - iw * k) / 2, y + (CH - ih * k) / 2, iw * k, ih * k)
+        c.restoreState()
+        return
     gold, gold2, deep = H('#e8c868'), H('#9c7a26'), H('#2a1d05')
     c.saveState()
     p = c.beginPath(); p.roundRect(x, y, CW, CH, 3 * mm); c.clipPath(p, stroke=0, fill=0)
