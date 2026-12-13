@@ -9,11 +9,18 @@ from reportlab.lib.utils import ImageReader
 import i18n
 from design import H, THEME, emblem, outlined_text, corner_orn, rad_grad, rrect, CW, CH
 
-BG = '_tmp/back_bg_v3.jpg'
-GODS = ['Аурелія', 'Ферон', 'Мортесса', 'Каліксар', 'Селестор']   # по колу за годинниковою стрілкою, перший — вгорі
-ANG = {g: 90 - 72 * i for i, g in enumerate(GODS)}   # напрям сектора, градуси (математичні, вгору = 90)
-TINT = {'Каліксар': (230, 150, 60), 'Аурелія': (255, 190, 90), 'Мортесса': (110, 160, 235), 'Ферон': (120, 190, 90), 'Селестор': (165, 115, 255)}
-FOC = {'Каліксар': .5, 'Аурелія': .40, 'Мортесса': .5, 'Ферон': .42, 'Селестор': .47}
+import cards as _cards
+# Боги беруться з cards.GODS: новий бог сам з'явиться на сорочці (свій сектор і емблема).
+_ORDER = ['Аурелія', 'Ферон', 'Мортесса', 'Каліксар', 'Селестор']   # бажаний порядок по колу
+GODS = [g for g in _ORDER if g in _cards.GODS] + [g for g in _cards.GODS if g not in _ORDER]
+STEP = 360 / len(GODS)
+ANG = {g: 90 - STEP * i for i, g in enumerate(GODS)}   # напрям сектора, градуси (вгору = 90)
+BG = f'_tmp/back_bg_v3_{len(GODS)}.jpg'
+_TINT = {'Каліксар': (230, 150, 60), 'Аурелія': (255, 190, 90), 'Мортесса': (110, 160, 235), 'Ферон': (120, 190, 90), 'Селестор': (165, 115, 255)}
+_FOC = {'Каліксар': .5, 'Аурелія': .40, 'Мортесса': .5, 'Ферон': .42, 'Селестор': .47}
+_rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+TINT = {g: _TINT.get(g) or _rgb(THEME[g]['acc']) for g in GODS}
+FOC = {g: _FOC.get(g, .5) for g in GODS}
 
 
 def _bg():
@@ -37,7 +44,7 @@ def _bg():
         layer = Image.new('RGB', (W, Hh)); layer.paste(im, (px, py))
         m = Image.new('L', (W, Hh), 0); d = ImageDraw.Draw(m)
         far = 3 * Hh
-        pts = [(cxp, cyp)] + [(cxp + math.cos(math.radians(ANG[g] + k)) * far, cyp - math.sin(math.radians(ANG[g] + k)) * far) for k in (-36, -18, 0, 18, 36)]
+        pts = [(cxp, cyp)] + [(cxp + math.cos(math.radians(ANG[g] + k)) * far, cyp - math.sin(math.radians(ANG[g] + k)) * far) for k in (-STEP / 2, -STEP / 4, 0, STEP / 4, STEP / 2)]
         d.polygon(pts, fill=255)
         pm = Image.new('L', (W, Hh), 0); ImageDraw.Draw(pm).rectangle([px + 40, py + 40, px + pw - 40, py + ph - 40], fill=255)
         m = ImageChops.multiply(m.filter(ImageFilter.GaussianBlur(28)), pm.filter(ImageFilter.GaussianBlur(50)))
@@ -78,7 +85,7 @@ def draw_back(c, x, y):
     p = c.beginPath(); p.roundRect(x + 6 * mm, y + 6 * mm, CW - 12 * mm, CH - 12 * mm, 2 * mm); c.clipPath(p, stroke=0, fill=0)
     c.setStrokeColor(Color(gold.red, gold.green, gold.blue, alpha=.5)); c.setLineWidth(.45)
     for g in GODS:
-        a = math.radians(ANG[g] + 36)
+        a = math.radians(ANG[g] + STEP / 2)
         c.line(cx + math.cos(a) * 19 * mm, cy + math.sin(a) * 19 * mm, cx + math.cos(a) * 80 * mm, cy + math.sin(a) * 80 * mm)
     c.restoreState()
     # рамки
