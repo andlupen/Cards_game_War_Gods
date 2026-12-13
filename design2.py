@@ -27,7 +27,11 @@ def use(god, rarity=None, kind=None):
     n = GOD_FRAME.get(god, 'bronze'); CUR = n
     if os.path.exists(os.path.join(FDIR, n + '.png')):
         Z = CFG[n]; FRAME = os.path.join(FDIR, n + '.png')
-    v = '_zn' if kind == 'banner' else {'Р': '_r', 'Л': '_l'}.get(rarity)   # Знамено — тканинна рамка
+    v = '_zn' if kind == 'banner' else {'Л': '_l'}.get(rarity)   # Знамено — тканинна рамка
+    if kind != 'banner' and rarity:   # рамки рідкостей із генерацій (13.12): frames/{бог}_r{c,u,r,l}.png
+        rv = '_r' + {'З': 'c', 'Н': 'u', 'Р': 'r', 'Л': 'l'}.get(rarity, 'c')
+        if os.path.exists(os.path.join(FDIR, n + rv + '.png')):
+            v = rv
     if v and os.path.exists(os.path.join(FDIR, n + v + '.png')):
         FRAME = os.path.join(FDIR, n + v + '.png')
         jf = os.path.join(FDIR, n + v + '.json')
@@ -181,6 +185,16 @@ def shield_icon(c, x, y, kind):
     c.restoreState()
 
 
+def type_gem(c, x, y, kind):
+    """Рамки рідкостей (13.12): замість смарагду — кристал типу карти (аметист / бурштин / рубін)."""
+    f = os.path.join(FDIR, 'stat_' + kind + '.png')
+    if not (Z.get('gen') and Z.get('shield_d') and os.path.exists(f)):
+        return
+    sx, sy = P(x, y, *SHIELD)
+    d = Z['shield_d'] / SW * CW * 1.02
+    c.drawImage(f, sx - d / 2, sy - d / 2, d, d, mask='auto')
+
+
 def foot(c, x, y, s):
     pass
 
@@ -242,13 +256,18 @@ def draw_card(c, x, y, card, token=False):
         if card.get('armor'):
             armor_badge(c, x, y, card['armor'])
     elif t == 'relic':
+        type_gem(c, x, y, 'relic')
         if card.get('no_attack'):
             atk_emblem(c, x, y, god)
         else:
             atk_num(c, x, y, card['atk'])
         shield_num(c, x, y, card['hp'])
         sx, sy = P(x, y, *SHIELD)
-        c.setFillColor(LIGHT); c.setFont('Phil-B', 4.4); c.drawCentredString(sx, sy - 4.4 * mm, (i18n.ui(i18n.cur(), 'durability') or 'міцність'))
+        lbl = i18n.ui(i18n.cur(), 'durability') or 'міцність'
+        if Z.get('gen'):   # на бурштині — світлий підпис з темним обводом
+            outlined_text(c, sx, sy - 4.4 * mm, lbl, 'Phil-B', 4.6, white, H('#3b1d05'), .9)
+        else:
+            c.setFillColor(LIGHT); c.setFont('Phil-B', 4.4); c.drawCentredString(sx, sy - 4.4 * mm, lbl)
     elif t == 'banner':     # Знамено: міцність у щиті, древко з навершями вгорі
         atk_emblem(c, x, y, god)
         shield_num(c, x, y, card['hp'])
@@ -256,7 +275,7 @@ def draw_card(c, x, y, card, token=False):
         c.setFillColor(LIGHT); c.setFont('Phil-B', 4.4); c.drawCentredString(sx, sy - 4.4 * mm, (i18n.ui(i18n.cur(), 'durability') or 'міцність'))
         banner_pole(c, x, y)
     else:
-        atk_emblem(c, x, y, god); shield_icon(c, x, y, t)
+        type_gem(c, x, y, t); atk_emblem(c, x, y, god); shield_icon(c, x, y, t)
     if card.get('set') == 'ПЗ' or t == 'banner':
         set_mark(c, x, y, god)
     foot(c, x, y, 'Знамена Богів · жетон' if token else f"{card['id']} · {god}")
@@ -334,36 +353,96 @@ def draw_util(c, x, y, kind):
     foot(c, x, y, 'Знамена Богів')
 
 
-def rarity_mark(c, x, y, rarity, god):
-    """Знак рідкості над вікном ілюстрації + рядок «Власник»."""
+# Рідкість (13.12, за зразками з генерацій): рамка бога лишається; кристали в кутах вікна, ромби на боках, іскри, зірки.
+RARITY = {   # колір, світлий, темний край, зірок, підпис
+    'З': ('#bdbdbd', '#f2f2f2', '#3a3a3a', 1, 'Скарбниця'),
+    'Н': ('#3d9bff', '#d6ecff', '#0f2f5c', 1, 'Незвичайна'),
+    'Р': ('#b56cff', '#f1e2ff', '#3a1670', 2, 'Рідкісна'),
+    'Л': ('#ffc93c', '#fff4c2', '#6b3d00', 3, 'Легендарна'),
+}
+
+
+def _shard(c, cx, cy, ang, ln, wd, col, light, edge):
+    """Кристал-скалка: витягнутий ромб під кутом ang (радіани) від точки (cx, cy)."""
     from design import path_poly
+    ux, uy = math.cos(ang), math.sin(ang); vx, vy = -uy, ux
+    tip = (cx + ux * ln, cy + uy * ln); mid = (cx + ux * ln * .38, cy + uy * ln * .38)
+    pts = [(cx, cy), (mid[0] + vx * wd, mid[1] + vy * wd), tip, (mid[0] - vx * wd, mid[1] - vy * wd)]
+    c.setFillColor(H(edge)); c.drawPath(path_poly(c, [(px + ux * -.25 * mm, py + uy * -.25 * mm) for px, py in pts]), stroke=0, fill=1)
+    c.setFillColor(H(col)); c.drawPath(path_poly(c, pts), stroke=0, fill=1)
+    c.setFillColor(H(light)); c.setFillAlpha(.9)
+    c.drawPath(path_poly(c, [(cx, cy), (mid[0] + vx * wd * .7, mid[1] + vy * wd * .7), tip]), stroke=0, fill=1)
+    c.setFillAlpha(1)
+
+
+def _halo(c, cx, cy, r, col, a=.12, n=5):
+    for i in range(n, 0, -1):
+        c.setFillColor(H(col)); c.setFillAlpha(a); c.circle(cx, cy, r * (.5 + i * .3), stroke=0, fill=1)
+    c.setFillAlpha(1)
+
+
+def _spark(c, px, py, r, col, light):
+    from design import path_poly
+    c.setFillColor(H(col)); c.setFillAlpha(.35); c.circle(px, py, r * 1.8, stroke=0, fill=1)
+    c.setFillColor(H(light)); c.setFillAlpha(.95)
+    c.drawPath(path_poly(c, [(px, py + r * 2), (px + r * .4, py + r * .4), (px + r * 2, py), (px + r * .4, py - r * .4),
+                             (px, py - r * 2), (px - r * .4, py - r * .4), (px - r * 2, py), (px - r * .4, py + r * .4)]), stroke=0, fill=1)
+    c.setFillAlpha(1)
+
+
+def rarity_mark(c, x, y, rarity, god):
+    """Знак рідкості поверх рамки бога + медальйон із зірками над вікном ілюстрації."""
+    from design import path_poly, lin_grad, rrect
+    import random
+    col, light, edge, n, label = RARITY.get(rarity, RARITY['З'])
+    if Z.get('gen'):            # рамка рідкості з генерації — зірки й прикраси вже намальовані
+        return owner_line(c, x, y, label)
     x0, y0 = P(x, y, ART[0], ART[3]); x1, y1 = P(x, y, ART[2], ART[1])
-    legend = rarity == 'Л'
-    if rarity == 'З':
-        return owner_line(c, x, y, 'Скарбниця')
-    col1, col2, edge = (('#fff1a8', '#f0a020', '#6b3d00') if legend else ('#eef6ff', '#8fb4e8', '#1d3557'))
-    # сяйво по краю вікна
+    tx0, ty0 = P(x, y, TEXT[0], TEXT[3]); tx1, ty1 = P(x, y, TEXT[2], TEXT[1])
     c.saveState()
-    c.setStrokeColor(H(col2)); c.setStrokeAlpha(.85); c.setLineWidth(2.2 if legend else 1.4)
-    c.roundRect(x0 + .6 * mm, y0 + .6 * mm, x1 - x0 - 1.2 * mm, y1 - y0 - 1.2 * mm, 2.4 * mm, stroke=1, fill=0)
+    if rarity in ('Н', 'Р'):
+        # кристалеві грона в кутах вікна ілюстрації (три скалки назовні від кута)
+        for (ax, ay, sx, sy) in [(x0, y0, 1, 1), (x1, y0, -1, 1), (x0, y1, 1, -1), (x1, y1, -1, -1)]:
+            ax += sx * 1.2 * mm; ay += sy * 1.2 * mm
+            _halo(c, ax, ay, 2.6 * mm, col, .10)
+            base_a = math.atan2(sy, sx)
+            for da, ln, wd in [(0, 4.2, .9), (.55, 3.0, .7), (-.55, 3.0, .7)]:
+                _shard(c, ax - math.cos(base_a + da) * .6 * mm, ay - math.sin(base_a + da) * .6 * mm,
+                       base_a + da + math.pi, ln * mm, wd * mm, col, light, edge)
+        # ромби-самоцвіти на боках рамки: на висоті вікна й на висоті тексту
+        for yy in ((y0 + y1) / 2, (ty0 + ty1) / 2):
+            for xx in (x + (x0 - x) / 2, x + CW - (x + CW - x1) / 2):
+                _halo(c, xx, yy, 2.0 * mm, col, .12)
+                r_ = 1.5 * mm
+                c.setFillColor(H(edge)); c.drawPath(path_poly(c, [(xx, yy + r_ * 1.5), (xx + r_ * .95, yy), (xx, yy - r_ * 1.5), (xx - r_ * .95, yy)]), stroke=0, fill=1)
+                c.setFillColor(H(col)); c.drawPath(path_poly(c, [(xx, yy + r_ * 1.25), (xx + r_ * .75, yy), (xx, yy - r_ * 1.25), (xx - r_ * .75, yy)]), stroke=0, fill=1)
+                c.setFillColor(H(light)); c.drawPath(path_poly(c, [(xx, yy + r_ * 1.0), (xx + r_ * .35, yy + r_ * .1), (xx - r_ * .3, yy)]), stroke=0, fill=1)
+    if rarity in ('Р', 'Л'):
+        # іскри по краю вікна (рідкісна — фіолетові, легендарна — золотий пил)
+        rnd = random.Random(7)
+        for _ in range(9 if rarity == 'Р' else 16):
+            if rnd.random() < .5:
+                px_ = x0 + rnd.random() * (x1 - x0); py_ = rnd.choice([y0 + (.8 + rnd.random() * 2) * mm, y1 - (.8 + rnd.random() * 2) * mm])
+            else:
+                py_ = y0 + rnd.random() * (y1 - y0); px_ = rnd.choice([x0 + (.8 + rnd.random() * 2) * mm, x1 - (.8 + rnd.random() * 2) * mm])
+            _spark(c, px_, py_, (.22 + rnd.random() * .4) * mm, col, light)
     c.restoreState()
-    # медальйон зі зірками вгорі вікна
+    if rarity == 'З':          # звичайна нагорода — без зірок і медальйона, як карти знамен
+        return owner_line(c, x, y, label)
+    # медальйон із зірками вгорі вікна
     cx, cy = (x0 + x1) / 2, y1 - 2.6 * mm
-    w = 13 * mm if legend else 10 * mm
+    w = (6.2 + 3.4 * n) * mm
     c.setFillColor(H(edge)); c.roundRect(cx - w / 2 - .4 * mm, cy - 2.4 * mm, w + .8 * mm, 4.8 * mm, 2.4 * mm, stroke=0, fill=1)
-    from design import lin_grad, rrect
-    lin_grad(c, rrect(c, cx - w / 2, cy - 2.0 * mm, w, 4.0 * mm, 2.0 * mm), cx, cy + 2 * mm, cx, cy - 2 * mm, [col1, col2])
-    n = 2 if legend else 1
+    lin_grad(c, rrect(c, cx - w / 2, cy - 2.0 * mm, w, 4.0 * mm, 2.0 * mm), cx, cy + 2 * mm, cx, cy - 2 * mm, [light, col])
     for i in range(n):
-        sx = cx + (i - (n - 1) / 2) * 3.6 * mm
+        sx = cx + (i - (n - 1) / 2) * 3.4 * mm
         pts = []
         for k in range(10):
             a = k * math.pi / 5 + math.pi / 2
             r = 1.5 * mm if k % 2 == 0 else .62 * mm
             pts.append((sx + math.cos(a) * r, cy + math.sin(a) * r))
         c.setFillColor(H(edge)); c.drawPath(path_poly(c, pts), stroke=0, fill=1)
-    c.setFillColor(H(edge)); c.setFont('Phil-B', 4.4)
-    owner_line(c, x, y, 'Суперрідкісна' if legend else 'Рідкісна')
+    owner_line(c, x, y, label)
 
 
 def owner_line(c, x, y, label):
@@ -557,14 +636,16 @@ def armor_badge(c, x, y, val):
 
 
 def name_mid(c, x, y, name, god, font='Phil-B', size=9.0):
-    """Назва карти в центральній смузі (як у Gods Unchained)."""
+    """Назва карти в центральній смузі."""
     x0, cy = P(x, y, TYPEBAR[0], TYPEBAR[2])
     x1, _ = P(x, y, TYPEBAR[1], TYPEBAR[2])
     T = THEME.get(god, THEME['Нейтр'])
-    emblem(c, god if god in GODS else None, x0 + 1.4 * mm, cy, 1.5 * mm, H(T['acc']))
+    if not (Z.get('gen') and CUR == 'kaliksar'):   # у рамках Каліксара ваги вже намальовані на планці
+        emblem(c, god if god in GODS else None, x0 + 1.4 * mm, cy, 1.5 * mm, H(T['acc']))
     w = x1 - x0 - 6.4 * mm
     fs = fit(c, name, font, size, w, 5.5)
-    c.setFillColor(LIGHT); c.setFont(font, fs)
+    # світла мармурова/крижана планка в рамках рідкостей Аурелії й Мортесси — темне чорнило
+    c.setFillColor(INK if Z.get('gen') and CUR in ('yasna', 'morana') else LIGHT); c.setFont(font, fs)
     c.drawCentredString((x0 + 3.2 * mm + x1 - 3.2 * mm) / 2, cy - fs * .34, name)
 
 

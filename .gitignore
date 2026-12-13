@@ -22,3 +22,8 @@ deliver/*.pdf
 # картинки "Поділитися перемогою" (тимчасові)
 online/static/share/
 .claude/worktrees/
+
+# рамки рідкостей: проміжні вирізки й резервні копії (перебудовуються з art/Рамки нові)
+ui_dzherela/rarity/old_*/
+ui_dzherela/rarity/crystals_gen/
+ui_dzherela/rarity/*_raw.png
