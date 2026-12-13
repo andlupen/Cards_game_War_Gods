@@ -2050,7 +2050,11 @@
   "Саламандра горнила": "Small, but the heat is real.",
   "Рукавиці перевертня": "Taken from one who never returned from the full moon.",
   "Кістяк": "The Crypt never lets go of its own.",
-  "Вовченя": "He will grow soon."
+  "Вовченя": "He will grow soon.",
+  "Кістяк-мандрівець": "He still remembers the road home. But home is gone.",
+  "Вовк праліса": "There are no lone wolves in the old forest — only stragglers.",
+  "Кабан-іклань": "Never turns aside. Never.",
+  "Бурий ведмідь": "The master of the forest is in no hurry. He will get there anyway."
  },
  "ui": {
   "trap_prefix": "Trap. ",

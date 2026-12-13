@@ -135,6 +135,10 @@ _FLAVOR = {
         'Рукавиці перевертня': 'Taken from one who never returned from the full moon.',
         'Кістяк': 'The Crypt never lets go of its own.',
         'Вовченя': 'He will grow soon.',
+        'Кістяк-мандрівець': 'He still remembers the road home. But home is gone.',
+        'Вовк праліса': 'There are no lone wolves in the old forest — only stragglers.',
+        'Кабан-іклань': 'Never turns aside. Never.',
+        'Бурий ведмідь': 'The master of the forest is in no hurry. He will get there anyway.',
     },
     'ru': {
         'Нічний злодюжка': '«Твой кошелёк был тяжёл. Я помог.»',
@@ -149,6 +153,10 @@ _FLAVOR = {
         'Рукавиці перевертня': 'Сняты с того, кто не вернулся из полнолуния.',
         'Кістяк': 'Склеп не отпускает своих.',
         'Вовченя': 'Скоро вырастет.',
+        'Кістяк-мандрівець': 'Он ещё помнит дорогу домой. Но дома больше нет.',
+        'Вовк праліса': 'В пралесе не бывает волков-одиночек — только отставшие.',
+        'Кабан-іклань': 'Не сворачивает. Никогда.',
+        'Бурий ведмідь': 'Хозяин леса не спешит. Он и так всё успеет.',
     },
 }
 
