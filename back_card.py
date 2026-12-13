@@ -84,9 +84,7 @@ def draw_back(c, x, y):
         c.saveState()
         p = c.beginPath(); p.roundRect(x, y, CW, CH, 3 * mm); c.clipPath(p, stroke=0, fill=0)
         im = Image.open(BACK_ART).convert('RGB')
-        iw, ih = im.size; k = min(CW / iw, CH / ih)      # вписати цілком (рамка арту не обрізається)
-        c.setFillColor(Color(*[v / 255 for v in im.getpixel((2, ih // 2))])); c.rect(x, y, CW, CH, stroke=0, fill=1)
-        c.drawImage(ImageReader(im), x + (CW - iw * k) / 2, y + (CH - ih * k) / 2, iw * k, ih * k)
+        c.drawImage(ImageReader(im), x, y, CW, CH)      # на всю карту (арт 2:3 трохи розтягнуто по ширині, ~7%)
         c.restoreState()
         return
     gold, gold2, deep = H('#e8c868'), H('#9c7a26'), H('#2a1d05')
