@@ -738,12 +738,27 @@ def seat_foils(room):
         return [set(), set()]
 
 
+BOT_NEWBIE_GAMES = 5            # скільки партій (з людьми й комп'ютером) гравець вважається новачком
+
+
+def is_newbie(uid):
+    try:
+        with db() as con:
+            n = con.execute('SELECT COUNT(*) FROM games WHERE p0=? OR p1=?', (uid, uid)).fetchone()[0]
+        return n < BOT_NEWBIE_GAMES
+    except Exception as e:
+        print('newbie check error:', type(e).__name__, e, flush=True)
+        return False
+
+
 def start_match(room):
     names = [s['name'] for s in room.seats]
     gods = [s['deck']['god'] for s in room.seats]
     decks = [s['deck']['cards'] for s in room.seats]
     room.match = G.Match(names, gods, decks, classic=[variants.is_classic(s['uid']) for s in room.seats],
                          hp_bonus=variants.hp_bonus([s['uid'] for s in room.seats]), foils=seat_foils(room))
+    if is_bot_room(room):          # новачок (менше BOT_NEWBIE_GAMES партій) грає з простим ботом, решта — із сильним
+        room.match.BOT_SMART = not is_newbie(next((x['uid'] for x in room.seats if x['uid'] != BOT_UID), ''))
     room.rematch = set()
     room.recorded = False
     room.qnew = {}
