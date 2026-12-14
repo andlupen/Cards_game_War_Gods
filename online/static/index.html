@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Знамена Богів</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="/static/i18n.js?v=17"></script>
-<script src="/static/news.js?v=20261214"></script><!-- новини «Що нового»; ?v= — дата останнього запису --><!-- ?v= — як V в i18n.js: міняти разом, інакше телефон візьме старий файл з кешу -->
+<script src="/static/i18n.js?v=18"></script>
+<script src="/static/news.js?v=20261214b"></script><!-- новини «Що нового»; ?v= — дата останнього запису --><!-- ?v= — як V в i18n.js: міняти разом, інакше телефон візьме старий файл з кешу -->
 <style>
 @font-face{font-family:'Philosopher';src:url('/static/fonts/Philosopher-Regular.woff') format('woff');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Philosopher';src:url('/static/fonts/Philosopher-Bold.woff') format('woff');font-weight:600 900;font-style:normal;font-display:swap}
@@ -834,7 +834,7 @@ function collection() {
   const ov = $('ov'); ov.dataset.kind = 'coll'; ov.classList.add('guideov');
   const have = new Set((PROF && PROF.coll) || []);
   const fo = new Set((PROF && PROF.foils) || []);
-  let h = `<div class="guide"><h2>${t('Скарбниця богів')}</h2><p class="mute">${t('Скриня — за кожну 3-тю перемогу, ще одна — за 3 перемоги поспіль, утішна — за 3 поразки поспіль. Карта випадає того бога, яким ви грали, або нейтральна (її може взяти будь-який бог). ★ — рідкісна, ★★ — легендарна.')}</p><div class="gbody">`;
+  let h = `<div class="guide"><h2>${t('Скарбниця богів')}</h2><p class="mute">${t('Скриня — за кожну 3-тю перемогу, ще одна — за 3 перемоги поспіль, утішна — за 3 поразки поспіль. Карта випадає випадкова: будь-якого бога або нейтральна. ★ — рідкісна, ★★ — легендарна.')}</p><div class="gbody">`;
   // усі сяйливі (і базові карти бога, яких нема серед нагород нижче)
   if (fo.size) h += `<div class="collgod">✨ ${t('Сяйливі карти')} · ${fo.size}</div><div class="grid cardgrid">` + [...fo].map(id => `<span class="foilc" onclick="collZoom('${id}',1)"><img src="${img(id)}" loading="lazy"></span>`).join('') + '</div>';
   GODS.concat(['Нейтральні']).forEach(g => {
@@ -896,7 +896,7 @@ function nextChest() {
   };
   $('chest').onclick = () => {
     if ($('chest').classList.contains('open')) return;
-    if (!c) { $('chestname').textContent = t('Скарбниця цього бога вже повна!'); $('chestbtns').style.visibility = 'visible'; return; }
+    if (!c) { $('chestname').textContent = t('Ви вже зібрали всі карти Скарбниці!'); $('chestbtns').style.visibility = 'visible'; return; }
     $('chest').classList.add('open'); haptic('heavy'); if (c.rarity === 'Л') setTimeout(() => sfx('legend'), 500);
     setTimeout(() => { $('chestname').innerHTML = `${c.rarity === 'Л' ? '★★ ' : c.rarity === 'Р' ? '★ ' : ''}${esc(c.name)}`; $('chestbtns').style.visibility = 'visible'; }, 700);
   };

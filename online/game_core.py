@@ -19,6 +19,7 @@ for p in (HERE, ROOT):
 import engine as E            # noqa: E402
 import cards as C             # noqa: E402
 import sim as S               # noqa: E402
+import ai_smart as AI         # noqa: E402  сильний ШІ комп'ютера: перебір дій з поглядом на кілька ходів
 from engine import Game, Player, Minion, GameOver, BOARD_MAX, TRAP_MAX, HAND_MAX  # noqa: E402
 
 NEU = 'Нейтральні'
@@ -101,6 +102,7 @@ for _k, _f in (('best_kill', best_kill), ('biggest_enemy', biggest_enemy), ('bes
             setattr(_mod, _k, _f)
 
 REWARDS = R.RARES
+AI.share(C.CARDS, REWARDS, list(C.TOKENS.values()))   # картки не копіюються при переборі ходів ШІ — швидко
 for _c in REWARDS:
     BYID[_c['id']] = _c
 ALL_CARDS = list(C.CARDS) + list(REWARDS)
@@ -622,6 +624,51 @@ class Match:
             self._guard(go)
         finally:
             del g.minion_attack, g.hero_attack
+
+    BOT_SMART = True              # False — простий ШІ симулятора по етапах (bot_step)
+    BOT_MAX_ACTS = 25
+
+    def bot_smart_step(self, seat):
+        """Одна дія сильного ШІ (ai_smart.choose). Повертає назву дії: 'play' / 'atk' / 'hero' / 'power' / 'end'.
+        На 'end' хід уже завершено. Перша дія ходу — Іскра й Накази, як у симуляціях."""
+        self._need_turn(seat)
+        g, p = self.g, self.P(seat)
+        self._foresee_auto(p)
+        if getattr(p, 'bot_turn', None) != g.turn:      # перша дія цього ходу
+            p.bot_turn = g.turn; p.bot_acts = 0
+            if p.iskra and any(g.cost(p, c) == p.mana + 1 for c in p.hand if c['type'] != 'trap'):
+                self.iskra(seat)
+            self._guard(lambda: S.use_orders(g, p))
+            if self.phase != 'play':
+                return 'end'
+        p.bot_acts += 1
+        a = AI.choose(g, p) if p.bot_acts <= self.BOT_MAX_ACTS else ('end',)
+        if a[0] == 'end':
+            self.end_turn(seat)
+            return 'end'
+        orig_ma, orig_ha = g.minion_attack, g.hero_attack
+
+        def ma(pp, m, t):
+            g.last_target = t
+            auid = m.uid
+            try:
+                orig_ma(pp, m, t)
+            finally:
+                self._fx({'kind': 'minion', 'uid': auid}, self._tref(g.last_target))
+
+        def ha(pp, t):
+            self._fx({'kind': 'hero', 'seat': seat}, self._tref(t))
+            orig_ha(pp, t)
+        res = []
+        g.minion_attack, g.hero_attack = ma, ha
+        try:
+            self._guard(lambda: res.append(AI.apply(g, p, a)))
+        finally:
+            del g.minion_attack, g.hero_attack
+        if res and res[0] == 'noop' and self.phase == 'play':     # дія нічого не змінила — завершуємо хід, щоб не зациклитись
+            self.end_turn(seat)
+            return 'end'
+        return a[0]
 
     def concede(self, seat):
         if self.phase == 'over':

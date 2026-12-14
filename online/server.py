@@ -395,7 +395,7 @@ def draw_foil(con, uid, god, why, rng=random):
 
 def draw_reward(con, uid, god, why, rng=random):
     have = owned(con, uid)
-    pool = [c for c in G.REWARDS if c['god'] in (god, G.NEU) and c['id'] not in have and not c.get('ref_only')]      # свого бога або нейтральні; карта за друзів — окремо
+    pool = [c for c in G.REWARDS if c['id'] not in have and not c.get('ref_only')]      # будь-якого бога (14.12: не залежить від бога партії); карта за друзів — окремо
     card = rng.choices(pool, weights=[RARITY_W[c['rarity']] for c in pool])[0]['id'] if pool else None
     con.execute('INSERT INTO coll(uid, card, why, ts, opened) VALUES (?,?,?,?,0)', (uid, card, why, time.time()))
 
@@ -820,7 +820,19 @@ async def _bot_loop(room):
                 if room.match is m and m.phase == 'mulligan' and not m.mull_done[bs]:
                     m.bot_mulligan(bs)
                     await push(room)
-        while room.match is m and m.phase == 'play' and m.active_seat() == bs:
+        while m.BOT_SMART and room.match is m and m.phase == 'play' and m.active_seat() == bs:
+            await asyncio.sleep(1.4)                       # даємо людині побачити початок ходу
+            while True:                                    # сильний ШІ: по одній дії, з паузою, щоб людина бачила
+                async with LOCK:
+                    if room.match is not m or m.phase != 'play' or m.active_seat() != bs:
+                        break
+                    k = m.bot_smart_step(bs)
+                    after_action(room)
+                    await push(room)
+                if k == 'end':
+                    break
+                await asyncio.sleep(1.5 if k in ('atk', 'hero') else 1.1)
+        while not m.BOT_SMART and room.match is m and m.phase == 'play' and m.active_seat() == bs:
             await asyncio.sleep(1.4)                       # даємо людині побачити початок ходу
             for st in range(m.BOT_STAGES):
                 async with LOCK:
