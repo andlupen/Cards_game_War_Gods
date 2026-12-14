@@ -28,7 +28,7 @@ def use(god, rarity=None, kind=None):
     if os.path.exists(os.path.join(FDIR, n + '.png')):
         Z = CFG[n]; FRAME = os.path.join(FDIR, n + '.png')
     v = '_zn' if kind == 'banner' else {'Л': '_l'}.get(rarity)   # Знамено — тканинна рамка
-    if kind != 'banner' and rarity:   # рамки рідкостей із генерацій (13.12): frames/{бог}_r{c,u,r,l}.png
+    if kind and kind != 'banner':   # рамки рідкостей із генерацій (13.12): frames/{бог}_r{c,u,r,l}.png; без рідкості — звичайна
         rv = '_r' + {'З': 'c', 'Н': 'u', 'Р': 'r', 'Л': 'l'}.get(rarity, 'c')
         if os.path.exists(os.path.join(FDIR, n + rv + '.png')):
             v = rv
