@@ -625,8 +625,25 @@ class Match:
         finally:
             del g.minion_attack, g.hero_attack
 
-    BOT_SMART = True              # False — простий ШІ симулятора по етапах (bot_step)
+    BOT_LEVEL = 2                 # 0 легкий (новачки) · 1 простий ШІ симулятора по етапах (bot_step) · 2 сильний (ai_smart)
     BOT_MAX_ACTS = 25
+    EASY_PLAYS = 2                # легкий бот: не більше карт за хід
+
+    @property
+    def BOT_SMART(self):          # сервер: True — бот ходить по одній дії (bot_smart_step), False — по етапах (bot_step)
+        return self.BOT_LEVEL != 1
+
+    def _easy_choose(self, g, p):
+        """Легкий бот: до EASY_PLAYS випадкових карт за хід, атаки у випадкові цілі, без сили бога й без Іскри."""
+        acts = [a for a in AI.actions(g, p) if a[0] != 'power']
+        plays = [a for a in acts if a[0] == 'play']
+        atks = [a for a in acts if a[0] in ('atk', 'hero')]
+        if plays and getattr(p, 'bot_plays', 0) < self.EASY_PLAYS and self.rng.random() < .85:
+            p.bot_plays = getattr(p, 'bot_plays', 0) + 1
+            return self.rng.choice(plays)
+        if atks and self.rng.random() < .8:
+            return self.rng.choice(atks)
+        return ('end',)
 
     def bot_smart_step(self, seat):
         """Одна дія сильного ШІ (ai_smart.choose). Повертає назву дії: 'play' / 'atk' / 'hero' / 'power' / 'end'.
@@ -635,14 +652,16 @@ class Match:
         g, p = self.g, self.P(seat)
         self._foresee_auto(p)
         if getattr(p, 'bot_turn', None) != g.turn:      # перша дія цього ходу
-            p.bot_turn = g.turn; p.bot_acts = 0
-            if p.iskra and any(g.cost(p, c) == p.mana + 1 for c in p.hand if c['type'] != 'trap'):
+            p.bot_turn = g.turn; p.bot_acts = 0; p.bot_plays = 0
+            if self.BOT_LEVEL >= 2 and p.iskra and any(g.cost(p, c) == p.mana + 1 for c in p.hand if c['type'] != 'trap'):
                 self.iskra(seat)
-            self._guard(lambda: S.use_orders(g, p))
+            if self.BOT_LEVEL >= 2:
+                self._guard(lambda: S.use_orders(g, p))
             if self.phase != 'play':
                 return 'end'
         p.bot_acts += 1
-        a = AI.choose(g, p) if p.bot_acts <= self.BOT_MAX_ACTS else ('end',)
+        pick = AI.choose if self.BOT_LEVEL >= 2 else self._easy_choose
+        a = pick(g, p) if p.bot_acts <= self.BOT_MAX_ACTS else ('end',)
         if a[0] == 'end':
             self.end_turn(seat)
             return 'end'

@@ -738,17 +738,21 @@ def seat_foils(room):
         return [set(), set()]
 
 
-BOT_NEWBIE_GAMES = 5            # скільки партій (з людьми й комп'ютером) гравець вважається новачком
+BOT_LEVELS = ((5, 0), (10, 1))   # менше 5 партій — легкий бот, менше 10 — простий, далі — сильний
 
 
-def is_newbie(uid):
+def games_played(uid):
     try:
         with db() as con:
-            n = con.execute('SELECT COUNT(*) FROM games WHERE p0=? OR p1=?', (uid, uid)).fetchone()[0]
-        return n < BOT_NEWBIE_GAMES
+            return con.execute('SELECT COUNT(*) FROM games WHERE p0=? OR p1=?', (uid, uid)).fetchone()[0]
     except Exception as e:
-        print('newbie check error:', type(e).__name__, e, flush=True)
-        return False
+        print('games count error:', type(e).__name__, e, flush=True)
+        return 99
+
+
+def bot_level(uid):
+    n = games_played(uid)
+    return next((lv for lim, lv in BOT_LEVELS if n < lim), 2)
 
 
 def start_match(room):
@@ -757,8 +761,8 @@ def start_match(room):
     decks = [s['deck']['cards'] for s in room.seats]
     room.match = G.Match(names, gods, decks, classic=[variants.is_classic(s['uid']) for s in room.seats],
                          hp_bonus=variants.hp_bonus([s['uid'] for s in room.seats]), foils=seat_foils(room))
-    if is_bot_room(room):          # новачок (менше BOT_NEWBIE_GAMES партій) грає з простим ботом, решта — із сильним
-        room.match.BOT_SMART = not is_newbie(next((x['uid'] for x in room.seats if x['uid'] != BOT_UID), ''))
+    if is_bot_room(room):          # рівень комп'ютера за досвідом гравця: легкий → простий → сильний (BOT_LEVELS)
+        room.match.BOT_LEVEL = bot_level(next((x['uid'] for x in room.seats if x['uid'] != BOT_UID), ''))
     room.rematch = set()
     room.recorded = False
     room.qnew = {}
