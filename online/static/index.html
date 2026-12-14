@@ -6,7 +6,7 @@
 <title>Знамена Богів</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="/static/i18n.js?v=17"></script>
-<script src="/static/news.js?v=20261212"></script><!-- новини «Що нового»; ?v= — дата останнього запису --><!-- ?v= — як V в i18n.js: міняти разом, інакше телефон візьме старий файл з кешу -->
+<script src="/static/news.js?v=20261214"></script><!-- новини «Що нового»; ?v= — дата останнього запису --><!-- ?v= — як V в i18n.js: міняти разом, інакше телефон візьме старий файл з кешу -->
 <style>
 @font-face{font-family:'Philosopher';src:url('/static/fonts/Philosopher-Regular.woff') format('woff');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Philosopher';src:url('/static/fonts/Philosopher-Bold.woff') format('woff');font-weight:600 900;font-style:normal;font-display:swap}
@@ -836,15 +836,32 @@ function collection() {
   const fo = new Set((PROF && PROF.foils) || []);
   let h = `<div class="guide"><h2>${t('Скарбниця богів')}</h2><p class="mute">${t('Скриня — за кожну 3-тю перемогу, ще одна — за 3 перемоги поспіль, утішна — за 3 поразки поспіль. Карта випадає того бога, яким ви грали, або нейтральна (її може взяти будь-який бог). ★ — рідкісна, ★★ — легендарна.')}</p><div class="gbody">`;
   // усі сяйливі (і базові карти бога, яких нема серед нагород нижче)
-  if (fo.size) h += `<div class="collgod">✨ ${t('Сяйливі карти')} · ${fo.size}</div><div class="grid cardgrid">` + [...fo].map(id => `<span class="foilc" onclick="zoom('${id}',0,0,1)"><img src="${img(id)}" loading="lazy"></span>`).join('') + '</div>';
+  if (fo.size) h += `<div class="collgod">✨ ${t('Сяйливі карти')} · ${fo.size}</div><div class="grid cardgrid">` + [...fo].map(id => `<span class="foilc" onclick="collZoom('${id}',1)"><img src="${img(id)}" loading="lazy"></span>`).join('') + '</div>';
   GODS.concat(['Нейтральні']).forEach(g => {
     const ids = CAT.rewards[g] || [];
     h += `<div class="collgod">${esc(gn(g))} · ${ids.filter(i => have.has(i)).length}/${ids.length}</div><div class="grid cardgrid">`;
-    ids.forEach(id => h += have.has(id) ? (fo.has(id) ? `<span class="foilc" onclick="zoom('${id}',0,0,1)"><img src="${img(id)}" loading="lazy"></span>` : `<img src="${img(id)}" loading="lazy" onclick="zoom('${id}')">`) : `<img src="${img('BACK')}" class="locked" loading="lazy">`);
+    ids.forEach(id => h += have.has(id) ? (fo.has(id) ? `<span class="foilc" onclick="collZoom('${id}',1)"><img src="${img(id)}" loading="lazy"></span>` : `<img src="${img(id)}" loading="lazy" onclick="collZoom('${id}')">`) : `<img src="${img('BACK')}" class="locked" loading="lazy">`);
     h += '</div>';
   });
   ov.innerHTML = h + `</div><button class="ghost close" onclick="closeOv()">${t('Закрити')}</button></div>`;
   ov.classList.add('on'); ov.onclick = e => { if (e.target === ov) closeOv(); };
+}
+// перегляд карти зі Скарбниці: «Закрити» повертає в Скарбницю на те саме місце, а не в меню
+let ZOOM_BACK = null;
+function collZoom(id, foil) {
+  const ov = $('ov'), g = ov.querySelector('.gbody'), y = g ? g.scrollTop : 0, oy = ov.scrollTop;
+  zoom(id, 0, 0, foil);
+  ZOOM_BACK = () => {
+    collection();
+    let n = 0;
+    const put = () => {          // картинки ще довантажуються, тож висота росте: ставимо прокрутку, доки не дійде
+      const ov2 = $('ov'), g2 = ov2.querySelector('.gbody');
+      if (!g2 || ov2.dataset.kind !== 'coll') return;
+      g2.scrollTop = y; ov2.scrollTop = oy;
+      if (g2.scrollTop < y - 2 && ++n < 30) setTimeout(put, 50);
+    };
+    put();
+  };
 }
 // ---- скриня: показ нових нагород по одній
 function maybeChest() {
@@ -1495,11 +1512,15 @@ function floats() {
 // ---- взаємодія
 const isFo = id => ((PROF && PROF.foils) || []).includes(id);   // сяйлива карта гравця
 function zoom(id, btns, cls, foil) {
+  ZOOM_BACK = null;
   const ov = $('ov'); ov.dataset.kind = 'zoom';
   ov.innerHTML = `${foil ? '<span class="foilc fz">' : ''}<img class="big" src="${img(id, cls)}">${foil ? '</span>' : ''}<div class="btns">${btns || ''}<button class="ghost" onclick="closeOv()">${t('Закрити')}</button></div>`;
   ov.classList.add('on'); ov.onclick = e => { if (e.target === ov) closeOv(); };
 }
-function closeOv() { $('ov').classList.remove('on', 'guideov'); $('ov').dataset.kind = ''; }
+function closeOv() {
+  if (ZOOM_BACK && $('ov').dataset.kind === 'zoom') { const f = ZOOM_BACK; ZOOM_BACK = null; return f(); }
+  ZOOM_BACK = null; $('ov').classList.remove('on', 'guideov'); $('ov').dataset.kind = '';
+}
 function clickCard(i, echo) {
   if (sel) cancelTarget();
   const c = (echo ? S.me.echo : S.me.hand)[i];
