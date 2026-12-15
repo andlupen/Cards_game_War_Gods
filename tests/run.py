@@ -11,7 +11,7 @@ import glob, hashlib, json, os, runpy, subprocess, sys, tempfile, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MEM = os.path.join(ROOT, 'tests', '.passed.json')
 TESTS = {'mech': ('test_mech.py', '.'), 'guest': ('test_guest.py', '.'), 'i18n': ('test_i18n.py', '.'), 'review': ('test_review_fixes.py', '.'),
-         'rooms': ('test_rooms.py', '.'), 'march': ('test_march.py', '.'), 'card_text': ('test_card_text.py', '.'), 'smart': ('test_bot_smart.py',),
+         'rooms': ('test_rooms.py', '.'), 'march': ('test_march.py', '.'), 'march_server': ('test_march_server.py', '.'), 'card_text': ('test_card_text.py', '.'), 'smart': ('test_bot_smart.py',),
          'fuzz': ('fuzz_match.py', '.', '500'), 'fuzz_rew': ('fuzz_match.py', '.', '300', 'rew')}
 
 # файли, які тест читає в дочірніх процесах: звідси їх не видно, тому перелічено явно
@@ -60,7 +60,7 @@ def child(out, script, *args):
     finally:
         mods = {rel(m.__file__) for m in list(sys.modules.values()) if getattr(m, '__file__', None)}    # з кешу .pyc файл не відкривається
         with open(out, 'w', encoding='utf-8') as f:
-            json.dump(sorted((reads | mods | {'tests/' + script}) - writes - {None}), f)
+            json.dump(sorted((reads | mods | {'tests/' + script}) - writes - {None, 'tests/run.py'}), f)
     sys.exit(code)
 
 

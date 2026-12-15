@@ -191,21 +191,42 @@ def leave(con, uid):
         raise ValueError('Облоги немає')
 
 
+def foe(con, uid, gods, day, now=None):
+    """Хто стоїть у гарнізоні поточної облоги: бог, рівень бота, вид ділянки."""
+    m, s = _need(con, uid, day), _siege(con, uid, time.time() if now is None else now)
+    if not s:
+        raise ValueError('Облоги немає')
+    c = build(m['seed'], gods)[(s['q'], s['r'])]
+    return {'god': c['god'], 'level': c['level'], 'kind': c['kind']}
+
+
+def open_battle(con, uid):
+    """gid розпочатого й незакінченого бою поточної облоги або None."""
+    row = con.execute("SELECT b.gid FROM march_battle b JOIN march_siege s ON s.id=b.siege WHERE s.uid=? AND s.state='on' AND b.won IS NULL", (uid,)).fetchone()
+    return row[0] if row else None
+
+
+def stats(con):
+    """Лічильники для адмінки: скільки гравців почали, чим закінчуються облоги, скільки боїв зіграно."""
+    one = lambda q: con.execute(q).fetchone()[0] or 0
+    return {'players': one('SELECT COUNT(*) FROM march'), 'battles': one('SELECT COUNT(*) FROM march_battle WHERE won IS NOT NULL'),
+            'battles_won': one('SELECT COUNT(*) FROM march_battle WHERE won=1'),
+            'sieges': dict(con.execute('SELECT state, COUNT(*) FROM march_siege GROUP BY state').fetchall()),
+            'finished': one('SELECT SUM(n - 1 + won) FROM march')}
+
+
 def battle(con, uid, gid, gods, day, now=None, void=False):
     """Прив'язати нову партію до облоги. Повертає бога й рівень бота для гарнізону.
     Розпочатий бій не можна кинути заради нового, інакше поразки обходили б виходом. void=True — лише коли кімната
     зникла через перезапуск сервера: тоді старий бій скасовується. Покинуту живу кімнату сервер закриває як поразку: result(..., False)."""
     now = time.time() if now is None else now
-    m, s = _need(con, uid, day), _siege(con, uid, now)
-    if not s:
-        raise ValueError('Облоги немає')
+    f, s = foe(con, uid, gods, day, now), _siege(con, uid, now)
     if void:
         con.execute('DELETE FROM march_battle WHERE siege=? AND won IS NULL', (s['id'],))
     elif con.execute('SELECT 1 FROM march_battle WHERE siege=? AND won IS NULL', (s['id'],)).fetchone():
         raise ValueError('Спершу закінчи розпочатий бій')
     con.execute('INSERT INTO march_battle(gid, siege, ts) VALUES (?,?,?)', (gid, s['id'], now))
-    c = build(m['seed'], gods)[(s['q'], s['r'])]
-    return {'god': c['god'], 'level': c['level'], 'kind': c['kind']}
+    return f
 
 
 def result(con, gid, won, gods, now=None):
