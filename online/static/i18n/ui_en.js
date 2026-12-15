@@ -623,5 +623,9 @@ window.UI = {
  "Тебе кличуть на бій": "You are challenged",
  "Одна карта на всіх. Бери дикі землі, клич друзів у сусіди й бийся з іншими гравцями за ділянки.": "One map for everyone. Take wild lands, invite friends nearby and fight other players for land.",
  "Обери бога-покровителя, і отримаєш столицю та 6 ділянок. Битися можна будь-якою колодою.": "Choose a patron god to get a capital and 6 lands. You can fight with any deck.",
- "Приходь у «Знамена Богів»: воюватимемо за землі поруч!": "Join me in Banners of the Gods: let’s fight for land side by side!"
+ "Приходь у «Знамена Богів»: воюватимемо за землі поруч!": "Join me in Banners of the Gods: let’s fight for land side by side!",
+ "За бога грає комп’ютер. Він завжди готовий до бою.": "A computer plays for the god. It is always ready to fight.",
+ "Прийди на бій: {left}. Без бою бог землі не забере.": "Come to battle: {left}. Without a fight the god cannot take the land.",
+ "Маєш 24 години, щоб прийти на бій. Без бою бог землі не забере.": "You have 24 hours to come to battle. Without a fight the god cannot take the land.",
+ "<b>Боги.</b> На карті живуть і п’ятеро богів. За них грає комп’ютер: вони беруть дикі землі, кличуть сусідів на бій і завжди готові битися.": "<b>Gods.</b> Five gods live on the map too. A computer plays for them: they take wild lands, challenge neighbours and are always ready to fight."
 };

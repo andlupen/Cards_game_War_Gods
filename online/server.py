@@ -229,6 +229,10 @@ def _schema(con):
     con.execute('CREATE TABLE IF NOT EXISTS decks(uid TEXT, name TEXT, god TEXT, cards TEXT, ts REAL, PRIMARY KEY(uid, name))')
     con.execute('CREATE TABLE IF NOT EXISTS referrals(uid TEXT PRIMARY KEY, ref_uid TEXT NOT NULL, ts REAL, rewarded INTEGER NOT NULL DEFAULT 0, rday TEXT)')
     metrics.init_db(con)
+    try:                    # мова гравця: нею пишемо йому в Telegram
+        con.execute('ALTER TABLE players ADD COLUMN lang TEXT')
+    except sqlite3.OperationalError:
+        pass
 
 
 def seen(uid, name, src='', visit=True):
@@ -1017,17 +1021,43 @@ async def notify_aid(res, name, won):
 
 
 # ------------------------------------------------------------------ спільний край
-TG_CALL = '⚔️ {n} облягає твою землю! Маєш 24 години, щоб прийти на бій. Не прийдеш — за тебе битиметься бот.\n\n{n} is besieging your land! You have 24 hours to come to battle, or a bot will fight for you.'
-TG_LOST = '🏴 Твою ділянку захопили, поки тебе не було. Добу її можна відбити однією перемогою.\n\nYour land was taken while you were away. For 24 hours one victory wins it back.'
-TG_HELD = '🛡 Бот відстояв твою ділянку.\n\nThe bot held your land.'
+# повідомлення в Telegram — мовою, якою гравець востаннє грав
+TG_TEXT = {
+    'call': {'uk': '⚔️ На тебе напали! {n} облягає твою землю у «Війні за землі». Маєш 24 години, щоб прийти на бій. Не прийдеш — за тебе битиметься бот твоєю колодою.',
+             'en': '⚔️ You are under attack! {n} is besieging your land in War for the Lands. You have 24 hours to come to battle. If you don’t, a bot will fight with your deck.',
+             'ru': '⚔️ На тебя напали! {n} осаждает твою землю в «Войне за земли». У тебя 24 часа, чтобы прийти на бой. Не придёшь — за тебя сразится бот твоей колодой.'},
+    'lost': {'uk': '🏴 Твою ділянку захопили, поки тебе не було. Добу її можна відбити однією перемогою.',
+             'en': '🏴 Your land was taken while you were away. For 24 hours one win takes it back.',
+             'ru': '🏴 Твою землю захватили, пока тебя не было. Сутки её можно отбить одной победой.'},
+    'held': {'uk': '🛡 Бот відстояв твою ділянку.', 'en': '🛡 The bot held your land.', 'ru': '🛡 Бот отстоял твою землю.'},
+    'open': {'uk': 'Відкрити гру Війна за землі', 'en': 'Open War for the Lands', 'ru': 'Открыть игру Война за земли'}}
 
 
-def tg_send(uid, text):
+def save_lang(uid, lang):
+    try:
+        with db() as con:
+            con.execute('UPDATE players SET lang=? WHERE uid=? AND lang IS NOT ?', (lang, uid, lang))
+    except Exception as e:
+        print('lang error:', type(e).__name__, flush=True)
+
+
+def tg_message(uid, key, name=''):
+    """Текст і кнопка «Відкрити гру» мовою гравця."""
+    with db() as con:
+        row = con.execute('SELECT lang FROM players WHERE uid=?', (uid,)).fetchone()
+    lang = row[0] if row and row[0] in ('uk', 'en', 'ru') else 'uk'
+    out, url = {'text': TG_TEXT[key][lang].format(n=name)}, os.environ.get('WEBAPP_URL', '').strip()
+    if url.startswith('https://'):
+        out['reply_markup'] = {'inline_keyboard': [[{'text': TG_TEXT['open'][lang], 'web_app': {'url': url}}]]}
+    return out
+
+
+def tg_send(uid, msg):
     """Повідомлення від бота гри. Працює в окремому потоці; збій нічого не ламає, адреси з токеном не друкуємо."""
     if not BOT_TOKEN or not re.fullmatch(r'tg\d{1,18}', uid):
         return
     try:
-        body = json.dumps({'chat_id': int(uid[2:]), 'text': text}).encode()
+        body = json.dumps({'chat_id': int(uid[2:]), **msg}).encode()
         urllib.request.urlopen(urllib.request.Request(f'https://api.telegram.org/bot{BOT_TOKEN}/sendMessage', body, {'Content-Type': 'application/json'}), timeout=10).close()
     except Exception as e:
         print('telegram error:', type(e).__name__, flush=True)
@@ -1078,7 +1108,7 @@ def realm_view(uid, **extra):
         if st:
             for pid, u in realm.who(con, st['players']).items():
                 row = con.execute('SELECT name FROM players WHERE uid=?', (u,)).fetchone()
-                st['players'][pid]['name'] = row[0] if row and row[0] else 'Гравець'
+                st['players'][pid]['name'] = st['players'][pid]['patron'] if realm.is_god(u) else row[0] if row and row[0] else 'Гравець'
             for s in st['sieges']:
                 r = realm_room(s['id'])
                 s['code'] = r.code if r else None
@@ -1086,13 +1116,13 @@ def realm_view(uid, **extra):
             'games_left': max(0, MARCH_GAMES - games_played(uid)), **extra}
 
 
-async def realm_call(foe, uid, name, sid, q, r, code=None, mine=False):
+async def realm_call(foe, name, sid, q, r, code=None, mine=False, god=False):
     """Показати суперникові, що його кличуть на бій, якщо він зараз у грі. Повертає, чи він у грі."""
     here = False
     for x in list(ROOMS.values()):
         for w in list(x.socks.get(foe, ())):
             here = True
-            await send(w, {'t': 'realmcall', 'id': sid, 'name': name, 'q': q, 'r': r, 'code': code, 'mine': mine})
+            await send(w, {'t': 'realmcall', 'id': sid, 'name': name, 'q': q, 'r': r, 'code': code, 'mine': mine, 'god': god})
     return here
 
 
@@ -1153,6 +1183,7 @@ async def realm_cmd(room, uid, msg, ws):
                 row = con.execute('SELECT p.uid FROM referrals f JOIN r_player p ON p.uid IN (f.uid, f.ref_uid) WHERE ? IN (f.uid, f.ref_uid) AND p.uid<>? LIMIT 1', (uid, uid)).fetchone()
                 friend = row and row[0]
             realm.join(con, uid, msg.get('patron'), gods, day, friend=friend)
+            realm.gods_join(con, gods)
     elif a == 'siege':
         q, r = msg.get('q'), msg.get('r')
         if type(q) is not int or type(r) is not int:
@@ -1161,8 +1192,8 @@ async def realm_cmd(room, uid, msg, ws):
             new = realm.besiege(con, uid, q, r, gods, day, guest=is_guest(uid))
             foe = realm.siege(con, new)['defender']
         if foe:
-            await realm_call(foe, uid, name, new, q, r)
-            asyncio.get_running_loop().run_in_executor(None, tg_send, foe, TG_CALL.format(n=name))
+            await realm_call(foe, name, new, q, r)
+            asyncio.get_running_loop().run_in_executor(None, tg_send, foe, tg_message(foe, 'call', name))
     elif a == 'leave':
         realm_battles(uid)
         with db() as con:
@@ -1218,8 +1249,8 @@ async def realm_cmd(room, uid, msg, ws):
                 extra['join'] = room.code
             room.realm, room.march, room.aid, room.match = sid, None, None, None
             room.seats = [{**x, 'deck': None} for x in room.seats if x['uid'] == uid]
-            if s['phase'] == 'wait':
-                await realm_call(s['defender'] if uid == s['attacker'] else s['attacker'], uid, name, sid, s['q'], s['r'], room.code, mine=uid == s['defender'])
+            if s['phase'] == 'wait' and not realm.is_god(s['attacker']):
+                await realm_call(s['defender'] if uid == s['attacker'] else s['attacker'], name, sid, s['q'], s['r'], room.code, mine=uid == s['defender'])
             else:
                 room.seats.append({'uid': BOT_UID, 'name': BOT_NAME, 'deck': None})
             await push(room)               # далі гравець обирає колоду, як у звичайній партії
@@ -1312,7 +1343,7 @@ def finish_match(room, m):
                             realm.save_deck(con, x['uid'], x['deck']['god'], x['deck']['cards'])
             if getattr(m, 'realm', None):
                 with db() as con:
-                    land = realm.result(con, m.gid, room.seats[m.winner]['uid'] == m.attacker if m.winner in (0, 1) else None)
+                    land = realm.result(con, m.gid, room.seats[m.winner]['uid'] == (BOT_UID if realm.is_god(m.attacker) else m.attacker) if m.winner in (0, 1) else None)
                 m.realm = {k: land[k] for k in ('siege', 'id', 'q', 'r', 'wins', 'losses', 'need')} if land else {'siege': 'over', 'id': m.realm['id']}
             if getattr(m, 'march', None):
                 me = m.march_seat = 1 - room.seat_of(BOT_UID)
@@ -1339,8 +1370,8 @@ def finish_match(room, m):
         return True
     if invs:
         loop.create_task(notify_referral(invs))
-    if land and land['defender'] and is_bot_room(room) and land['siege'] in ('won', 'lost'):
-        loop.run_in_executor(None, tg_send, land['defender'], TG_LOST if land['siege'] == 'won' else TG_HELD)
+    if land and land['defender'] and land['defender'] not in {x['uid'] for x in room.seats} and land['siege'] in ('won', 'lost'):
+        loop.run_in_executor(None, tg_send, land['defender'], tg_message(land['defender'], 'lost' if land['siege'] == 'won' else 'held'))
     if helped and m.winner in (0, 1):
         loop.create_task(notify_aid(helped, room.seats[m.march_seat]['name'], m.winner == m.march_seat))
     return True
@@ -1644,6 +1675,7 @@ async def handle(room, uid, msg, ws):
         return
     elif t == 'lang':
         ws.state.lang = I18N.norm(msg.get('lang'))
+        save_lang(uid, ws.state.lang)
         await push(room)
         return
     elif t == 'opened':
@@ -1776,6 +1808,7 @@ async def ws_endpoint(ws: WebSocket):
     src = metrics.source(q.get('from'), q.get('via'), bool(q.get('ref') and known_ref(uid, q['ref'])), ws.headers.get('host', ''))
     if seen(uid, name, src, q.get('bg') != '1') and q.get('ref') and not is_guest(uid):
         note_referral(uid, q.get('ref'))
+    save_lang(uid, L)
     code = (q.get('room') or '').strip().upper()
     # від пошуку кімнати до посадки немає жодного await, тому двоє не займуть одне місце
     if code and code not in ROOMS:
@@ -1809,6 +1842,20 @@ async def ws_endpoint(ws: WebSocket):
         await push(room)
 
 
+async def realm_gods():
+    """Раз на пів години боги ходять на спільній карті."""
+    while True:
+        try:
+            with tx() as con:
+                active = [u for u, in con.execute('SELECT uid FROM players WHERE last_seen>?', (time.time() - 2 * 86400,))]
+                new = realm.gods_act(con, list(G.C.GODS), active, quests.today())
+            for sid, foe, god, q, r in new:
+                await realm_call(foe, god, sid, q, r, god=True)
+        except Exception as e:
+            print('realm gods error:', type(e).__name__, e, flush=True)
+        await asyncio.sleep(1800)
+
+
 async def janitor():
     while True:
         await asyncio.sleep(3600)
@@ -1826,3 +1873,5 @@ async def janitor():
 @app.on_event('startup')
 async def _start():
     asyncio.create_task(janitor())
+    if REALM:
+        asyncio.create_task(realm_gods())

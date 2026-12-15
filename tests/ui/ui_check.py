@@ -105,6 +105,11 @@ SCREENS = [
     ('realm_bot', REALM_FAKE + "fake([{mine:true,foe:999,phase:'bot',losses:1}]);await W(400);MP.pick(MP.find(F.q,F.r));await W(200)"),
     ('realm_called', REALM_FAKE + "fake([{mine:false,foe:999,phase:'wait',wins:1}]);await W(400);MP.pick(MP.find(F.q,F.r));await W(200)"),
     ('realm_fight', REALM_FAKE + "fake([{mine:true,foe:999,phase:'wait',wins:1,losses:1}],[{id:7,code:'ABCDE',claim:true}]);await W(400);MP.pick(MP.find(F.q,F.r));await W(200)"),
+    ('realm_god', REALM_FAKE + "fake([{mine:false,foe:999,phase:'wait'}]);{const m=structuredClone(MP.M),P=m.state.players;for(const k in P)if(k!=='999'&&P[k].patron==='Селестор')P[k].patron='Ферон';Object.assign(P[999],{bot:true,patron:'Селестор'});MP.msg(m)}await W(400);MP.pick(MP.find(F.q,F.r));await W(200)"),
+    ('realm_godland', REALM_FAKE + "fake([]);{const m=structuredClone(MP.M),P=m.state.players;for(const k in P)if(k!=='999'&&P[k].patron==='Селестор')P[k].patron='Ферон';Object.assign(P[999],{bot:true,patron:'Селестор'});MP.msg(m)}await W(400);MP.pick(MP.find(F.q,F.r));await W(200)"),
+    ('realm_godsiege', REALM_FAKE + "fake([{mine:true,foe:999,phase:'bot'}]);{const m=structuredClone(MP.M),P=m.state.players;for(const k in P)if(k!=='999'&&P[k].patron==='Селестор')P[k].patron='Ферон';Object.assign(P[999],{bot:true,patron:'Селестор'});MP.msg(m)}await W(400);MP.pick(MP.find(F.q,F.r));await W(200)"),
+    ('realm_rules_end', "MP.shut();MP.rules();await W(300);document.querySelector('#mp .sc img[src*=gt_temple]').scrollIntoView({block:'center'});await W(200)"),
+    ('realm_callgod', "MP.shut();MP.msg({t:'realmcall',id:7,name:'Селестор',q:0,r:0,code:null,mine:false,god:true});await W(300)"),
     ('realm_call', "MP.shut();MP.msg({t:'realmcall',id:7,name:'Максиміліан-Олександр',q:0,r:0,code:null,mine:false});await W(300)"),
     ('realm_end', "closeOv();MP.close();CALLS=1;renderLobby();$('lobbybody').scrollTop=0;await W(200)"),
     ('realm_lobby', "CALLS=0;L.march='realm';renderLobby();$('lobbybody').scrollTop=0;await W(200)"),
@@ -116,6 +121,9 @@ SCREENS = [
     # стани бою, яких не видно на першому ході: повна мана, пастки, реліквія, істоти, хід суперника, вибір цілі, підказки
     ('battle_full', BOARD + "S.me.mana=S.me.max_mana=10;S.me.deck=38;S.me.traps=2;S.me.iskra=1;S.opp.max_mana=S.opp.mana=10;S.opp.traps=2;const rl=Object.entries(CAT.cards).find(([k,c])=>c.type==='relic'||/релік/i.test(c.type_uk||c.typ||''));if(rl)S.me.relic=S.opp.relic={id:rl[0],name:rl[1].name||'',atk:3,dur:2};renderGame();await W(300);document.querySelectorAll('.turnban').forEach(e=>e.remove())"),
     ('battle_reveal', "revealQ.length=0;document.querySelectorAll('.reveal').forEach(e=>e.remove());revealBusy=false;revealQ.push({id:S.me.hand[0].id,cap:t('{name} грає',{name:S.opp.name})});nextReveal();turnBanner(true)"),
+    ('battle_settrap', "revealQ.length=0;document.querySelectorAll('.reveal,.turnban').forEach(e=>e.remove());revealBusy=false;revealQ.push({id:'BACK',cap:'⚠ '+t('{name} ставить пастку',{name:S.opp.name}),sub:t('Вона спрацює сама, коли ви виконаєте її умову.'),setTrap:1});nextReveal();await W(150);{const d=document.querySelector('.reveal'),c=d.cloneNode(true);c.style.animation='none';c.style.opacity=1;d.remove();document.body.appendChild(c)}await W(200)"),
+    ('battle_trap', "revealQ.length=0;document.querySelectorAll('.reveal,.turnban').forEach(e=>e.remove());revealBusy=false;revealQ.push({id:S.me.hand[0].id,cap:'⚠ '+t('Спрацювала пастка!'),sub:t('Торкніться, щоб роздивитися'),trap:1});nextReveal();await W(150);{const d=document.querySelector('.reveal'),c=d.cloneNode(true);c.style.animation='none';c.style.opacity=1;d.remove();document.body.appendChild(c)}await W(200)"),
+    ('battle_dice', "revealQ.length=0;document.querySelectorAll('.reveal,.turnban').forEach(e=>e.remove());revealBusy=false;revealQ.push({id:S.me.hand[0].id,dice:4,cap:'🎲 '+t('Випало {n}',{n:4}),sub:''});nextReveal();await W(150);{const d=document.querySelector('.reveal'),c=d.cloneNode(true);c.style.animation='none';c.style.opacity=1;d.remove();document.body.appendChild(c)}await W(200)"),
     ('battle_turn', "document.querySelectorAll('.reveal').forEach(e=>e.remove());turnBanner(true)"),
     ('battle_opp', "document.querySelectorAll('.turnban').forEach(e=>e.remove());window.__a=S.active;S.active=1-S.you;renderGame();turnBanner(false)"),
     ('battle_target', "document.querySelectorAll('.turnban').forEach(e=>e.remove());S.active=window.__a;renderGame();document.querySelectorAll('.turnban').forEach(e=>e.remove());startTarget({kind:'power',targets:[{kind:'hero',seat:S.opp.seat}]},t('Куди 1 пошкодження?'))"),
@@ -152,7 +160,7 @@ COLLECT = r"""
   const name = e => (e.id ? '#' + e.id : e.tagName.toLowerCase() + (e.className && e.className.split ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : '')) + ' «' + (e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 28) + '»';
   const R = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(x => +x.toFixed(2)); };
   const ov = document.getElementById('ov'), mm = document.getElementById('mm'), lg = document.getElementById('log'), mp = document.getElementById('mp');
-  const root = document.querySelector('.turnban,#coach.on,#emopop') ? document.body : lg.classList.contains('on') ? lg : ov.classList.contains('on') ? ov : mp && !mp.hidden ? mp : !mm.hidden ? mm : document.querySelector('.screen.on');
+  const root = document.querySelector('.reveal,.turnban,#coach.on,#emopop') ? document.body : lg.classList.contains('on') ? lg : ov.classList.contains('on') ? ov : mp && !mp.hidden ? mp : !mm.hidden ? mm : document.querySelector('.screen.on');
   const vis = e => { const r = e.getBoundingClientRect(), c = getComputedStyle(e);
     if (r.width < 3 || r.height < 3 || c.visibility === 'hidden' || +c.opacity < .05 || r.bottom <= 0 || r.top >= vh || r.right <= 0 || r.left >= vw) return false;
     for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) { const s = getComputedStyle(p); if (s.overflowY !== 'visible' || s.overflowX !== 'visible') { const q = p.getBoundingClientRect(); if (r.bottom <= q.top + 2 || r.top >= q.bottom - 2 || r.right <= q.left + 2 || r.left >= q.right - 2) return false; } }
@@ -170,6 +178,7 @@ COLLECT = r"""
   for (const e of root.querySelectorAll('*')) {
     if (!vis(e) || e.closest('svg') && e.tagName !== 'svg') continue;
     const c = getComputedStyle(e), r = e.getBoundingClientRect();
+    if (e.matches('img.ic') && e.naturalWidth && !/contain|scale-down/.test(c.objectFit) && Math.abs(Math.log(r.width / r.height * e.naturalHeight / e.naturalWidth)) > .12) add('error', 'розтягнута іконка', e, `${Math.round(r.width)}×${Math.round(r.height)} замість пропорцій ${e.naturalWidth}×${e.naturalHeight}`);
     if (e.tagName === 'IMG' && e.complete && !e.naturalWidth) add('error', 'картинка', e, 'не завантажилась: ' + e.src.split('/').pop());
     const bi = c.borderImageSource, bg = c.backgroundImage;
     const plate = bi && bi !== 'none';

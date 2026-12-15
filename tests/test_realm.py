@@ -207,6 +207,56 @@ M._kind = lambda seed, h: 'treasury' if h == free[0] else 'wild'
 check('захоплена скарбниця дає +1', M.tribute(con, 'a', GODS, '2027-01-09')['got'] == 2)
 M._kind = M.kind_
 
+# боги: п'ять сусідів, за яких грає комп'ютер
+con = sqlite3.connect(':memory:'); M.init_db(con)
+M.gods_join(con, GODS, 0)
+check('без людей богів немає', not con.execute('SELECT 1 FROM r_player').fetchone())
+M.join(con, 'a', 'Ферон', GODS, D1, 0); M.gods_join(con, GODS, 0); M.gods_join(con, GODS, 0)
+G = [u for u, in con.execute("SELECT uid FROM r_player WHERE uid LIKE 'god:%'")]
+lands = lambda u: sum(v == u for v in M._land(con, 1)[1].values())
+check('п\'ять богів, кожен раз', len(G) == 5 and len({u.split(':')[2] for u in G}) == 5)
+check('у бога одразу 10 ділянок', all(lands(u) == 10 for u in G))
+M.join(con, 'b', 'Ферон', GODS, D1, 0, friend='a')
+caps = {u: (q, r) for u, q, r in con.execute('SELECT uid, cap_q, cap_r FROM r_player')}
+check('друг і далі селиться поруч', M.dist(caps['a'], caps['b']) == M.GAP)
+check('бог не заходить у запас новачка', not any(M.dist(h, caps[p]) <= 2 for h, v in M._land(con, 1)[1].items() if M.is_god(v) for p in 'ab'))
+M.gods_act(con, GODS, [], D1, 60)
+check('бог відпочиває між діями', all(lands(u) == 10 for u in G))
+t = 0
+for i in range(40):
+    t += M.GOD_REST; M.gods_act(con, GODS, [], D1, t)
+check('бог росте до межі', all(10 < lands(u) <= M.GOD_LANDS for u in G))
+check('хто не грає, того боги не чіпають', not con.execute('SELECT 1 FROM r_siege').fetchone())
+god = G[0]; gh = next(h for h, v in M._land(con, 1)[1].items() if v == god and M.dist(h, caps[god]) > 1 and any(x not in M._land(con, 1)[1] for x in M.around(h)))
+near = next(x for x in M.around(gh) if x not in M._land(con, 1)[1])
+def own_(u, hs):
+    con.executemany('INSERT OR REPLACE INTO r_hex(realm, q, r, owner, ts) VALUES (1,?,?,?,0)', [(*h, u) for h in hs])
+own_('a', [near])
+t += M.DAY; call = lambda act: [x for _ in range(30) for x in M.gods_act(con, GODS, act, D1, t)]
+check('малого гравця боги не чіпають', lands('a') < M.GOD_PREY and not call(['a']))
+far = [h for h in M.ring(30)][:4]; own_('a', far)
+new = []
+for i in range(60):
+    t += M.GOD_REST; new = M.gods_act(con, GODS, ['a'], D1, t)
+    if new: break
+    con.execute('DELETE FROM r_hex WHERE owner=? AND ts=?', (god, t))
+check('бог кличе сусіда на бій', len(new) == 1 and new[0][1] == 'a' and new[0][2] in GODS)
+sid = new[0][0]; s = M.siege(con, sid, t)
+check('гравець має 24 години', s['phase'] == 'wait' and s['answer_by'] - t == M.DAY)
+check('другого виклику від богів за добу немає', not [x for k in (1, 2, 3) for x in M.gods_act(con, GODS, ['a'], D1, t + k * M.GOD_REST) if x[1] == 'a'])
+o0 = con.execute("SELECT orders FROM r_player WHERE uid='a'").fetchone()[0]
+check('проти бога бій одразу, без чекання', M.battle(con, sid, 'g1', False, t)['god'] == s['attacker'].split(':')[2])
+check('захист від бога дає наказ', M.result(con, 'g1', False, t)['siege'] == 'on' and con.execute("SELECT orders FROM r_player WHERE uid='a'").fetchone()[0] == min(8, o0 + 1))
+h = (s['q'], s['r'])
+M._sweep(con, t + M.DAY + 1)
+check('не прийшов — земля лишається', con.execute('SELECT state FROM r_siege WHERE id=?', (sid,)).fetchone()[0] == 'expired' and M.owner(con, 1, h) == 'a')
+t += 3 * M.DAY; own_('a', [near]); own_(god, [gh]); con.execute("UPDATE r_player SET orders=8, orders_day=? WHERE uid='a'", (D1,))
+n = M.besiege(con, 'a', *gh, GODS, D1, t, guest=True)
+check('на бога може напасти й гість, бій одразу', M.siege(con, n, t)['phase'] == 'bot' and M.battle(con, n, 'g2', False, t)['level'] in (1, 2))
+M.result(con, 'g2', True, t); M.battle(con, n, 'g3', False, t)
+check('дві перемоги забирають землю бога', M.result(con, 'g3', True, t)['siege'] == 'won' and M.owner(con, 1, gh) == 'a')
+check('бога позначено як комп\'ютер', {p['bot'] for p in M.state(con, 'a', GODS, D1, t)['players'].values()} == {True, False})
+
 # переклади всіх відмов
 import inspect, re  # noqa: E402
 from i18n import runtime as R  # noqa: E402

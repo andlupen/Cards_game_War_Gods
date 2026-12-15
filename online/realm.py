@@ -23,6 +23,11 @@ SIEGE_TTL = {'wild': DAY, 'land': ANSWER + DAY}
 LOSSES_MAX = 2
 DEFENDER_MAX = 2                         # втрат і облог на одного власника за добу
 PAIR_MAX = 3                             # облог на добу від того самого гравця
+GOD_LANDS = 16                           # більше ділянок бог сам не бере
+GOD_START = 3                            # стільки диких ділянок бог має одразу, щоб сусідам було за що битися
+GOD_RING = 9                             # так далеко від центру стоять столиці богів
+GOD_REST = 6 * 3600                      # перерва між діями бога
+GOD_PREY = 10                            # на гравця з меншою землею боги не нападають
 VIEW = 4                                 # на скільки ділянок видно навколо своїх земель
 
 COLS = ('id', 'realm', 'q', 'r', 'attacker', 'defender', 'need', 'wins', 'losses', 'garrison', 'started', 'answer_by', 'ends')
@@ -65,6 +70,11 @@ def _kind(seed, h):
 def _god(seed, h, gods):
     """Землі богів — плями приблизно по 20 ділянок, а не строкатий килим."""
     return random.Random(f'{seed}:god:{(h[0] + h[1] // 2) // 5}:{h[1] // 4}').choice(list(gods))
+
+
+def is_god(uid):
+    """Бог-суперник: за нього грає комп'ютер. У грі він так і підписаний, за людину не видаємо."""
+    return bool(uid) and uid.startswith('god:')
 
 
 def kind(con, realm, h):
@@ -208,7 +218,7 @@ def state(con, uid, gods, day, now=None):
                     'wins': s['wins'], 'losses': s['losses'], 'need': s['need'], 'answer_by': s['answer_by'], 'ends': s['ends']})
     return {'me': m['id'], 'patron': m['patron'], 'orders': m['orders'], 'orders_max': ORDERS_MAX, 'lands': len(mine), 'reserve_until': m['reserve_until'],
             'tribute': m['tribute'], 'tribute_chest': TRIBUTE_CHEST, 'tribute_ready': m['tribute_day'] != day and _tribute(seed, mine, home) > 0,
-            'players': {pl[u]['id']: {'patron': pl[u]['patron'], 'lands': n} for u, n in cnt.items()}, 'sieges': out, 'hexes': hexes}
+            'players': {pl[u]['id']: {'patron': pl[u]['patron'], 'lands': n, 'bot': is_god(u)} for u, n in cnt.items()}, 'sieges': out, 'hexes': hexes}
 
 
 def who(con, ids):
@@ -260,17 +270,17 @@ def besiege(con, uid, q, r, gods, day, now=None, guest=False):
     if _sieges(con, f"attacker=? AND defender IS {'NOT ' if foe else ''}NULL", uid):
         raise ValueError('Спершу закінчи поточну облогу')
     if foe:
-        if guest:
+        if guest and not is_god(foe):
             raise ValueError("Щоб нападати на гравців, прив'яжи Telegram")
         prev, ts = con.execute('SELECT prev, ts FROM r_hex WHERE realm=? AND q=? AND r=?', (m['realm'], q, r)).fetchone()
         revenge = prev == uid and now - ts < DAY
         n = lambda u: sum(x == u for x in own.values())
-        if not revenge and n(uid) > 2 * n(foe):
+        if not revenge and not is_god(foe) and n(uid) > 2 * n(foe):
             raise ValueError('Цей гравець має вдвічі менше землі, ніж ти. Обери рівного')
         lost = con.execute("SELECT COUNT(*) FROM r_siege WHERE defender=? AND (state='on' OR state='won' AND ended>?)", (foe, now - DAY)).fetchone()[0]
-        if lost >= DEFENDER_MAX:
+        if lost >= DEFENDER_MAX and not is_god(foe):
             raise ValueError('Сьогодні на цього гравця вже досить нападали')
-        if con.execute('SELECT COUNT(*) FROM r_siege WHERE attacker=? AND defender=? AND started>?', (uid, foe, now - DAY)).fetchone()[0] >= PAIR_MAX:
+        if con.execute('SELECT COUNT(*) FROM r_siege WHERE attacker=? AND defender=? AND started>?', (uid, foe, now - DAY)).fetchone()[0] >= PAIR_MAX and not is_god(foe):
             raise ValueError('Ти вже тричі за добу нападав на цього гравця')
     if m['orders'] < 1:
         raise ValueError('Накази скінчилися. Нові будуть завтра')
@@ -282,7 +292,7 @@ def besiege(con, uid, q, r, gods, day, now=None, guest=False):
         deck = json.dumps({'god': _god(_seed(con, m['realm']), h, gods), 'cards': None}, ensure_ascii=False)
     con.execute('UPDATE r_player SET orders = orders - 1 WHERE uid=?', (uid,))
     return con.execute('INSERT INTO r_siege(realm, q, r, attacker, defender, need, garrison, day, started, answer_by, ends) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
-                       (m['realm'], q, r, uid, foe, 2 if foe and not revenge else 1, deck, day, now, now + (ANSWER if foe else 0),
+                       (m['realm'], q, r, uid, foe, 2 if foe and not revenge else 1, deck, day, now, now + (ANSWER if foe and not is_god(foe) else 0),       # бог завжди готовий до бою
                         now + SIEGE_TTL['land' if foe else 'wild'])).lastrowid
 
 
@@ -312,10 +322,14 @@ def battle(con, sid, gid, live, now=None):
     _idle(con, sid)
     if live and s['phase'] == 'wild':
         raise ValueError("Дику землю боронить комп'ютер")
-    if not live and s['phase'] == 'wait':
+    if not live and s['phase'] == 'wait' and not is_god(s['attacker']):
         raise ValueError('Ще чекаємо: власник має 24 години, щоб прийти на бій')
     con.execute('INSERT INTO r_battle(gid, siege, live, ts) VALUES (?,?,?,?)', (gid, sid, int(bool(live)), now))
     cap = con.execute('SELECT cap_q, cap_r FROM r_player WHERE uid=?', (s['attacker'],)).fetchone()
+    if is_god(s['attacker']) or is_god(s['defender']):          # сильний бот — лише проти того, хто вже має чималу землю
+        man = s['defender'] if is_god(s['attacker']) else s['attacker']
+        big = 7 + con.execute('SELECT COUNT(*) FROM r_hex WHERE realm=? AND owner=?', (s['realm'], man)).fetchone()[0] >= TRIBUTE_FROM
+        return {**json.loads(s['garrison']), 'level': 1 + big, 'kind': 'land'}
     return {**json.loads(s['garrison']), 'level': 2 if s['defender'] else _level((s['q'], s['r']), cap), 'kind': 'land' if s['defender'] else 'wild'}
 
 
@@ -345,8 +359,67 @@ def result(con, gid, won, now=None):
     elif losses >= LOSSES_MAX:
         out['siege'] = 'lost'
     con.execute('UPDATE r_siege SET wins=?, losses=?, state=?, ended=? WHERE id=?', (wins, losses, out['siege'], None if out['siege'] == 'on' else now, s['id']))
-    if b[1] and not won:                   # живий захист вигідний: +1 наказ власникові
+    if (b[1] or is_god(s['attacker'])) and not won:      # живий захист вигідний: +1 наказ власникові
         con.execute('UPDATE r_player SET orders=MAX(orders, MIN(?, orders+1)) WHERE uid=?', (ORDERS_MAX, s['defender']))
+    return out
+
+
+# ---------------------------------------------------------------- боги
+def gods_join(con, gods, now=None):
+    """Поселити в кожному краю, де є люди, усіх богів. Запасу новачка в них немає."""
+    now = time.time() if now is None else now
+    for (realm,) in con.execute("SELECT DISTINCT realm FROM r_player WHERE uid NOT LIKE 'god:%'").fetchall():
+        for i, g in enumerate(gods):
+            uid = f'god:{realm}:{g}'
+            if con.execute('SELECT 1 FROM r_player WHERE uid=?', (uid,)).fetchone():
+                continue
+            spots = ring(GOD_RING)             # колом довкола центру: середина лишається людям і їхнім друзям
+            q, r = _place(con, realm, spots[i * len(spots) // len(gods)])
+            con.execute('INSERT INTO r_player(uid, realm, patron, cap_q, cap_r, orders, orders_day, reserve_until, joined) VALUES (?,?,?,?,?,0,?,0,?)', (uid, realm, g, q, r, '2000-01-01', now))
+            for _ in range(GOD_START):
+                _god_grab(con, uid, realm, now)
+
+
+def _god_grab(con, uid, realm, now):
+    """Бог бере дику ділянку, найближчу до своєї столиці. Бою немає: там комп'ютер грав би сам із собою."""
+    pl, own, home = _land(con, realm)
+    busy = {(s['q'], s['r']) for s in _sieges(con, 'realm=?', realm)}
+    fit = sorted({x for h, u in own.items() if u == uid for x in around(h) if x not in own and x not in busy and _closed(pl, own, home, uid, x, now) is None})
+    if not fit or sum(u == uid for u in own.values()) >= GOD_LANDS:
+        return None
+    h = min(fit, key=lambda x: (dist(x, pl[uid]['cap']), random.random()))
+    con.execute('INSERT INTO r_hex(realm, q, r, owner, ts) VALUES (?,?,?,?,?)', (realm, *h, uid, now))
+    return h
+
+
+def gods_act(con, gods, active, day, now=None):
+    """Хід богів (сервер кличе раз на пів години): кожен після перерви або кличе сусіда на бій, або бере дику ділянку.
+    active — uid гравців, які недавно були в грі: інших не чіпаємо. Повертає нові облоги [(номер, гравець, бог, q, r)]."""
+    now = time.time() if now is None else now
+    _sweep(con, now)
+    gods_join(con, gods, now)
+    out = []
+    for uid, realm, patron, joined in con.execute("SELECT uid, realm, patron, joined FROM r_player WHERE uid LIKE 'god:%' ORDER BY id").fetchall():
+        last = con.execute('SELECT MAX(x) FROM (SELECT MAX(ts) x FROM r_hex WHERE realm=? AND owner=? UNION ALL SELECT MAX(started) FROM r_siege WHERE attacker=?)', (realm, uid, uid)).fetchone()[0]
+        if now - max(last or 0, joined) < GOD_REST:
+            continue
+        pl, own, home = _land(con, realm)
+        busy, lost = {(s['q'], s['r']) for s in _sieges(con, 'realm=?', realm)}, _lost(con, uid, now)
+        prey = []
+        if not _sieges(con, 'attacker=?', uid):
+            for u in {own[x] for h, v in own.items() if v == uid for x in around(h) if x in own} & set(active):
+                if is_god(u) or sum(v == u for v in own.values()) < GOD_PREY:
+                    continue
+                if con.execute("SELECT 1 FROM r_siege WHERE defender=? AND (state='on' OR started>? AND attacker LIKE 'god:%')", (u, now - DAY)).fetchone():
+                    continue               # від богів — не більше одного виклику на добу й не поверх чужої облоги
+                prey += [h for h, v in own.items() if v == u and h not in busy and h not in lost and _closed(pl, own, home, uid, h, now) is None]
+        if prey and random.random() < .5:
+            h = random.choice(sorted(prey))
+            sid = con.execute('INSERT INTO r_siege(realm, q, r, attacker, defender, need, garrison, day, started, answer_by, ends) VALUES (?,?,?,?,?,2,?,?,?,?,?)',
+                              (realm, *h, uid, own[h], json.dumps({'god': patron, 'cards': None}, ensure_ascii=False), day, now, now + ANSWER, now + ANSWER)).lastrowid       # не прийшов — облога згасає, земля лишається
+            out.append((sid, own[h], patron, *h))
+        else:
+            _god_grab(con, uid, realm, now)
     return out
 
 

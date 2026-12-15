@@ -78,7 +78,7 @@ const tierOf = n => n >= 20 ? 3 : n >= 12 ? 2 : 1;
 function take(m) {
   M = m; R = m.t === 'realm';
   if (!m.state) return;
-  if (R) for (const h of m.state.hexes) h.own = h.owner === m.state.me;
+  if (R) { for (const h of m.state.hexes) h.own = h.owner === m.state.me; for (const p of Object.values(m.state.players)) if (p.bot) p.name = gn(p.patron); }      // боги: імена мовою гравця
   const was = sel && key(sel.q, sel.r); C = new Map();
   for (const h of m.state.hexes) C.set(key(h.q, h.r), {...h, x: CX + CW * (h.q + h.r / 2), y: CY + RY * h.r, deco: R ? '' : DECO[key(h.q, h.r)]});
   all = [...C.values()]; own = all.filter(c => c.own); cap = all.find(c => c.kind === 'capital' && c.own);
@@ -258,15 +258,17 @@ function rwhy(c, s) {
 function rcard(c, s) {
   const q = siegeAt(c), rows_ = [], p = c.owner && !c.own ? foeOf(c.owner) : null, fight = q && M.battles.find(b => b.id === q.id), foe = q && q.foe ? esc(foeOf(q.foe).name || '') : '';
   const god = c.own ? s.patron : p ? p.patron : c.god, kind = c.own && c.kind === 'wild' ? t('Твоя ділянка') : p && c.kind === 'wild' ? t('Чужа ділянка') : KIND[c.kind]();
-  let ttl = kind, sub = p ? t('Володар: {name}', {name: esc(p.name || '')}) : '', b = '', note = '';
+  let ttl = kind, bot = q && q.foe && foeOf(q.foe).bot, ready = t('За бога грає комп’ютер. Він завжди готовий до бою.'), b = '', note = '';
+  let sub = p ? t('Володар: {name}', {name: esc(p.name || '')}) : '';
   if (q) {
     ttl = q.mine ? t('Облога') : t('Твою землю облягають'); sub = foe ? (q.mine ? t('Проти: {name}', {name: foe}) : t('Нападник: {name}', {name: foe})) : kind;
     if (fight) b = btn(t('Повернутись до бою'), `goRoom('${fight.code}')`) + (fight.claim ? btn(t('Суперник не ходить'), `claim(${q.id})`, 1) : '') + btn(t('Здатися'), `giveup(0,${q.id})`, 1);
     else if (q.phase === 'wild') { note = t('Гарнізон: {god}, {bot}.', {god: gn(c.god), bot: BOT[c.level]()}) + ' ' + left(q) + '.'; b = btn(t('До бою'), `fight(${q.id})`); }
+    else if (q.mine && bot) { note = ready; b = btn(t('До бою'), `fight(${q.id})`); }
     else if (q.mine) { const w = q.phase === 'wait';
       note = w ? (q.code ? t('{name} уже чекає на тебе за столом!', {name: foe}) : t('Це справжня партія вдвох. Чекаємо володаря: {left}. Потім за нього битиметься бот.', {left: until(q.answer_by)})) : t('Володар не прийшов. Його колодою грає бот.');
       b = btn(w ? (q.code ? t('Сісти за стіл') : t('Відкрити стіл і чекати')) : t('Битися з ботом'), `fight(${q.id})`); }
-    else if (q.phase === 'wait' || q.code) { note = q.code ? t('{name} уже чекає на тебе за столом!', {name: foe}) : t('Прийди на бій: {left}. Не прийдеш — за тебе битиметься бот твоєю колодою.', {left: until(q.answer_by)});
+    else if (q.phase === 'wait' || q.code) { note = q.code ? t('{name} уже чекає на тебе за столом!', {name: foe}) : bot ? t('Прийди на бій: {left}. Без бою бог землі не забере.', {left: until(q.answer_by)}) : t('Прийди на бій: {left}. Не прийдеш — за тебе битиметься бот твоєю колодою.', {left: until(q.answer_by)});
       b = btn(t('Прийняти бій'), `fight(${q.id})`); }
     else { note = t('Час минув: землю боронить бот твоєю колодою.'); b = btn(t('Бот боронить твою землю'), '', 1, 1); }
     if (q.mine && !fight) b += btn(t('Зняти облогу'), `leave(${q.id})`, 1);
@@ -276,17 +278,18 @@ function rcard(c, s) {
   } else {
     if (p) rows_.push(['guard', t('Покровитель'), gn(p.patron)], ['fort', t('Володіння'), lands(p.lands)]); else if (c.kind !== 'crater') rows_.push(['guard', t('Охорона'), gn(c.god) + ', ' + BOT[c.level]()]);
     if (c.kind === 'crater') note = t('Тут колись упала шоста іскра. Кратер відкриється згодом.');
-    else if (!isHome(c)) { rows_.push(['win', t('Для перемоги'), wins(c.need)], ['gift', t('Дає'), gives(c)]); if (p) note = t('Це бій із живим гравцем. Він має 24 години, щоб прийти.'); }
+    else if (!isHome(c)) { rows_.push(['win', t('Для перемоги'), wins(c.need)], ['gift', t('Дає'), gives(c)]); if (p) note = p.bot ? ready : t('Це бій із живим гравцем. Він має 24 години, щоб прийти.'); }
     const same = sieges().some(x => x.mine && !x.foe === !p);
     b = !c.can ? btn(rwhy(c, s), '', 1, 1) : same ? btn(t('Спершу закінчи облогу'), '', 1, 1) : s.orders < 1 ? btn(t('Накази скінчились до завтра'), '', 1, 1) : btn(p ? t('Викликати на бій · 1 наказ') : t('Облягати · 1 наказ'), 'siege()');
   }
   paint(`<h2>${ttl}</h2>${sub ? `<div class="sub">${sub}</div>` : ''}<div class="rule"></div>${q ? score(q) : ''}${rows_.length ? rows(rows_) : ''}${note ? `<p class="sub" style="margin:0 0 12px">${note}</p>` : ''}${b}`, god);
 }
 function call(m) {            // суперник кличе на бій
+  if (m.god) m.name = gn(m.name);
   if (on) ask1({a: 'state'}); CALLS = m.mine ? CALLS : Math.max(1, CALLS); if (L && !S) renderLobby();
   const txt = m.mine ? t('{name} приймає бій і чекає за столом!', {name: m.name}) : m.code ? t('{name} чекає на тебе за столом. Бій за твою землю!', {name: m.name}) : t('{name} облягає твою землю!', {name: m.name});
   if (S && S.phase !== 'over' || $('ov').classList.contains('on') && $('ov').dataset.kind !== 'realm') return toast(txt);       // старе вікно виклику замінюємо новим
-  wn('realm', {ic: PLT('gt_swords'), ttl: t('Війна за землі'), body: `<p><b>${esc(txt)}</b></p>${m.code ? '' : `<p>${t('Маєш 24 години, щоб прийти на бій. Не прийдеш — за тебе битиметься бот твоєю колодою.')}</p>`}`,
+  wn('realm', {ic: PLT('gt_swords'), ttl: t('Війна за землі'), body: `<p><b>${esc(txt)}</b></p>${m.code ? '' : `<p>${m.god ? t('Маєш 24 години, щоб прийти на бій. Без бою бог землі не забере.') : t('Маєш 24 години, щоб прийти на бій. Не прийдеш — за тебе битиметься бот твоєю колодою.')}</p>`}`,
     foot: `<button class="wide" onclick="closeOv();MP.fight(${+m.id})">${t('До бою')}</button><button class="ghost full" onclick="closeOv()">${t('Не зараз')}</button>`});
 }
 function pick(c) {
@@ -299,6 +302,7 @@ const RULES = () => [
   [IMG('c_i_win'), t('<b>Дика земля.</b> Торкнись ділянки із золотими кутиками й почни облогу. Одна перемога над ботом — і вона твоя.')],
   [IMG('siege'), t('<b>Земля іншого гравця.</b> Виклич його на бій. Це справжня партія вдвох до 2 перемог. Дві поразки знімають облогу.')],
   [PLT('gt_book'), t('<b>24 години.</b> Стільки володар має, щоб прийти. Не прийшов — його колодою грає бот.')],
+  [PLT('gt_temple'), t('<b>Боги.</b> На карті живуть і п’ятеро богів. За них грає комп’ютер: вони беруть дикі землі, кличуть сусідів на бій і завжди готові битися.')],
   [SWORDS, t('<b>Накази.</b> Облога коштує 1 наказ. Щодня додається 4, накопичити можна 8. За перемогу в захисті — ще 1.')],
   [IMG('c_i_guard'), t('<b>Чесність.</b> Не можна нападати на того, хто має вдвічі менше землі. Запас новачка перші 7 днів бере лише він.')],
   [IMG('vault'), t('<b>Данина.</b> Від 12 ділянок забирай її щодня. Скарбниця подвоює данину. Три частки данини — скриня.')]];

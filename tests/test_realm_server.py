@@ -92,6 +92,47 @@ def concede(r, uid):
     return m
 
 
+async def t_gods():
+    """Бог кличе гравця: бій одразу проти комп'ютера, перемогу бога зараховано йому, Telegram мовчить."""
+    games('tg77'); r = room('tg77')
+    st = (await realm(r, 'tg77', 'join', patron='Ферон'))['state']
+    rid, me = sql('SELECT realm, id FROM r_player WHERE uid=?', 'tg77')[0]
+    gods = sql("SELECT uid FROM r_player WHERE realm=? AND uid LIKE 'god:%'", rid)
+    check('після поселення на карті п\'ять богів', len(gods) == 5, len(gods))
+    g = gods[0][0]; now = S.time.time()
+    h = next(x for x in M.ring(40) if not sql('SELECT 1 FROM r_hex WHERE realm=? AND q=? AND r=?', rid, *x))
+    sql('INSERT INTO r_hex(realm, q, r, owner, ts) VALUES (?,?,?,?,0)', rid, *h, 'tg77')
+    sql('INSERT INTO r_siege(realm, q, r, attacker, defender, need, garrison, day, started, answer_by, ends) VALUES (?,?,?,?,?,2,?,?,?,?,?)',
+        rid, *h, g, 'tg77', json.dumps({'god': g.split(':')[2], 'cards': None}), '2026-12-16', now, now + 86400, now + 86400)
+    v = (await realm(r, 'tg77', 'state'))['state']; q = v['sieges'][0]
+    check('виклик бога видно, ім\'я — бог, позначка комп\'ютера', not q['mine'] and v['players'][str(q['foe'])]['bot'] and v['players'][str(q['foe'])]['name'] == g.split(':')[2], v['players'])
+    SENT.clear()
+    for k, left in ((1, 'on'), (2, 'won')):
+        if k == 1:
+            await realm(r, 'tg77', 'fight', id=q['id'])
+            check('за столом одразу комп\'ютер', S.is_bot_room(r) and r.realm == q['id'])
+        else:
+            r.seats = [{**x, 'deck': None} for x in r.seats]; r.match = None
+        out = await cmd(r, 'tg77', t='deck', **HIS)
+        check('бій почався проти бога', r.match and r.match.phase != 'over' and r.seats[r.seat_of(S.BOT_UID)]['deck']['god'] == g.split(':')[2], out[-1:])
+        m = concede(r, 'tg77')
+        check(f'перемогу бога зараховано ({k})', m.realm['siege'] == left and m.realm['wins'] == k, m.realm)
+    check('землю забрав бог, Telegram мовчить', sql('SELECT owner FROM r_hex WHERE realm=? AND q=? AND r=?', rid, *h)[0][0] == g and not SENT, SENT)
+
+
+async def t_tg_lang():
+    """Повідомлення в Telegram приходить мовою гравця, з кнопкою входу в гру."""
+    games('tg78'); r = room('tg78'); got = {}
+    os.environ['WEBAPP_URL'] = 'https://example.test/'
+    check('мову ще не знаємо — українська', 'облягає' in S.tg_message('tg78', 'call', 'Оля')['text'])
+    for lang in ('uk', 'en', 'ru'):
+        ws = WS(); await S.dispatch(r, 'tg78', json.dumps({'t': 'lang', 'lang': lang}), ws); S.stop_writer(ws)
+        got[lang] = S.tg_message('tg78', 'call', 'Оля')
+    check('виклик трьома мовами', len({m['text'] for m in got.values()}) == 3 and all('Оля' in m['text'] for m in got.values()), got)
+    check('кнопка веде в гру', got['ru']['reply_markup']['inline_keyboard'][0][0] == {'text': 'Открыть игру Война за земли', 'web_app': {'url': 'https://example.test/'}}, got['ru'])
+    check('усі тексти мають три мови', all(set(v) == {'uk', 'en', 'ru'} for v in S.TG_TEXT.values()))
+
+
 async def t_access():
     S.seen('tgNew', 'n'); r = room('tgNew')
     check('новачок до 5 партій ще не селиться', '5' in (await realm(r, 'tgNew', 'join', patron='Ферон')).get('msg', ''))

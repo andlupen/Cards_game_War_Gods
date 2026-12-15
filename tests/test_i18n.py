@@ -368,6 +368,18 @@ def t_cache_version():
     check('кеш: i18n.js?v= в index.html дорівнює V в i18n.js', v == q, f'V={v}, ?v={q}')
 
 
+def t_icons_unique():
+    """У кожного символу свій значок: карти суперника колись показували вовка, бо картинку взяли чужу (16.12.2026)."""
+    import re, collections
+    html = open(os.path.join(ROOT, 'online/static/index.html'), encoding='utf-8').read()
+    d = html[html.index('const EMO_IC'):html.index('const EMO_RE')]
+    prs = re.findall(r"'([^']+)': '([^']+)'", d)
+    cnt = collections.Counter(v for _, v in prs)
+    check('значки: жодна картинка не стоїть за двома символами', prs and max(cnt.values()) == 1, str([x for x in prs if cnt[x[1]] > 1]))
+    lost = [v for _, v in prs if not v.startswith('em_') and not os.path.exists(os.path.join(ROOT, 'online/static/ui/icons', v + '.webp'))]
+    check('значки: усі файли на місці', not lost, str(lost))
+
+
 for n, f in list(globals().items()):
     if n.startswith('t_') and callable(f):
         try:
