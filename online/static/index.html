@@ -823,6 +823,11 @@ body:has(#ov.on) #coach{display:none}
 #s-lobby .lb-pack.sel .seal{width:calc(var(--u) * 94);height:calc(var(--u) * 94);margin:calc(var(--u) * -6);background:url('/static/ui/lobby/seal_on.webp?v=28') center/100% 100%;box-shadow:none}
 #s-lobby .lb-pack.sel .seal::after{content:none}
 #s-lobby .lb-pack.off .seal{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23d9c08a' d='M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z'/%3E%3C/svg%3E") center/40% no-repeat,url('/static/ui/lobby/seal_off.webp?v=28') center/100% 100%}
+/* рядок знамена: текст не заходить на рамку (поля = ширина рамки), назва в один рядок */
+#s-lobby .lb-pack{padding:calc(var(--u) * 34) calc(var(--u) * 34) calc(var(--u) * 34) calc(var(--u) * 16)}
+#s-lobby .lb-pack .tx{padding:calc(var(--u) * 4) 0}
+#s-lobby .lb-pack .tx b{white-space:nowrap;overflow:hidden;line-height:1.1}
+#s-lobby .lb-pack .tx small{line-height:1.2}
 </style>
 </head>
 <body>
@@ -1211,7 +1216,7 @@ function lbFit() {
   const max = el.parentNode.clientWidth * (600 / 852);       // від 138u до кнопки «⋯» (≈740u)
   for (let i = 0; i < 20 && el.scrollWidth > max; i++) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * .94) + 'px';
   // написи на кнопках-пластинах: зменшуємо шрифт, поки текст не влізе (довгі переклади)
-  document.querySelectorAll('#s-lobby .lb-foot .bar button, #s-lobby .modebar button, #s-lobby .fgtabs button, #s-lobby .lb-rand').forEach(b => {
+  document.querySelectorAll('#s-lobby .lb-foot .bar button, #s-lobby .modebar button, #s-lobby .fgtabs button, #s-lobby .lb-rand, #s-lobby .lb-pack .tx b').forEach(b => {
     b.style.fontSize = '';
     for (let i = 0; i < 14 && b.scrollWidth > b.clientWidth + 1; i++) b.style.fontSize = Math.max(9, parseFloat(getComputedStyle(b).fontSize) * .93) + 'px';
   });
