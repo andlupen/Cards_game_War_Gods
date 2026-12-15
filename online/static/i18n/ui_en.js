@@ -1,6 +1,9 @@
 // Інтерфейс «Знамен Богів»: словник English. Ключ — українська фраза з t('…'); у множині — третя українська форма, значення — масив форм.
 // Перевіряється tests/test_i18n.py: усі ключі з index.html мають бути тут.
 window.UI = {
+ "Запросити": "Invite",
+ "Грати з ботом": "Play vs bot",
+ "Оберіть бога": "Choose a god",
  "Що нового": "What's new",
  "Налаштування": "Settings",
  "За {k} друзів — унікальна карта, якої немає у скринях:": "For {k} friends: a unique card that never drops from chests:",
@@ -66,8 +69,6 @@ window.UI = {
  "Ваша колода": "Your deck",
  "Кузня колод · {n} карт": "Deck Forge · {n} cards",
  "Чекаємо, поки суперник збере колоду. Партія почнеться автоматично.": "Waiting for your opponent to build a deck. The game will start automatically.",
- "Запросити суперника": "Invite an opponent",
- "Грати з комп'ютером": "Play vs the computer",
  "Прибрати комп'ютера": "Remove the computer",
  "Змінити колоду": "Change deck",
  "Готово": "Ready",
@@ -102,7 +103,6 @@ window.UI = {
  "Новачок?": "New here?",
  "Натисни «🎲 Обери за мене» — колода збереться сама. Потім «Готово» і «🤖 Грати з комп'ютером», щоб спокійно навчитись.": "Press \"🎲 Pick for me\" — a deck will be built for you. Then \"Ready\" and \"🤖 Play vs the computer\" to learn at ease.",
  "Обери за мене": "Pick for me",
- "1. Оберіть бога": "1. Choose a god",
  "Сила": "Power",
  "2. Три знамена": "2. Three banners",
  "Усі три свого бога або два свого + одне нейтральне — {n} карт.": "All three of your god's, or two of your god's + one neutral — {n} cards.",
