@@ -781,6 +781,20 @@ body:has(#ov.on) #coach{display:none}
 @media (max-height:720px){.lm{padding-top:calc(var(--u) * 56);padding-bottom:calc(var(--u) * 26)}.lm-h{margin-bottom:calc(var(--u) * 8)}.lm-h span{font-size:calc(var(--u) * 54)}
   .lm-list{gap:calc(var(--u) * 6)}.lm .lm-row{height:calc(var(--u) * 82)}.lm-med{width:calc(var(--u) * 70);height:calc(var(--u) * 70)}
   .lm-div{margin:calc(var(--u) * 10) 0 calc(var(--u) * 4)}.lm .lm-main,.lm .lm-close{height:calc(var(--u) * 84);margin-top:calc(var(--u) * 6)}}
+
+/* прапорець знамена: древко з наконечниками, внутрішня рамка, контрастна емблема (звірка з концептом A, 15.12) */
+#s-lobby .lb-pack .pen{overflow:visible;clip-path:none;background:none;box-shadow:none;padding-top:calc(var(--u) * 26)}
+#s-lobby .lb-pack .pen::after{content:'';position:absolute;left:calc(var(--u) * 6);right:calc(var(--u) * 6);top:calc(var(--u) * 8);bottom:0;z-index:0;
+  background:linear-gradient(90deg,#0000002e,#ffffff1f 45%,#0000001a 60%,#0000002e),var(--pc,#6b6a3a);
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);box-shadow:inset 0 0 0 calc(var(--u) * 3) #f3d99a55,inset 0 0 calc(var(--u) * 18) #0006}
+#s-lobby .lb-pack .pen::before{z-index:2;left:calc(var(--u) * -6);right:calc(var(--u) * -6);top:calc(var(--u) * 2);height:calc(var(--u) * 9);border-radius:calc(var(--u) * 5);
+  background:radial-gradient(circle at 50% 50%,#f3d99a 40%,#8a6230 75%) 0 50%/calc(var(--u) * 12) 100% no-repeat,radial-gradient(circle at 50% 50%,#f3d99a 40%,#8a6230 75%) 100% 50%/calc(var(--u) * 12) 100% no-repeat,linear-gradient(#e9c97c,#7a5426);
+  box-shadow:0 calc(var(--u) * 2) calc(var(--u) * 3) #0007}
+#s-lobby .lb-pack .pen img{position:relative;z-index:1;width:calc(var(--u) * 56);filter:brightness(0) invert(.93) sepia(.35) drop-shadow(0 1px 1px #000a)}
+#s-lobby .g-aurelia .pen{--pc:#ece0c2}
+#s-lobby .g-aurelia .pen::after{box-shadow:inset 0 0 0 calc(var(--u) * 3) #b8924e88,inset 0 0 calc(var(--u) * 16) #7a5a3255}
+#s-lobby .g-aurelia .pen img{filter:drop-shadow(0 1px 1px #5a3a10aa)}
+#s-lobby .g-mortessa .pen{--pc:#5d7896}#s-lobby .g-feron .pen{--pc:#2f4a2c}#s-lobby .g-selestor .pen{--pc:#4a3a72}#s-lobby .g-kaliksar .pen{--pc:#7c2e24}#s-lobby .g-neutral .pen{--pc:#5f6236}
 </style>
 </head>
 <body>
