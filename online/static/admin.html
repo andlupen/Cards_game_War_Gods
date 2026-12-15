@@ -51,7 +51,8 @@ td:first-child,th:first-child,.l{text-align:left!important}td:first-child{white-
 .bar{display:inline-block;height:10px;margin-right:9px;background:var(--gw);border-radius:0 4px 4px 0;vertical-align:0}
 .on{display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;background:#3f7f3a}
 .lk{display:grid;grid-template-columns:92px 1fr 1fr;gap:8px;align-items:center;margin-top:9px}
-.lk button,.tag button{min-height:36px;padding:5px 10px;color:#3a0e0d;background:#f3e4c4;border:1px solid #a87a3a}
+.lk+p{margin:16px 0 6px}
+.lk button{min-height:36px;padding:5px 10px;color:#3a0e0d;background:#f3e4c4;border:1px solid #a87a3a}
 .lk button:hover{background:#fff1d2}
 input{width:100%;min-height:38px;padding:6px 10px;font:inherit;color:var(--ink);background:#f7ebd0;border:1px solid #a87a3a}
 .fb{padding:10px 0;border-top:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}.fb .mute{margin-bottom:2px}
@@ -124,11 +125,11 @@ function render(d) {
     + sec('c7', 'Звідки прийшли', table(['Джерело', '<span style="float:left">Гравців</span>', 'Зіграли', 'Повернулись через день'], X.sources.map(s => [esc(sn(s.src)), `<span style="float:left"><i class="bar" style="width:${Math.max(3, 130 * (s.gw + s.tg) / mxs)}px"></i>${num(s.gw + s.tg)}</span>`, `${num(s.played)} (${pct(s.played, s.gw + s.tg)})`, of(s.n, s.of)]))
       + '<p class="mute">Джерело записується один раз, при першому вході. «Зіграли» — закінчили хоч одну партію.</p>')
     + sec('c5', 'Посилання для постів', [['TikTok', 'tiktok'], ['X', 'x'], ['YouTube', 'youtube'], ['Telegram', 'telegram']].map(a => links(...a)).join('')
-      + `<p class="mute"><label for="tag">Своя мітка: латинські літери, цифри, «-» або «_», до 24 знаків</label></p><input id="tag" maxlength="24" placeholder="reddit_grudenj" autocomplete="off" spellcheck="false"><div id="own"></div>`)
-    + sec('c7', 'За днями', table(['День', 'Гості', 'Telegram', '1 день', '7 днів', '30 днів'], X.days.map(x => [dm(x.day), x.gw, x.tg, ...K.map(k => cell(x.ret[k]))]), 1)
-      + '<p class="mute">Стовпчики «1, 7, 30 днів» — скільки з нових цього дня повернулись. * лише за партіями: входи тоді не записувались.</p>')
+      + `<p class="mute"><label for="tag">Своя мітка: латинські літери, цифри, «-» або «_», до 24 знаків</label></p><input id="tag" maxlength="24" placeholder="reddit_1" autocomplete="off" spellcheck="false"><div id="own"></div>`)
+    + sec('c7', 'За днями', table(['День', 'Гості', 'Telegram', 'Через 1 день', 'Через 7 днів', 'Через 30 днів'], X.days.map(x => [dm(x.day), x.gw, x.tg, ...K.map(k => cell(x.ret[k]))]), 1)
+      + '<p class="mute">«Через…» — скільки з нових цього дня повернулись. Список прокручується. * лише за партіями: входи тоді не записувались.</p>')
     + sec('c5', 'Відгуки гравців', `<div class="fbs" tabindex="0">${(d.feedback || []).map(f => `<div class="fb"><div class="mute">${esc(FK[f.kind] || f.kind)} · ${esc(f.name)} · ${ago(f.ts)}</div>${esc(f.text)}</div>`).join('') || '<p class="mute">Поки немає.</p>'}</div>`)
-    + sec('c8', 'Гравці', table(['Гравець', 'Партій', 'Перемог', 'Улюблений бог', 'Карт', 'Остання гра', 'Заходив'], d.players.map(p => [(p.online ? '<i class="on" title="зараз у грі"></i>' : '') + esc(p.name), num(p.games), `${num(p.wins)} (${pct(p.wins, p.games)})`, esc(p.fav || '—'), p.cards, ago(p.last_game), ago(p.last_seen)]), 2))
+    + sec('c8', 'Гравці', table(['Гравець', 'Партій', 'Перемог', 'Улюблений бог', 'Карт-нагород', 'Остання гра', 'Заходив'], d.players.map(p => [(p.online ? '<i class="on" title="зараз у грі"></i>' : '') + esc(p.name), num(p.games), `${num(p.wins)} (${pct(p.wins, p.games)})`, esc(p.fav || '—'), p.cards, ago(p.last_game), ago(p.last_seen)]), 2) + `<p class="mute">Усього в списку: ${num(d.players.length)}. Список прокручується.</p>`)
     + sec('c4', 'Партії й боги', table(['День', '<span style="float:left">Партій</span>'], d.days.map(x => [new Date(x.day * 1000).toLocaleDateString('uk-UA', {weekday: 'short', day: '2-digit', month: '2-digit'}), `<span style="float:left"><i class="bar" style="width:${Math.max(x.n ? 3 : 0, 120 * x.n / mg)}px"></i>${num(x.n)}</span>`]))
       + '<br>' + table(['Бог', 'Обирали', 'Перемог'], d.gods.map(g => [esc(g.god), num(g.picks), `${num(g.wins)} (${pct(g.wins, g.picks)})`])) + '<p class="mute">Тут разом із партіями комп’ютера.</p>');
   document.querySelector('.plot') && (document.querySelector('.plot').scrollLeft = 9999);      // на телефоні — одразу останні дні
