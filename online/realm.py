@@ -89,9 +89,10 @@ def _place(con, realm, near):
     pl, own, _ = _land(con, realm)
     caps = [p['cap'] for p in pl.values()]
     for k in range(500):
-        for h in ring(k, near):
-            if dist(h) >= GAP - 1 and all(dist(h, c) >= GAP for c in caps) and not any(x in own for j in range(3) for x in ring(j, h)):
-                return h
+        fit = [h for h in ring(k, near) if dist(h) >= GAP - 1 and all(dist(h, c) >= GAP for c in caps)
+               and not any(x in own for j in range(3) for x in ring(j, h))]
+        if fit:
+            return min(fit, key=dist)          # з однаково близьких — ближче до центру, щоб край не розповзався
 
 
 def join(con, uid, patron, gods, day, now=None, friend=None):
