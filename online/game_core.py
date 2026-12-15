@@ -355,13 +355,14 @@ class Match:
     RULE_EXTRA = {
         'Загінне полювання': lambda g, p: any(not m.dead and 'Звір' in m.card.get('sub', '') for m in p.board)
         and any(not m.dead for m in p.opp.board),
+        'Обмін заручниками': lambda g, p: any(not m.dead for m in p.board),   # без своєї істоти обміну немає
     }
     # Карти, де дружня ціль мусить бути певного виду
     FRIEND_PRED = {'Загінне полювання': lambda m: 'Звір' in m.card.get('sub', ''),
                    'Печатка вірності': lambda m: m.hired, 'Розрахунок': lambda m: m.hired}
     # обмеження ворожих цілей, записані в тексті карти (g, p, m)
     ENEMY_PRED = {'Кров за кров': lambda g, p, m: m.atk(g) <= 5,
-                  'Вирок Зорі': lambda g, p, m: m.atk(g) >= 5,
+                  'Вирок Зорі': lambda g, p, m: m.atk(g) >= 4,
                   'Терновий полон': lambda g, p, m: m.atk(g) <= 3,
                   'Вирок світла': lambda g, p, m: m.atk(g) <= 3 or g.spent(p) >= 4,
                   'Похоронний дзвін': lambda g, p, m: m.hp <= 2,

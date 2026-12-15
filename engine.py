@@ -427,13 +427,13 @@ class Game:
         return 'Звір' in m.card.get('sub', '') and any(o is not m and not o.dead and o.fx('aura_overkill') for o in m.owner.board)
 
     # ---------------- Каліксар: Борг і Найм ----------------
-    def take_control(self, m, newp, hire=False, ward=True):
+    def take_control(self, m, newp, hire=False, ward=True, force=False):
         """Істота переходить до newp. hire=True — Найм: готова атакувати, наприкінці ходу повертається."""
         if m is None or m.dead or m.hp <= 0 or m.owner is newp or m not in m.owner.board:
             return None
         if ward and self.warded(m):
             return None
-        if len(newp.board) >= BOARD_MAX:
+        if len(newp.board) >= BOARD_MAX and not force:        # force — обмін 1 на 1, кількість істот не зростає
             self.events['board_full_blocks'] += 1
             return None
         old = m.owner

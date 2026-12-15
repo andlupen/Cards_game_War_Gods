@@ -165,6 +165,19 @@ def get_catalog(lang: str = 'uk'):
 
 # ------------------------------------------------------------------ «Літопис» у SQLite
 _SCHEMA_OK = False
+_TX = None               # відкрита транзакція finish_match: db() усередині неї повертає те саме з'єднання
+
+
+@contextlib.contextmanager
+def tx():
+    """Одна транзакція на кілька функцій, що самі викликають db(): або всі зміни, або жодної."""
+    global _TX
+    with db() as con:
+        _TX = con
+        try:
+            yield con
+        finally:
+            _TX = None
 
 
 @contextlib.contextmanager
@@ -173,6 +186,9 @@ def db():
     Голий sqlite3 `with con:` лише коммітить, а не закриває: на Python 3.14 з'єднання накопичувались,
     і за кілька годин процес упирався в ліміт 1024 відкритих файлів (не відкривались ні база, ні картинки)."""
     global _SCHEMA_OK
+    if _TX is not None:
+        yield _TX
+        return
     con = sqlite3.connect(DB, timeout=10)
     try:
         with con:
@@ -186,6 +202,11 @@ def db():
 
 def _schema(con):
     con.execute('CREATE TABLE IF NOT EXISTS games(ts REAL, room TEXT, p0 TEXT, p1 TEXT, g0 TEXT, g1 TEXT, winner INTEGER, turns INTEGER)')
+    try:                    # gid — унікальний ID партії (код кімнати повторюється на реваншах)
+        con.execute('ALTER TABLE games ADD COLUMN gid TEXT')
+    except sqlite3.OperationalError:
+        pass
+    con.execute('CREATE UNIQUE INDEX IF NOT EXISTS games_gid ON games(gid)')
     con.execute('CREATE TABLE IF NOT EXISTS profile(uid TEXT PRIMARY KEY, wins INTEGER NOT NULL DEFAULT 0, streak INTEGER NOT NULL DEFAULT 0)')
     con.execute('CREATE TABLE IF NOT EXISTS coll(uid TEXT, card TEXT, why TEXT, ts REAL, opened INTEGER NOT NULL DEFAULT 0)')
     con.execute('CREATE TABLE IF NOT EXISTS foils(uid TEXT, card TEXT, why TEXT, ts REAL, opened INTEGER NOT NULL DEFAULT 0)')   # сяйливі версії карт
@@ -552,13 +573,11 @@ def history(uid, limit=40):
 
 
 def record(room, m):
-    try:
-        with db() as con:
-            a, b = m.players
-            con.execute('INSERT INTO games VALUES (?,?,?,?,?,?,?,?)',
-                        (time.time(), room.code, room.seats[0]['uid'], room.seats[1]['uid'], a.god, b.god, m.winner, m.g.turn))
-    except Exception:
-        pass
+    with db() as con:
+        a, b = m.players
+        con.execute('INSERT INTO games(ts, room, p0, p1, g0, g1, winner, turns, gid) VALUES (?,?,?,?,?,?,?,?,?)',
+                    (time.time(), room.code, room.seats[0]['uid'], room.seats[1]['uid'], a.god, b.god, m.winner, m.g.turn,
+                     getattr(m, 'gid', None)))
 
 
 def chronicle(room):
@@ -660,6 +679,7 @@ class Room:
         self.rematch = set()
         self.mode = 'znamena'    # режим кімнати: 'znamena' (бог + знамена) або 'forge' (Кузня колод); міняє той, хто створив кімнату
         self.qnew = {}           # uid -> назви завдань, виконаних у щойно завершеній партії
+        self.ver = 0             # версія стану: росте з кожною зміною партії; команда зі старою версією відхиляється
         self.emo_t = {}          # uid -> час останньої емоції (ліміт 1 на 3 с)
         self.created = time.time()
         self.touched = time.time()
@@ -724,6 +744,7 @@ async def push(room):
                 v['prof'] = profile(s['uid'], lang)
                 v['mode'] = room.mode
                 v['qnew'] = room.qnew.get(s['uid'], [])
+                v['ver'] = room.ver
                 await send(ws, I18R.localize_view(v, lang))
             else:
                 await send(ws, I18R.localize_lobby(lobby_view(room, s['uid'], lang), lang))
@@ -763,32 +784,56 @@ def start_match(room):
                          hp_bonus=variants.hp_bonus([s['uid'] for s in room.seats]), foils=seat_foils(room))
     if is_bot_room(room):          # рівень комп'ютера за досвідом гравця: легкий → простий → сильний (BOT_LEVELS)
         room.match.BOT_LEVEL = bot_level(next((x['uid'] for x in room.seats if x['uid'] != BOT_UID), ''))
+    room.match.gid = secrets.token_hex(8)
+    room.ver += 1
+    room.match.v0 = room.ver           # команди з номером, меншим за цей, належать попередній партії
     room.rematch = set()
     room.recorded = False
     room.qnew = {}
     room.big_seen = 0
 
 
+def _gid_saved(gid):
+    try:
+        with db() as con:
+            return gid is not None and con.execute('SELECT 1 FROM games WHERE gid=?', (gid,)).fetchone() is not None
+    except Exception:
+        return False
+
+
+def finish_match(room, m):
+    """Записати партію, перемоги, скрині, завдання й запрошення ОДНІЄЮ транзакцією.
+    Позначка recorded ставиться лише після успішного запису; при збої — повтор на наступній дії в кімнаті."""
+    if getattr(room, 'recorded', False):
+        return True
+    invs = []
+    try:
+        with tx():
+            record(room, m)
+            award(room, m)
+            quest_end(room, m)
+            invs = referral_end(room, m)
+    except Exception as e:
+        if isinstance(e, sqlite3.IntegrityError) and _gid_saved(getattr(m, 'gid', None)):
+            room.recorded = True                  # цей gid уже записано — партію не дублюємо
+            return True
+        print('finish error:', type(e).__name__, e, flush=True)
+        room.qnew = {}
+        return False
+    room.recorded = True
+    if invs:
+        try:
+            asyncio.get_running_loop().create_task(notify_referral(invs))
+        except RuntimeError:
+            pass
+    return True
+
+
 def after_action(room):
     m = room.match
+    room.ver += 1
     if m and m.phase == 'over' and not getattr(room, 'recorded', False):
-        room.recorded = True
-        record(room, m)
-        try:
-            award(room, m)
-        except Exception as e:
-            print('award error:', type(e).__name__, e, flush=True)
-        try:
-            quest_end(room, m)
-        except Exception as e:
-            print('quest error:', type(e).__name__, e, flush=True)
-        try:
-            invs = referral_end(room, m)
-            if invs:
-                asyncio.get_running_loop().create_task(notify_referral(invs))
-        except Exception as e:
-            print('referral error:', type(e).__name__, e, flush=True)
-        if is_bot_room(room) and random.random() < 0.6:
+        if finish_match(room, m) and is_bot_room(room) and random.random() < 0.6:
             bot_say(room, 4)                      # «Дякую за гру!»
     elif m and m.phase == 'play' and is_bot_room(room):
         bs = room.seat_of(BOT_UID)
@@ -824,20 +869,21 @@ def bot_drive(room):
     if not is_bot_room(room) or not room.match or room.match.phase == 'over':
         return
     t = getattr(room, 'bot_task', None)
-    if t and not t.done():
-        return
-    room.bot_task = asyncio.create_task(_bot_loop(room))
+    if t and not t.done() and getattr(room, 'bot_for', None) is room.match:
+        return                     # для цієї партії бот уже працює; завдання старої партії зупиниться само (room.match is not m)
+    room.bot_for = room.match
+    room.bot_task = asyncio.create_task(_bot_loop(room, room.match))
 
 
-async def _bot_loop(room):
+async def _bot_loop(room, m):
+    bs = room.seat_of(BOT_UID)
     try:
-        bs = room.seat_of(BOT_UID)
-        m = room.match
         if m.phase == 'mulligan':
             await asyncio.sleep(0.8)
             async with LOCK:
                 if room.match is m and m.phase == 'mulligan' and not m.mull_done[bs]:
                     m.bot_mulligan(bs)
+                    room.ver += 1
                     await push(room)
         while m.BOT_SMART and room.match is m and m.phase == 'play' and m.active_seat() == bs:
             await asyncio.sleep(1.4)                       # даємо людині побачити початок ходу
@@ -868,8 +914,9 @@ async def _bot_loop(room):
         print('bot error:', type(e).__name__, e, flush=True)
         try:
             async with LOCK:
-                if room.match and room.match.phase == 'play' and room.match.active_seat() == room.seat_of(BOT_UID):
-                    room.match.end_turn(room.seat_of(BOT_UID))
+                if room.match is m and m.phase == 'play' and m.active_seat() == bs:   # лише в своїй партії
+                    m.end_turn(bs)
+                    after_action(room)
                     await push(room)
         except Exception:
             pass
@@ -879,6 +926,8 @@ async def handle(room, uid, msg, ws):
     t = msg.get('t')
     seat = room.seat_of(uid)
     room.touched = time.time()
+    if room.match and room.match.phase == 'over' and not getattr(room, 'recorded', False):
+        finish_match(room, room.match)       # попередня спроба запису не вдалась — повторюємо до реваншу/нових колод
     if t == 'deck':
         if room.match and room.match.phase != 'over':
             raise ValueError('Партія вже йде')
@@ -918,9 +967,9 @@ async def handle(room, uid, msg, ws):
             if leg > DECK_LIMIT['Л'] or len(rew) - leg > DECK_MAX_OTHER:
                 raise ValueError(f"У колоді: до {G.DECK['other']} нагород і {G.DECK['leg']} легендарн{'і' if G.DECK['leg'] > 1 else 'а'} (★★)")
         need = len(base) + len(rew) - G.DECK_SIZE
-        aside = [int(i) for i in (msg.get('aside') or [])]
-        if len(set(aside)) != need or any(not 0 <= i < len(base) for i in aside):     # відкладати можна лише карти знамен
-            aside = random.sample(range(len(base)), need)
+        aside = list(dict.fromkeys(i for i in (int(x) for x in (msg.get('aside') or [])) if 0 <= i < len(base)))[:max(0, need)]
+        if len(aside) < need:              # вибрано менше, ніж треба: вибрані лишаємо, решту добираємо випадково (лише карти знамен)
+            aside += random.sample([i for i in range(len(base)) if i not in set(aside)], need - len(aside))
         cards = [c for i, c in enumerate(base) if i not in set(aside)] + rew
         room.seats[seat]['deck'] = {'god': god, 'packs': packs, 'cards': cards}
         room.match = None
@@ -978,6 +1027,11 @@ async def handle(room, uid, msg, ws):
         m = room.match
         if not m:
             raise ValueError('Партія ще не почалась')
+        v = msg.get('v')
+        if v is not None and v != room.ver and (msg.get('a') not in ('mulligan', 'concede') or v < getattr(m, 'v0', 0)):
+            await push(room)                 # команда до застарілого стану (повтор, подвійний тап, стара партія) — лише оновлюємо
+                                             # (обмін руки й здача незалежні від ходу суперника: їх не відхиляємо)
+            return
         a = msg.get('a')
         if a == 'mulligan':
             m.mulligan(seat, msg.get('idx') or [])

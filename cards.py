@@ -863,10 +863,10 @@ def _swap(g, p, pred=lambda m: True, exclude=None):
     """Ворожа істота (pred) переходить до вас, ваша найслабша (крім exclude) — до суперника. Без вашої істоти обміну немає."""
     t = biggest_enemy(g, p, pred)
     w = worst_friend(g, p, exclude)
-    if t is None or w is None:
+    if t is None or w is None or g.warded(t):
         return
-    if g.take_control(t, p) is not None:
-        g.take_control(w, p.opp, ward=False)
+    if g.take_control(t, p, force=True) is not None:          # обидва переходи разом: працює й при повному полі
+        g.take_control(w, p.opp, ward=False, force=True)
 
 
 def _betray(g, p):

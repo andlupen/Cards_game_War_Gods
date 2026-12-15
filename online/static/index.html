@@ -630,9 +630,20 @@ function sendm(m) {
   return false;
 }
 function mainMenu() { closeOv(); newRoom(); }
-function act(a, extra) { coachAct(a); sendm(Object.assign({t: 'act', a}, extra || {})); haptic(); }
+// дія в партії: разом із версією показаного стану (сервер відкине повтор або застарілу команду);
+// до відповіді сервера нова дія не надсилається (подвійний тап), запобіжник — 2,5 с
+let actWait = 0;
+function act(a, extra) {
+  if (a !== 'concede' && actWait && Date.now() - actWait < 2500) return;
+  const m = Object.assign({t: 'act', a}, extra || {});
+  if (S && S.ver != null) m.v = S.ver;
+  coachAct(a);
+  if (sendm(m)) actWait = Date.now();
+  haptic();
+}
 
 function onMsg(m) {
+  if (m.t === 'state' || m.t === 'error' || m.t === 'lobby' || m.t === 'fatal') actWait = 0;
   if (m.t === 'hello') { localStorage.setItem('vb_room', m.code); ADMIN = !!m.admin; MYREF = m.ref || ''; return; }
   if (m.t === 'refnote') { toastOk(m.msg || t('Твій друг зіграв першу партію — ось скриня!')); return; }
   if (m.t === 'fatal' && m.auth && isWebGuest()) { fatal = true; lsSet(GKEY, ''); guestScreen(); return; }
@@ -946,7 +957,7 @@ function deckBuilder() {
     }
     const cards = deck.packs.flatMap(k => CAT.packs[k].cards);
     const need = cards.length + deck.rewards.length - DK().size;
-    if (need > 0) h += `<h2>${mine.length ? 4 : 3}. ${t('Відкладіть')} ${tn(['{n} карту', '{n} карти', '{n} карт'], need)}</h2><div class="mute" style="margin-bottom:6px">${t('Торкніться карт, які не братимете ({a}/{b}). Можна не вибирати — тоді навмання.', {a: deck.aside.length, b: need})}</div><div class="grid cardgrid">`;
+    if (need > 0) h += `<h2>${mine.length ? 4 : 3}. ${t('Відкладіть')} ${tn(['{n} карту', '{n} карти', '{n} карт'], need)}</h2><div class="mute" style="margin-bottom:6px">${t('Торкніться карт, які не братимете ({a}/{b}). Яких не вистачить — відкладемо навмання.', {a: deck.aside.length, b: need})}</div><div class="grid cardgrid">`;
     if (need > 0) { cards.forEach((id, i) => { const im = `<img src="${img(id)}" class="${deck.aside.includes(i) ? 'aside' : ''}" onclick="toggleAside(${i},${need})" loading="lazy">`; h += isFo(id) && !deck.aside.includes(i) ? `<span class="foilt">${im}</span>` : im; });
     h += '</div>'; }
   }
@@ -1830,7 +1841,7 @@ function renderMull() {
   const done = S.mull_done;
   let h = `<h2 style="text-align:center">${S.me.iskra ? t('Ви ходите другим: 4 карти та Іскра') : t('Ви ходите першим: 3 карти')}</h2>`;
   if (done) h += `<p class="mute" style="text-align:center">${t('Чекаємо на суперника…')}</p>`;
-  else h += `<p class="mute" style="text-align:center">${t('Торкніться карт, які хочете замінити. Їх буде перемішано в колоду.')}</p>`;
+  else h += `<p class="mute" style="text-align:center">${t('Торкніться карт, які хочете замінити. Вони підуть під низ колоди.')}</p>`;
   if (!done && COACH && !coachDone('mull')) h += `<div class="coachline">💡 ${t('Це твої перші карти. Дорогі карти (велике число в синьому кристалі) на початку ще не зіграти — торкнись їх, щоб замінити на інші. Або просто тисни «Залишити всі».')}</div>`;
   h += '<div class="mull">' + S.me.hand.map((c, i) => `<div class="hc ${mullSel.has(i) ? 'x' : ''}${c.foil ? ' foil' : ''}" onclick="${done ? '' : `tgMull(${i})`}"><img src="${img(c.id, c.classic)}"></div>`).join('') + '</div>';
   $('lobbybody').innerHTML = `<div class="mute" style="text-align:center">${t('{a} ({ag}) проти {b} ({bg})', {a: esc(S.me.name), ag: esc(gn(S.me.god)), b: esc(S.opp.name), bg: esc(gn(S.opp.god))})}</div>` + h;
