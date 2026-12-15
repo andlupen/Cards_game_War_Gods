@@ -795,6 +795,34 @@ body:has(#ov.on) #coach{display:none}
 #s-lobby .g-aurelia .pen::after{box-shadow:inset 0 0 0 calc(var(--u) * 3) #b8924e88,inset 0 0 calc(var(--u) * 16) #7a5a3255}
 #s-lobby .g-aurelia .pen img{filter:drop-shadow(0 1px 1px #5a3a10aa)}
 #s-lobby .g-mortessa .pen{--pc:#5d7896}#s-lobby .g-feron .pen{--pc:#2f4a2c}#s-lobby .g-selestor .pen{--pc:#4a3a72}#s-lobby .g-kaliksar .pen{--pc:#7c2e24}#s-lobby .g-neutral .pen{--pc:#5f6236}
+
+/* знамена 1:1 з концептом A (assets/images/banners_picker_draft_a.png): деталі вирізані з концепту */
+#s-lobby .lb-h2{gap:calc(var(--u) * 26)}
+#s-lobby .lb-h2 img{content:url('/static/ui/lobby/laurel_c_l.webp?v=28');height:calc(var(--u) * 74);width:auto}
+#s-lobby .lb-h2 img:last-child{content:url('/static/ui/lobby/laurel_c_r.webp?v=28')}
+#s-lobby .lb-cnt{margin:calc(var(--u) * 18) calc(var(--u) * 70) calc(var(--u) * 22);gap:calc(var(--u) * 10)}
+#s-lobby .lb-cnt::before,#s-lobby .lb-cnt::after{height:calc(var(--u) * 18);background:url('/static/ui/lobby/cnt_line_l.webp?v=28') center/100% 100% no-repeat;transform:none}
+#s-lobby .lb-cnt::after{background-image:url('/static/ui/lobby/cnt_line_r.webp?v=28')}
+#s-lobby .lb-cnt b{background:none;box-shadow:none;border-radius:0;clip-path:none;min-width:calc(var(--u) * 190);text-align:center;padding:calc(var(--u) * 6) calc(var(--u) * 46);font-size:calc(var(--u) * 38);
+  border:0 solid transparent;border-image:url('/static/ui/lobby/pill.webp?v=28') 30 34 fill / calc(var(--u) * 30) calc(var(--u) * 34) stretch;text-shadow:0 1px 1px #0008}
+#s-lobby .lb-pack{min-height:calc(var(--u) * 176);margin:0 calc(var(--u) * 22) calc(var(--u) * 16);padding:0 calc(var(--u) * 30) 0 calc(var(--u) * 14);gap:calc(var(--u) * 22);
+  background:none;box-shadow:none;border-radius:0;border:0 solid transparent;border-image:url('/static/ui/lobby/pk_row.webp?v=28') 30 26 fill / calc(var(--u) * 30) calc(var(--u) * 26) stretch}
+#s-lobby .lb-pack.sel{filter:none;border-image-source:url('/static/ui/lobby/pk_row_sel.webp?v=28')}
+#s-lobby .lb-pack .pkw{position:relative;flex:none;width:calc(var(--u) * 150);height:calc(var(--u) * 150);border-radius:50%;filter:drop-shadow(0 calc(var(--u)*3) calc(var(--u)*5) #0007)}
+#s-lobby .lb-pack .pkw::after{content:'';position:absolute;inset:0;background:url('/static/ui/lobby/med_ring.webp?v=28') center/100% 100%}
+#s-lobby .lb-pack .pkw .pk{position:absolute;inset:7%;width:86%;height:86%;border:0;box-shadow:none;margin:0}
+#s-lobby .lb-pack .pen{width:calc(var(--u) * 118);height:calc(var(--u) * 140);padding:0;margin:0 calc(var(--u) * 6);background:url('/static/ui/lobby/pen_neutral.webp?v=28') center/100% 100% no-repeat;clip-path:none;box-shadow:none;filter:drop-shadow(0 calc(var(--u)*3) calc(var(--u)*4) #0006)}
+#s-lobby .lb-pack .pen::before,#s-lobby .lb-pack .pen::after{content:none}
+#s-lobby .lb-pack .pen img{position:absolute;left:50%;top:44%;width:calc(var(--u) * 62);transform:translate(-50%,-50%);filter:brightness(0) invert(.94) sepia(.25) drop-shadow(0 calc(var(--u)*2) calc(var(--u)*2) #000b)}
+#s-lobby .g-aurelia .pen{background-image:url('/static/ui/lobby/pen_aurelia.webp?v=28')}#s-lobby .g-mortessa .pen{background-image:url('/static/ui/lobby/pen_mortessa.webp?v=28')}
+#s-lobby .g-feron .pen{background-image:url('/static/ui/lobby/pen_feron.webp?v=28')}#s-lobby .g-selestor .pen{background-image:url('/static/ui/lobby/pen_selestor.webp?v=28')}#s-lobby .g-kaliksar .pen{background-image:url('/static/ui/lobby/pen_kaliksar.webp?v=28')}
+#s-lobby .g-aurelia .pen img{filter:brightness(0) invert(.94) sepia(.25) drop-shadow(0 calc(var(--u)*2) calc(var(--u)*2) #000b)}
+#s-lobby .lb-pack .tx b{font-size:max(16px,calc(var(--u) * 44))}
+#s-lobby .lb-pack .tx i{border:0;padding-bottom:calc(var(--u) * 14);margin-bottom:calc(var(--u) * 6);background:url('/static/ui/lobby/tag_div.webp?v=28') 0 100%/calc(var(--u) * 150) auto no-repeat;font-style:italic}
+#s-lobby .lb-pack .seal{width:calc(var(--u) * 82);height:calc(var(--u) * 82);background:url('/static/ui/lobby/seal_off.webp?v=28') center/100% 100%;box-shadow:none;border:0}
+#s-lobby .lb-pack.sel .seal{width:calc(var(--u) * 94);height:calc(var(--u) * 94);margin:calc(var(--u) * -6);background:url('/static/ui/lobby/seal_on.webp?v=28') center/100% 100%;box-shadow:none}
+#s-lobby .lb-pack.sel .seal::after{content:none}
+#s-lobby .lb-pack.off .seal{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23d9c08a' d='M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z'/%3E%3C/svg%3E") center/40% no-repeat,url('/static/ui/lobby/seal_off.webp?v=28') center/100% 100%}
 </style>
 </head>
 <body>
@@ -873,7 +901,7 @@ const DK = () => (CAT && CAT.deck) || {packs: 2, size: 30, leg: 1, other: 3, hp:
 let PROF = null, chestQ = [], chestDone = [], ADMIN = false, RECON = false, everOpen = false;
 let mullSel = new Set();
 const $ = id => document.getElementById(id);
-const ASSET_V = 27;   // збільшуйте після оновлення картинок — обходить кеш Cloudflare і браузера
+const ASSET_V = 28;   // збільшуйте після оновлення картинок — обходить кеш Cloudflare і браузера
 // cls — класичний варіант карти (variants.py: окремі гравці грають старими значеннями Броні); за замовчуванням — як у мене
 const myClassic = () => !!(S ? S.me.classic : PROF && PROF.classic);
 const img = (id, cls) => `/static/cards/${(cls === undefined ? myClassic() : cls) && CAT && CAT.classic && CAT.classic[id] ? 'classic/' : ''}${LANG === 'uk' ? '' : LANG + '/'}${String(id).replace('GOD:', 'GOD_')}.webp?v=${ASSET_V}`;     // ru/en — у підпапках
@@ -1421,7 +1449,7 @@ function deckBuilder() {
       if (!s && p.god === 'Нейтральні' && neuSel) off = true;
       const neu = p.god === 'Нейтральні', sl = neu ? 'neutral' : (GOD_SLUG[p.god] || 'aurelia');
       h += `<div class="lb-pack g-${sl} ${s ? 'sel' : ''} ${off ? 'off' : ''}" ${off ? '' : `onclick="pickPack('${k}')"`} role="button">
-            <img class="pk" src="${art(packFace(k))}" alt=""><span class="pen"><img src="${LBI(neu ? 'i_swords' : 'em_' + sl)}" alt=""></span>
+            <span class="pkw"><img class="pk" src="${art(packFace(k))}" alt=""></span><span class="pen"><img src="${LBI(neu ? 'i_swords' : 'em_' + sl)}" alt=""></span>
             <span class="tx"><b>${esc(p.name)}</b><i>${neu ? t('нейтральне') : esc(p.god_name || gn(p.god))}</i><small>${esc(p.theme)}</small></span><span class="seal"></span></div>`;
     });
   }
