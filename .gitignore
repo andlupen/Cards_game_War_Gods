@@ -27,3 +27,6 @@ online/static/share/
 ui_dzherela/rarity/old_*/
 ui_dzherela/rarity/crystals_gen/
 ui_dzherela/rarity/*_raw.png
+
+# пам'ять пройдених тестів (tests/run.py)
+tests/.passed.json

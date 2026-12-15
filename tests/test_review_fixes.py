@@ -45,8 +45,9 @@ def deck_msg(god, packs):
 
 async def h(r, uid, msg, ws=None):
     ws = ws or WS()
-    async with S.LOCK:
+    async with r.lock:
         await S.handle(r, uid, msg, ws)
+    await S.drain(ws)
     return ws
 
 

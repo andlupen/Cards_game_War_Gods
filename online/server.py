@@ -675,6 +675,7 @@ class Room:
         self.code = code
         self.seats = []          # [{'uid','name','deck':None|{...},'ready':bool}]
         self.match = None
+        self.lock = asyncio.Lock()   # команди й ходи бота в цій кімнаті — по черзі; сусідні кімнати не чекають
         self.socks = {}          # uid -> set(WebSocket)
         self.rematch = set()
         self.mode = 'znamena'    # режим кімнати: 'znamena' (бог + знамена) або 'forge' (Кузня колод); міняє той, хто створив кімнату
@@ -692,7 +693,6 @@ class Room:
 
 
 ROOMS = {}
-LOCK = asyncio.Lock()
 
 
 def new_code():
@@ -723,11 +723,67 @@ def wlang(ws):
     return getattr(ws.state, 'lang', 'uk')
 
 
+OUT_MAX = 100            # стільки повідомлень може чекати один сокет; більше — зв'язок завис, закриваємо (клієнт під'єднається знову)
+
+
 async def send(ws, msg):
+    """Поставити повідомлення в чергу сокета. Ніколи не чекає мережу: повільний гравець не затримує ні суперника, ні інші кімнати.
+    Текст готується одразу, тому це знімок стану; порядок тримає один писар на сокет."""
+    if getattr(ws.state, 'dead', False):
+        return
+    q = getattr(ws.state, 'outbox', None)
+    if q is None:
+        q = ws.state.outbox = asyncio.Queue()
+        ws.state.writer = asyncio.create_task(_writer(ws, q))
+    if q.qsize() >= OUT_MAX:
+        ws.state.dead = True
+        ws.state.writer.cancel()
+        ws.state.closer = asyncio.create_task(_hang_up(ws))
+        return
+    q.put_nowait(json.dumps(msg, ensure_ascii=False))
+
+
+async def _writer(ws, q):
+    while True:
+        text = await q.get()
+        try:
+            await ws.send_text(text)
+        except Exception:
+            pass
+        finally:
+            q.task_done()
+
+
+async def _hang_up(ws):
     try:
-        await ws.send_text(json.dumps(msg, ensure_ascii=False))
+        await asyncio.wait_for(ws.close(), 5)
     except Exception:
         pass
+
+
+async def drain(ws, limit=5):
+    """Дочекатися, поки черга сокета дійде (перед закриттям)."""
+    q = getattr(ws.state, 'outbox', None)
+    if q is not None:
+        try:
+            await asyncio.wait_for(q.join(), limit)
+        except asyncio.TimeoutError:
+            pass
+
+
+def stop_writer(ws):
+    ws.state.dead = True
+    w = getattr(ws.state, 'writer', None)
+    if w:
+        w.cancel()
+
+
+async def refuse(ws, msg):
+    """Відмовити в підключенні: показати причину й закрити сокет."""
+    await send(ws, msg)
+    await drain(ws)
+    stop_writer(ws)
+    await _hang_up(ws)
 
 
 async def push(room):
@@ -880,7 +936,7 @@ async def _bot_loop(room, m):
     try:
         if m.phase == 'mulligan':
             await asyncio.sleep(0.8)
-            async with LOCK:
+            async with room.lock:
                 if room.match is m and m.phase == 'mulligan' and not m.mull_done[bs]:
                     m.bot_mulligan(bs)
                     room.ver += 1
@@ -888,7 +944,7 @@ async def _bot_loop(room, m):
         while m.BOT_SMART and room.match is m and m.phase == 'play' and m.active_seat() == bs:
             await asyncio.sleep(1.4)                       # даємо людині побачити початок ходу
             while True:                                    # сильний ШІ: по одній дії, з паузою, щоб людина бачила
-                async with LOCK:
+                async with room.lock:
                     if room.match is not m or m.phase != 'play' or m.active_seat() != bs:
                         break
                     k = m.bot_smart_step(bs)
@@ -900,7 +956,7 @@ async def _bot_loop(room, m):
         while not m.BOT_SMART and room.match is m and m.phase == 'play' and m.active_seat() == bs:
             await asyncio.sleep(1.4)                       # даємо людині побачити початок ходу
             for st in range(m.BOT_STAGES):
-                async with LOCK:
+                async with room.lock:
                     if room.match is not m or m.phase != 'play' or m.active_seat() != bs:
                         break
                     n0 = m.fx_n + len(m.g.lines)
@@ -913,7 +969,7 @@ async def _bot_loop(room, m):
     except Exception as e:
         print('bot error:', type(e).__name__, e, flush=True)
         try:
-            async with LOCK:
+            async with room.lock:
                 if room.match is m and m.phase == 'play' and m.active_seat() == bs:   # лише в своїй партії
                     m.end_turn(bs)
                     after_action(room)
@@ -1120,6 +1176,16 @@ async def handle(room, uid, msg, ws):
     bot_drive(room)
 
 
+async def dispatch(room, uid, raw, ws):
+    """Одна команда гравця: розібрати, виконати по черзі в межах кімнати, помилку правил показати лише йому."""
+    try:
+        msg = json.loads(raw)
+        async with room.lock:
+            await handle(room, uid, msg, ws)
+    except (ValueError, KeyError, TypeError) as e:
+        await send(ws, {'t': 'error', 'msg': I18R.tr_msg(wlang(ws), str(e) or 'Помилка')})
+
+
 # ------------------------------------------------------------------ адмін-панель
 FB_MAX, FB_PER_HOUR = 1000, 5
 _fb_hits = {}
@@ -1187,45 +1253,37 @@ async def ws_endpoint(ws: WebSocket):
     if who is None and q.get('guest'):
         who = verify_guest(q.get('guest'), q.get('name', ''))
     if who is None:
-        await send(ws, {'t': 'fatal', 'auth': 1, 'msg': I18R.tr_msg(L, 'Відкрийте гру через бота в Telegram.')})
-        await ws.close()
+        await refuse(ws, {'t': 'fatal', 'auth': 1, 'msg': I18R.tr_msg(L, 'Відкрийте гру через бота в Telegram.')})
         return
     uid, name = who
     if seen(uid, name) and q.get('ref') and not is_guest(uid):
         note_referral(uid, q.get('ref'))
     code = (q.get('room') or '').strip().upper()
-    async with LOCK:
-        if code and code in ROOMS:
-            room = ROOMS[code]
-        elif code and code not in ROOMS:
-            await send(ws, {'t': 'fatal', 'noroom': 1, 'msg': I18R.tr_msg(L, f'Кімнату {code} не знайдено. Створіть нову.')})
-            await ws.close()
+    # від пошуку кімнати до посадки немає жодного await, тому двоє не займуть одне місце
+    if code and code not in ROOMS:
+        await refuse(ws, {'t': 'fatal', 'noroom': 1, 'msg': I18R.tr_msg(L, f'Кімнату {code} не знайдено. Створіть нову.')})
+        return
+    if code:
+        room = ROOMS[code]
+    else:
+        room = Room(new_code())
+        ROOMS[room.code] = room
+    if room.seat_of(uid) is None:
+        if len(room.seats) >= 2:
+            await refuse(ws, {'t': 'fatal', 'msg': I18R.tr_msg(L, 'У кімнаті вже двоє гравців.')})
             return
-        else:
-            room = Room(new_code())
-            ROOMS[room.code] = room
-        if room.seat_of(uid) is None:
-            if len(room.seats) >= 2:
-                await send(ws, {'t': 'fatal', 'msg': I18R.tr_msg(L, 'У кімнаті вже двоє гравців.')})
-                await ws.close()
-                return
-            room.seats.append({'uid': uid, 'name': name, 'deck': None})
-        room.socks.setdefault(uid, set()).add(ws)
+        room.seats.append({'uid': uid, 'name': name, 'deck': None})
+    room.socks.setdefault(uid, set()).add(ws)
     await send(ws, {'t': 'hello', 'code': room.code, 'name': name, 'admin': is_admin(uid), 'ref': ref_token(uid)})
     await push(room)
     try:
         while True:
-            raw = await ws.receive_text()
-            try:
-                msg = json.loads(raw)
-                async with LOCK:
-                    await handle(room, uid, msg, ws)
-            except (ValueError, KeyError, TypeError) as e:
-                await send(ws, {'t': 'error', 'msg': I18R.tr_msg(wlang(ws), str(e) or 'Помилка')})
+            await dispatch(room, uid, await ws.receive_text(), ws)
     except WebSocketDisconnect:
         pass
     finally:
         room.socks.get(uid, set()).discard(ws)
+        stop_writer(ws)
         await push(room)
 
 
