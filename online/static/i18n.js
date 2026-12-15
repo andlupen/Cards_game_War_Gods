@@ -3,7 +3,7 @@ window.LANG_NAMES = {uk: 'Українська', en: 'English', ru: 'Русск�
 // Словники ru/en лежать у /static/i18n/ui_<lang>.js (window.UI = {ключ: переклад}); завантажуються синхронно до основного скрипта.
 // Множина: tn(['…карту','…карти','…карт'], n) — три українські форми; у словнику ключ — третя форма, значення — масив форм мови.
 (function () {
-  const LANGS = ['uk', 'ru', 'en'], V = 22;     // V — збільшуйте після зміни словників або цього файлу (обхід кешу); те саме число — в index.html у i18n.js?v=
+  const LANGS = ['uk', 'ru', 'en'], V = 23;     // V — збільшуйте після зміни словників або цього файлу (обхід кешу); те саме число — в index.html у i18n.js?v=
   const tg = window.Telegram && Telegram.WebApp;
   // uk → uk; ru, be, kk → ru; решта → en (Telegram language_code; поза Telegram — мова браузера)
   function norm(l) {
