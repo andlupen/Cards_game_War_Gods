@@ -24,6 +24,7 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+import adminlink
 import game_core as G
 import forge
 import march
@@ -40,7 +41,7 @@ BOT_TOKEN = os.environ.get('BOT_TOKEN', '')
 ALLOW_DEV = os.environ.get('ALLOW_DEV', '') == '1'
 DB = os.environ.get('VB_DB', os.path.join(HERE, 'viyna.sqlite'))
 # адміни: Telegram id через кому (VB_ADMINS=123,456); локально з ALLOW_DEV адмін — будь-який dev-гравець
-ADMINS = {'tg' + x.strip().removeprefix('tg') for x in os.environ.get('VB_ADMINS', '').split(',') if x.strip()}
+ADMINS = adminlink.admins()
 # гості в браузері: токен (випадкова частина + підпис) живе лише в браузері гравця; uid = 'gw' + хеш токена
 GUESTS = os.environ.get('VB_GUESTS', '') == '1'
 GUEST_KEY = hashlib.sha256(b'vb-guest:' + (os.environ.get('VB_GUEST_KEY') or BOT_TOKEN or 'dev-only').encode()).digest()
@@ -1402,9 +1403,46 @@ FB_MAX, FB_PER_HOUR = 1000, 5
 _fb_hits = {}
 
 
+ADM_COOKIE = 'vb_admin'
+_links_used = {}         # використане посилання -> коли прострочиться
+
+
+@app.get('/admin')
+def admin_page():
+    """Сторінка адмінки для комп'ютера. Даних у ній немає: вони приходять з /admin/stats після входу."""
+    return FileResponse(os.path.join(HERE, 'static', 'admin.html'), headers={
+        'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex, nofollow', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer'})
+
+
+@app.post('/admin/login')
+async def admin_login(body: dict, request: Request):
+    """Одноразове посилання від бота → сесія в cookie."""
+    key, now = body.get('key'), time.time()
+    uid = adminlink.check(key, 'link')
+    for k in [k for k, t in _links_used.items() if t < now]:
+        del _links_used[k]
+    if not uid or uid not in ADMINS or key in _links_used:
+        return JSONResponse({'error': 'Посилання не діє. Напиши боту /admin і відкрий нове.'}, status_code=403)
+    _links_used[key] = now + adminlink.TTL['link']
+    r = JSONResponse({'ok': True})
+    r.set_cookie(ADM_COOKIE, adminlink.make(uid, 'session'), max_age=adminlink.TTL['session'], path='/admin', httponly=True,
+                 samesite='strict', secure=request.url.hostname not in ('localhost', '127.0.0.1'))
+    return r
+
+
+@app.post('/admin/logout')
+async def admin_logout():
+    r = JSONResponse({'ok': True})
+    r.delete_cookie(ADM_COOKIE, path='/admin')
+    return r
+
+
 @app.post('/admin/stats')
-async def admin_stats(body: dict):
+async def admin_stats(body: dict, request: Request = None):
     who = verify_init(body.get('init', ''))
+    uid = adminlink.check(request.cookies.get(ADM_COOKIE), 'session') if who is None and request else None
+    if uid:
+        who = (uid, uid)
     if who is None and ALLOW_DEV and body.get('dev'):
         who = ('dev_' + str(body['dev']), str(body['dev']))
     if who is None or not is_admin(who[0]):

@@ -14,6 +14,8 @@ import time
 import urllib.request
 import urllib.parse
 
+import adminlink
+
 TOKEN = os.environ['BOT_TOKEN']
 FIXED_URL = os.environ.get('WEBAPP_URL', '').strip()
 METRICS = os.environ.get('TUNNEL_METRICS', '127.0.0.1:8301')
@@ -101,6 +103,12 @@ def main():
                 offset = u['update_id'] + 1
                 msg = u.get('message') or {}
                 text = (msg.get('text') or '').strip()
+                if text == '/admin':       # посилання на адмінку: лише адмінам і лише в особистому чаті; іншим мовчимо
+                    uid = 'tg' + str((msg.get('from') or {}).get('id', ''))
+                    if url and uid in adminlink.admins() and msg['chat'].get('type') == 'private':
+                        call('sendMessage', chat_id=msg['chat']['id'], text='Адмінка «Знамена Богів». Посилання діє 10 хвилин і лише один раз. Нікому його не пересилай.',
+                             reply_markup={'inline_keyboard': [[{'text': 'Відкрити адмінку', 'url': url + 'admin#k=' + adminlink.make(uid, 'link')}]]})
+                    continue
                 if not text.startswith('/start'):
                     continue
                 tr = T[lang_of(msg.get('from'))]

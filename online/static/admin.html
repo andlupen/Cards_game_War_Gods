@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Адмінка · Знамена Богів</title>
+<link rel="icon" href="/static/ui/lobby/crest.webp">
+<!-- Сторінка адмінки для комп'ютера. Вхід: бот → /admin → одноразове посилання (adminlink.py). Дані — лише з /admin/stats. -->
+<style>
+@font-face{font-family:'Philosopher';src:url('/static/fonts/Philosopher-Regular.woff') format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:'Philosopher';src:url('/static/fonts/Philosopher-Bold.woff') format('woff');font-weight:600 900;font-display:swap}
+@font-face{font-family:'Cormorant';src:url('/static/fonts/Cormorant-Bold.woff') format('woff');font-weight:400 900;font-display:swap}
+:root{--ink:#24170f;--ink2:#5a4331;--wine:#5a1016;--brass:#b08a4e;--line:#8a5a2850;--paper:#ead9b8;--gw:#a8701a;--tg:#8a2f3a}
+*{box-sizing:border-box;font-variant-numeric:lining-nums tabular-nums!important}
+[hidden]{display:none!important}
+body{margin:0;background:#081a1c radial-gradient(ellipse at 50% 0,#17383a,#081a1c 70%) fixed;color:var(--ink);font:16px/1.45 'Philosopher',Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+header{display:flex;align-items:center;gap:14px;padding:14px 28px;color:#f2ebdb;border-bottom:1px solid #b08a4e80;background:#06161899}
+header img{height:46px}
+h1{margin:0;font:700 30px/1.1 'Cormorant',Georgia,serif}
+header small{display:block;color:#c9bda2;font-size:14px}
+.sp{flex:1}
+button{font:inherit;cursor:pointer}
+header button,.login button{min-height:40px;padding:8px 18px;color:#f2ebdb;background:#0b2424;border:1px solid var(--brass);clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px)}
+header button:hover{background:#14393a}
+:focus-visible{outline:2px solid #d9a441;outline-offset:2px}
+main{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px;max-width:1500px;margin:0 auto;padding:22px 28px 40px}
+section{position:relative;min-width:0;padding:20px 24px;background:var(--paper) url('/static/ui/plates/parchment.webp') 0 0/760px auto;border:1px solid #6d4a22;outline:1px solid var(--brass);outline-offset:-7px;box-shadow:0 8px 24px #0008}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}
+h2{display:flex;align-items:center;gap:10px;margin:0 0 12px;color:var(--wine);font:700 25px/1.15 'Cormorant',Georgia,serif}
+h2::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--brass),#b08a4e00)}
+p{margin:8px 0 0}.mute{color:var(--ink2);font-size:14.5px}
+.kpi{display:grid;grid-template-columns:repeat(6,1fr)}
+.kpi div{padding:4px 12px;text-align:center;color:var(--ink2)}.kpi div+div{border-left:1px solid var(--line)}
+.kpi b,.ret b{display:block;color:var(--wine);font-size:33px;line-height:1.15}
+.goal{display:flex;align-items:center;gap:16px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.goal i{flex:1;height:12px;background:#8a5a2838;border-radius:6px;overflow:hidden}.goal i::before{content:'';display:block;height:100%;width:max(var(--w),4px);background:var(--gw);border-radius:0 4px 4px 0}
+.ret{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:10px}
+.ret div{padding:2px 8px;text-align:center;color:var(--ink2)}.ret div+div{border-left:1px solid var(--line)}
+.ret b{font-size:27px;white-space:nowrap}
+.legend{display:flex;gap:20px;margin-bottom:6px;font-size:14.5px;color:var(--ink2)}.legend i{display:inline-block;width:12px;height:12px;margin-right:7px;border-radius:2px;vertical-align:-1px}
+.plot{position:relative;overflow-x:auto}.plot svg{display:block;width:100%;height:230px;overflow:visible}
+.plot text{font:13px 'Philosopher',Georgia,serif;fill:var(--ink2)}
+.hit{fill:transparent}.hit:hover,.hit:focus{fill:#8a5a2822;outline:none}
+#tip{position:fixed;z-index:9;pointer-events:none;padding:8px 12px;color:#f2ebdb;background:#0b2424;border:1px solid var(--brass);font-size:14.5px;white-space:nowrap}
+.tb{overflow:auto}.tb.s{max-height:400px}.tb.t{max-height:600px}
+table{width:100%;border-collapse:collapse}
+th{position:sticky;top:0;color:var(--wine);background:#e6d3ae;text-align:right;font-weight:700}
+td,th{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}td{text-align:right}
+td:first-child,th:first-child,.l{text-align:left!important}td:first-child{white-space:normal;overflow-wrap:break-word;min-width:108px;max-width:260px}
+.bar{display:inline-block;height:10px;margin-right:9px;background:var(--gw);border-radius:0 4px 4px 0;vertical-align:0}
+.on{display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;background:#3f7f3a}
+.lk{display:grid;grid-template-columns:92px 1fr 1fr;gap:8px;align-items:center;margin-top:9px}
+.lk button,.tag button{min-height:36px;padding:5px 10px;color:#3a0e0d;background:#f3e4c4;border:1px solid #a87a3a}
+.lk button:hover{background:#fff1d2}
+input{width:100%;min-height:38px;padding:6px 10px;font:inherit;color:var(--ink);background:#f7ebd0;border:1px solid #a87a3a}
+.fb{padding:10px 0;border-top:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}.fb .mute{margin-bottom:2px}
+.fbs{max-height:400px;overflow:auto}
+.login{max-width:520px;margin:12vh auto;text-align:center}.login img{height:76px}.login h2{justify-content:center}.login h2::after{display:none}
+.login a{color:var(--wine)}
+#err{padding:10px 28px;color:#fff;background:#7b2226}
+@media(max-width:1100px){.c8,.c7,.c6,.c5,.c4{grid-column:span 12}.kpi{grid-template-columns:repeat(3,1fr);row-gap:14px}.kpi div:nth-child(4){border-left:0}}
+@media(max-width:600px){main{padding:12px;gap:12px}section{padding:18px 16px}header{padding:10px 14px;gap:8px}header img{height:36px}header button{padding:6px 12px}h1{font-size:23px}.kpi b{font-size:26px}.ret b{font-size:20px}.kpi div{padding:4px}.lk{grid-template-columns:1fr 1fr}.lk span{grid-column:span 2}td,th{padding:6px}.plot svg{width:760px;height:200px}}
+</style>
+</head>
+<body>
+<header><img src="/static/ui/lobby/crest.webp" alt=""><div><h1>Адмінка</h1><small id="when">Знамена Богів</small></div><div class="sp"></div>
+  <button id="ref" hidden>Оновити</button><button id="out" hidden>Вийти</button></header>
+<div id="err" role="alert" hidden></div>
+<main id="app"></main>
+<div id="tip" hidden></div>
+<script>
+const $ = id => document.getElementById(id), dev = new URLSearchParams(location.search).get('dev') || '', BOT = 'War_Gods_bot', SITE = 'https://play.bannersofgods.com/';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const num = n => Number(n || 0).toLocaleString('uk-UA'), pct = (a, b) => b ? Math.round(100 * a / b) + '%' : '—';
+const dm = x => x.slice(8) + '.' + x.slice(5, 7), of = (n, m) => m ? `${num(n)} з ${num(m)}` : 'немає даних';
+const AF = {1: 'через 1 день', 7: 'через 7 днів', 30: 'через 30 днів'}, K = [1, 7, 30];
+const ago = ts => { if (!ts) return '—'; const s = Date.now() / 1000 - ts; return s < 120 ? 'щойно' : s < 3600 ? Math.round(s / 60) + ' хв тому' : s < 86400 ? Math.round(s / 3600) + ' год тому' : Math.round(s / 86400) + ' дн тому'; };
+const post = (u, b) => fetch(u, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(b || {})});
+const sec = (cls, ttl, body) => `<section class="${cls}"><h2>${ttl}</h2>${body}</section>`;
+const table = (head, rows, s) => `<div class="tb ${s === 2 ? 't' : s ? 's' : ''}" ${s ? 'tabindex="0"' : ''}><table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+function login(msg) {
+  $('ref').hidden = $('out').hidden = true;
+  $('app').innerHTML = `<section class="login c12"><img src="/static/ui/lobby/crest.webp" alt=""><h2>Вхід для адміна</h2>${msg ? `<p><b>${esc(msg)}</b></p>` : ''}
+    <p>Напиши боту <a href="https://t.me/${BOT}" target="_blank" rel="noopener">@${BOT}</a> команду <b>/admin</b>.<br>Він надішле посилання, яке впустить тебе сюди.</p>
+    <p class="mute">Посилання діє 10 хвилин і один раз. Потім браузер пам’ятає вхід 30 днів.</p></section>`;
+}
+
+// стовпчики: нові гравці за 30 днів, гості й Telegram один над одним
+function chart(days) {
+  const D = days.slice(0, 30).reverse(), W = 900, H = 230, L = 34, B = 26, T = 18, w = (W - L) / Math.max(D.length, 1), bw = Math.min(22, w * .7);
+  const mx = Math.max(1, ...D.map(d => d.gw + d.tg)), st = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000].find(s => mx / s <= 4) || 1e4, top = Math.ceil(mx / st) * st, y = v => T + (H - T - B) * (1 - v / top);
+  const bar = (x, a, b, c, r) => { const t = y(b), h = y(a) - t; if (h <= 0) return ''; const q = r ? Math.min(4, h, bw / 2) : 0; return `<path fill="${c}" d="M${x} ${t + h}V${t + q}q0 ${-q} ${q} ${-q}h${bw - 2 * q}q${q} 0 ${q} ${q}V${t + h}z"/>`; };
+  let g = ''; for (let v = 0; v <= top; v += st) g += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#8a5a28" stroke-opacity="${v ? .22 : .6}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${num(v)}</text>`;
+  const every = Math.ceil(D.length / 10), peak = D.reduce((a, d, i) => d.gw + d.tg >= D[a].gw + D[a].tg ? i : a, 0);
+  D.forEach((d, i) => {
+    const x = L + i * w + (w - bw) / 2, n = d.gw + d.tg, gap = d.gw && d.tg ? 2 * top / (H - T - B) : 0;
+    g += bar(x, 0, d.gw, 'var(--gw)', !d.tg) + (d.tg ? bar(x, d.gw + gap, Math.max(n, d.gw + gap * 1.5), 'var(--tg)', 1) : '');
+    if (n && (i === peak || i === D.length - 1)) g += `<text x="${x + bw / 2}" y="${y(n) - 6}" text-anchor="middle" style="fill:var(--ink);font-weight:700">${num(n)}</text>`;
+    if ((D.length - 1 - i) % every === 0) g += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${dm(d.day)}</text>`;
+    g += `<rect class="hit" tabindex="0" x="${L + i * w}" y="${T}" width="${w}" height="${H - T - B}" data-tip="${dm(d.day)}: гостей ${d.gw}, Telegram ${d.tg}, разом ${n}" aria-label="${dm(d.day)}: гостей ${d.gw}, Telegram ${d.tg}"/>`;
+  });
+  return `<div class="legend"><span><i style="background:var(--gw)"></i>Гості в браузері</span><span><i style="background:var(--tg)"></i>Telegram</span></div><div class="plot"><svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Нові гравці за днями">${g}</svg></div>`;
+}
+
+const SN = {room: 'Запрошення в кімнату', friend: 'Запрошення друга', other: 'Інші мітки й сайти', '': 'Невідомо: без мітки', old: 'Невідомо: до початку запису'};
+const sn = k => SN[k] !== undefined ? SN[k] : (k.startsWith('c:') ? 'Мітка ' : 'Сайт ') + k.slice(2);
+const site = t => SITE + '?src=' + t, tele = t => `https://t.me/${BOT}?start=s-${t}`;
+const links = (n, t) => `<div class="lk"><span>${esc(n)}</span><button data-copy="${esc(site(t))}" title="${esc(site(t))}">Копіювати: сайт</button><button data-copy="${esc(tele(t))}" title="${esc(tele(t))}">Копіювати: бот</button></div>`;
+
+function render(d) {
+  const T = d.total, X = d.metrics, all = X.total.gw + X.total.tg, t0 = X.days[0] || {gw: 0, tg: 0}, mxs = Math.max(1, ...X.sources.map(s => s.gw + s.tg)), mg = Math.max(1, ...d.days.map(x => x.n));
+  const cell = c => c === undefined ? '' : c === null ? 'ще рано' : of(c.n, c.of) + (c.games ? '*' : '');
+  const FK = {idea: 'Ідея', bug: 'Помилка', other: 'Інше'};
+  $('when').textContent = 'Знамена Богів · оновлено о ' + new Date().toLocaleTimeString('uk-UA', {hour: '2-digit', minute: '2-digit'});
+  $('ref').hidden = false; $('out').hidden = !!dev;
+  $('app').innerHTML = `<section class="c12"><div class="kpi">${[[all, 'гравців усього'], [t0.gw + t0.tg, 'нових сьогодні'], [T.games, 'партій усього'], [T.today, 'партій сьогодні'], [T.online, 'зараз у грі'], [T.playing, 'партій триває']].map(([n, l]) => `<div><b>${num(n)}</b>${l}</div>`).join('')}</div>
+      <div class="goal"><span>Ціль: 1000 гравців</span><i style="--w:${Math.min(100, all / 10)}%"></i><b>${num(all)} з 1000</b></div></section>`
+    + sec('c8', 'Нові гравці за 30 днів', X.days.length ? chart(X.days) : '<p class="mute">Поки немає.</p>')
+    + sec('c4', 'Повернення', `<div class="ret">${K.map(k => `<div><b>${X.sum[k].of ? pct(X.sum[k].n, X.sum[k].of) : '—'}</b>${AF[k]}<br>${of(X.sum[k].n, X.sum[k].of)}</div>`).join('')}</div>
+      <p class="mute">Гравець повернувся, якщо був у грі рівно в цей день після першого входу (за Києвом). Рахуємо лише тих, для кого цей день уже минув.</p>
+      <p class="mute">Входи записуються з ${dm(X.start)}. Раніше є лише партії: ${K.map(k => AF[k] + ' — ' + of(X.sum[k].gn, X.sum[k].gof)).join(', ')}.</p>`)
+    + sec('c7', 'Звідки прийшли', table(['Джерело', '<span style="float:left">Гравців</span>', 'Зіграли', 'Повернулись через день'], X.sources.map(s => [esc(sn(s.src)), `<span style="float:left"><i class="bar" style="width:${Math.max(3, 130 * (s.gw + s.tg) / mxs)}px"></i>${num(s.gw + s.tg)}</span>`, `${num(s.played)} (${pct(s.played, s.gw + s.tg)})`, of(s.n, s.of)]))
+      + '<p class="mute">Джерело записується один раз, при першому вході. «Зіграли» — закінчили хоч одну партію.</p>')
+    + sec('c5', 'Посилання для постів', [['TikTok', 'tiktok'], ['X', 'x'], ['YouTube', 'youtube'], ['Telegram', 'telegram']].map(a => links(...a)).join('')
+      + `<p class="mute"><label for="tag">Своя мітка: латинські літери, цифри, «-» або «_», до 24 знаків</label></p><input id="tag" maxlength="24" placeholder="reddit_grudenj" autocomplete="off" spellcheck="false"><div id="own"></div>`)
+    + sec('c7', 'За днями', table(['День', 'Гості', 'Telegram', '1 день', '7 днів', '30 днів'], X.days.map(x => [dm(x.day), x.gw, x.tg, ...K.map(k => cell(x.ret[k]))]), 1)
+      + '<p class="mute">Стовпчики «1, 7, 30 днів» — скільки з нових цього дня повернулись. * лише за партіями: входи тоді не записувались.</p>')
+    + sec('c5', 'Відгуки гравців', `<div class="fbs" tabindex="0">${(d.feedback || []).map(f => `<div class="fb"><div class="mute">${esc(FK[f.kind] || f.kind)} · ${esc(f.name)} · ${ago(f.ts)}</div>${esc(f.text)}</div>`).join('') || '<p class="mute">Поки немає.</p>'}</div>`)
+    + sec('c8', 'Гравці', table(['Гравець', 'Партій', 'Перемог', 'Улюблений бог', 'Карт', 'Остання гра', 'Заходив'], d.players.map(p => [(p.online ? '<i class="on" title="зараз у грі"></i>' : '') + esc(p.name), num(p.games), `${num(p.wins)} (${pct(p.wins, p.games)})`, esc(p.fav || '—'), p.cards, ago(p.last_game), ago(p.last_seen)]), 2))
+    + sec('c4', 'Партії й боги', table(['День', '<span style="float:left">Партій</span>'], d.days.map(x => [new Date(x.day * 1000).toLocaleDateString('uk-UA', {weekday: 'short', day: '2-digit', month: '2-digit'}), `<span style="float:left"><i class="bar" style="width:${Math.max(x.n ? 3 : 0, 120 * x.n / mg)}px"></i>${num(x.n)}</span>`]))
+      + '<br>' + table(['Бог', 'Обирали', 'Перемог'], d.gods.map(g => [esc(g.god), num(g.picks), `${num(g.wins)} (${pct(g.wins, g.picks)})`])) + '<p class="mute">Тут разом із партіями комп’ютера.</p>');
+  document.querySelector('.plot') && (document.querySelector('.plot').scrollLeft = 9999);      // на телефоні — одразу останні дні
+  $('tag').oninput = e => { const t = e.target.value.trim().toLowerCase(); $('own').innerHTML = /^[a-z0-9_-]{1,24}$/.test(t) ? links('Твоя', t) : t ? '<p class="mute">Така мітка не підійде.</p>' : ''; };
+}
+
+async function load() {
+  $('err').hidden = true;
+  try {
+    const r = await post('/admin/stats', {dev});
+    if (r.status === 403) return login();
+    if (!r.ok) throw new Error(r.status);
+    render(await r.json());
+  } catch (e) { $('err').textContent = 'Не вдалося отримати дані. Натисни «Оновити» або онови сторінку. (' + (e.message || e) + ')'; $('err').hidden = false; $('ref').hidden = false; }
+}
+async function start() {
+  const key = (/^#k=(.+)$/.exec(location.hash) || [])[1];
+  if (key) {
+    history.replaceState(null, '', location.pathname + location.search);      // щоб ключ не лишався в адресі
+    const r = await post('/admin/login', {key}).catch(() => null);
+    if (!r || !r.ok) { const s = await post('/admin/stats', {}).catch(() => null); if (!s || !s.ok) return login(r ? (await r.json().catch(() => ({}))).error : 'Немає зв’язку з сервером.'); }
+  }
+  load();
+}
+$('ref').onclick = load;
+$('out').onclick = async () => { await post('/admin/logout'); login(); };
+document.addEventListener('click', async e => { const b = e.target.closest('[data-copy]'); if (!b) return; const o = b.dataset.o = b.dataset.o || b.textContent; try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Скопійовано'; } catch (x) { prompt('Скопіюй посилання', b.dataset.copy); } setTimeout(() => b.textContent = o, 1400); });
+const tip = (e, r) => { const t = e.target.dataset && e.target.dataset.tip, el = $('tip'); el.hidden = !t; if (!t) return; el.textContent = t; const b = e.target.getBoundingClientRect(); el.style.left = Math.max(6, Math.min(innerWidth - el.offsetWidth - 6, b.left + b.width / 2 - el.offsetWidth / 2)) + 'px'; el.style.top = Math.max(6, b.top - 34) + 'px'; };
+document.addEventListener('pointerover', tip); document.addEventListener('focusin', tip);
+start();
+</script>
+</body>
+</html>
