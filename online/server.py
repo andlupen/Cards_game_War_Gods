@@ -1137,7 +1137,8 @@ async def realm_cmd(room, uid, msg, ws):
         if uid not in (s['attacker'], s['defender']):
             raise ValueError('Облоги немає')
         going = next((r for i, r in realm_battles(uid) if i == sid), None)
-        wait = going or (realm_room(sid) if s['phase'] == 'wait' else None)
+        # після 24 годин нападник уже не чекає, а власник може сісти лише туди, де нападник ще чекає на нього
+        wait = going or (realm_room(sid) if s['phase'] == 'wait' or uid == s['defender'] else None)
         if wait:
             extra['join'] = wait.code
         else:
@@ -1148,7 +1149,13 @@ async def realm_cmd(room, uid, msg, ws):
             if room.match and room.match.phase != 'over':
                 raise ValueError('Партія вже йде')
             if any(x['uid'] not in (uid, BOT_UID) for x in room.seats):
-                raise ValueError('У кімнаті вже двоє')
+                if room.realm != sid:
+                    raise ValueError('У кімнаті вже двоє')
+                room.realm, old = None, room       # власник сів за стіл, але не грає: бій із ботом — в окремій кімнаті
+                room = Room(new_code())
+                room.seats = [x for x in old.seats if x['uid'] == uid]
+                ROOMS[room.code] = room
+                extra['join'] = room.code
             room.realm, room.march, room.aid, room.match = sid, None, None, None
             room.seats = [{**x, 'deck': None} for x in room.seats if x['uid'] == uid]
             if s['phase'] == 'wait':

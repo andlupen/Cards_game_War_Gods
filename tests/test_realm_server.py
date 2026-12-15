@@ -178,6 +178,27 @@ async def t_bot():
     check('друга перемога бере землю', concede(r2, S.BOT_UID).realm['siege'] == 'won')
 
 
+async def t_deadline():
+    ra, rb, h, rid = await pair('tg51', 'tg52')
+    sid = (await realm(ra, 'tg51', 'siege', q=h[0], r=h[1]))['state']['sieges'][0]['id']
+    await realm(ra, 'tg51', 'fight', id=sid); ra.socks['tg51'].add(WS())
+    sql('UPDATE r_siege SET answer_by=1 WHERE id=?', sid)
+    check('нападник ще чекає в кімнаті — власника пускають і після 24 годин', (await realm(rb, 'tg52', 'fight', id=sid)).get('join') == ra.code)
+    ra.seats.append({'uid': 'tg52', 'name': 'tg52', 'deck': None})
+    await cmd(ra, 'tg51', t='deck', **MINE)
+    j = await realm(ra, 'tg51', 'fight', id=sid)
+    new = S.ROOMS.get(j.get('join'))
+    check('власник сів і не обирає колоди — нападник іде битися з ботом', new and new is not ra and S.is_bot_room(new) and new.realm == sid and ra.realm is None, j)
+    await realm(rb, 'tg52', 'state'); S.ROOMS.pop(new.code)
+    ra.realm = sid
+    await cmd(ra, 'tg52', t='deck', **HIS)
+    check('обоє готові після строку — живий бій почався', ra.match and ra.match.phase != 'over' and ra.match.realm)
+    concede(ra, 'tg51')
+    for u in ('tg51', 'tg52'):
+        await cmd(ra, u, t='rematch')
+    check('і серія триває далі', ra.match.phase != 'over' and ra.match.realm['siege'] == 'on')
+
+
 async def t_stall():
     ra, rb, h, rid = await pair('tg31', 'tg32')
     sid = (await realm(ra, 'tg31', 'siege', q=h[0], r=h[1]))['state']['sieges'][0]['id']

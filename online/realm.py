@@ -153,7 +153,7 @@ def _sieges(con, where, *a):
 
 
 def _phase(s, now):
-    """wild — дика земля; wait — чекаємо власника, бій лише живий; bot — час вийшов, за власника грає бот."""
+    """wild — дика земля; wait — чекаємо власника, бій лише живий; bot — час вийшов, можна битися й проти бота."""
     return 'wild' if not s['defender'] else 'wait' if now < s['answer_by'] else 'bot'
 
 
@@ -306,8 +306,6 @@ def battle(con, sid, gid, live, now=None):
     _idle(con, sid)
     if live and s['phase'] == 'wild':
         raise ValueError("Дику землю боронить комп'ютер")
-    if live and s['phase'] == 'bot':
-        raise ValueError('Час на відповідь минув: землю боронить бот')
     if not live and s['phase'] == 'wait':
         raise ValueError('Ще чекаємо: власник має 24 години, щоб прийти на бій')
     con.execute('INSERT INTO r_battle(gid, siege, live, ts) VALUES (?,?,?,?)', (gid, sid, int(bool(live)), now))
