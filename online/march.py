@@ -6,6 +6,7 @@
 Карта рахується з зерна (seed), у базі лежать тільки захоплені ділянки.
 """
 import random
+import secrets
 import time
 
 RADIUS = 5                 # 91 ділянка: 7 рідних, 84 дикі (з Кратером)
@@ -28,6 +29,9 @@ def init_db(con):
                 'r INTEGER NOT NULL, wins INTEGER NOT NULL DEFAULT 0, losses INTEGER NOT NULL DEFAULT 0, day TEXT NOT NULL, started REAL NOT NULL, '
                 "state TEXT NOT NULL DEFAULT 'on')")        # on | won | lost | left | expired
     con.execute("CREATE UNIQUE INDEX IF NOT EXISTS march_siege_one ON march_siege(uid) WHERE state='on'")
+    con.execute('CREATE TABLE IF NOT EXISTS march_call(code TEXT PRIMARY KEY, siege INTEGER NOT NULL UNIQUE)')
+    con.execute('CREATE TABLE IF NOT EXISTS march_aid(gid TEXT PRIMARY KEY, siege INTEGER NOT NULL, owner TEXT NOT NULL, helper TEXT NOT NULL, '
+                'day TEXT NOT NULL, won INTEGER, ts REAL)')
     con.execute('CREATE TABLE IF NOT EXISTS march_battle(gid TEXT PRIMARY KEY, siege INTEGER NOT NULL, won INTEGER, ts REAL)')
 
 
@@ -163,7 +167,8 @@ def state(con, uid, gods, day, now=None):
             'shrines': _shrines(cells, own), 'shrines_need': SHRINES_FOR_CRATER, 'tribute': m['tribute'], 'tribute_chest': TRIBUTE_CHEST,
             'tribute_ready': m['tribute_day'] != day and _tribute(cells, own) > 0, 'hexes': hexes,
             'siege': s and {'q': s['q'], 'r': s['r'], 'wins': s['wins'], 'losses': s['losses'], 'need': cells[(s['q'], s['r'])]['need'],
-                            'ends': s['started'] + SIEGE_TTL}}
+                            'ends': s['started'] + SIEGE_TTL},
+            'aid_used': bool(con.execute('SELECT 1 FROM march_aid WHERE owner=? AND day=?', (uid, day)).fetchone())}
 
 
 # ---------------------------------------------------------------- облога
@@ -212,6 +217,7 @@ def stats(con):
     return {'players': one('SELECT COUNT(*) FROM march'), 'battles': one('SELECT COUNT(*) FROM march_battle WHERE won IS NOT NULL'),
             'battles_won': one('SELECT COUNT(*) FROM march_battle WHERE won=1'),
             'sieges': dict(con.execute('SELECT state, COUNT(*) FROM march_siege GROUP BY state').fetchall()),
+            'aid': one('SELECT COUNT(*) FROM march_aid WHERE won IS NOT NULL'), 'aid_won': one('SELECT COUNT(*) FROM march_aid WHERE won=1'),
             'finished': one('SELECT SUM(n - 1 + won) FROM march')}
 
 
@@ -243,7 +249,13 @@ def result(con, gid, won, gods, now=None):
         con.execute('DELETE FROM march_battle WHERE gid=?', (gid,))
         return out
     con.execute('UPDATE march_battle SET won=?, ts=? WHERE gid=?', (int(bool(won)), now, gid))
-    wins, losses = wins + bool(won), losses + (not won)
+    return _score(con, (sid, uid, n, q, r, wins + bool(won), losses + (not won)), gods, now)
+
+
+def _score(con, siege, gods, now):
+    """Зберегти новий рахунок облоги й, якщо час, закінчити її."""
+    sid, uid, n, q, r, wins, losses = siege
+    out = {'siege': 'on', 'q': q, 'r': r, 'campaign': False}
     seed = con.execute('SELECT seed FROM march WHERE uid=?', (uid,)).fetchone()[0]
     cell = build(seed, gods)[(q, r)]
     if wins >= cell['need']:
@@ -256,6 +268,74 @@ def result(con, gid, won, gods, now=None):
         out['siege'] = 'lost'
     con.execute('UPDATE march_siege SET wins=?, losses=?, state=? WHERE id=?', (wins, losses, out['siege'], sid))
     return out
+
+
+# ---------------------------------------------------------------- підмога друга
+# Друг за посиланням б'ється з гарнізоном своєю колодою. Виграв — перемога йде в облогу власника; програв — облога не страждає.
+# Один друг допомагає раз на день, і одному гравцеві допомагають раз на день.
+def call(con, uid, now=None):
+    """Код заклику для поточної облоги (один на облогу)."""
+    s = _siege(con, uid, time.time() if now is None else now)
+    if not s:
+        raise ValueError('Облоги немає')
+    con.execute('INSERT OR IGNORE INTO march_call(code, siege) VALUES (?,?)', (secrets.token_urlsafe(9), s['id']))
+    return con.execute('SELECT code FROM march_call WHERE siege=?', (s['id'],)).fetchone()[0]
+
+
+def aid_info(con, code, helper, gods, day, now=None):
+    """Чи може helper прийти на заклик: повертає власника, ділянку й гарнізон або пояснює, чому ні."""
+    now = time.time() if now is None else now
+    row = con.execute("SELECT s.id, s.uid, s.q, s.r FROM march_call c JOIN march_siege s ON s.id=c.siege WHERE c.code=? AND s.state='on' AND s.started>=?",
+                      (str(code or ''), now - SIEGE_TTL)).fetchone()
+    if not row:
+        raise ValueError('Цей заклик уже не діє')
+    sid, owner, q, r = row
+    if owner == helper:
+        raise ValueError('Підмогу має надати друг')
+    if con.execute('SELECT 1 FROM march_aid WHERE helper=? AND won IS NULL', (helper,)).fetchone():
+        raise ValueError('Спершу закінчи розпочатий бій')
+    if con.execute('SELECT 1 FROM march_aid WHERE helper=? AND day=?', (helper, day)).fetchone():
+        raise ValueError('Сьогодні ти вже допомагав другові')
+    if con.execute('SELECT 1 FROM march_aid WHERE owner=? AND day=?', (owner, day)).fetchone():
+        raise ValueError('Сьогодні цьому гравцеві вже допомогли')
+    c = build(con.execute('SELECT seed FROM march WHERE uid=?', (owner,)).fetchone()[0], gods)[(q, r)]
+    return {'siege': sid, 'owner': owner, 'q': q, 'r': r, 'god': c['god'], 'level': c['level'], 'kind': c['kind']}
+
+
+def aid_start(con, gid, code, helper, gods, day, now=None):
+    now = time.time() if now is None else now
+    f = aid_info(con, code, helper, gods, day, now)
+    con.execute('INSERT INTO march_aid(gid, siege, owner, helper, day, ts) VALUES (?,?,?,?,?,?)', (gid, f['siege'], f['owner'], helper, day, now))
+    return f
+
+
+def aid_open(con, helper):
+    row = con.execute('SELECT gid FROM march_aid WHERE helper=? AND won IS NULL', (helper,)).fetchone()
+    return row[0] if row else None
+
+
+def aid_void(con, gid):
+    """Бій підмоги обірвав перезапуск сервера: його наче не було."""
+    con.execute('DELETE FROM march_aid WHERE gid=? AND won IS NULL', (gid,))
+
+
+def aid_result(con, gid, won, gods, now=None):
+    """Підсумок підмоги. Повертає None (не підмога чи вже враховано) або {'siege', 'q', 'r', 'campaign', 'owner', 'aid': True}.
+    siege: won — друг узяв ділянку; on — облога триває; over — її закінчили без нього."""
+    now = time.time() if now is None else now
+    b = con.execute('SELECT s.id, s.uid, s.n, s.q, s.r, s.wins, s.losses, s.state FROM march_aid a JOIN march_siege s ON s.id=a.siege '
+                    'WHERE a.gid=? AND a.won IS NULL', (gid,)).fetchone()
+    if not b:
+        return None
+    sid, uid, n, q, r, wins, losses, state_ = b
+    out = {'siege': 'on' if state_ == 'on' else 'over', 'q': q, 'r': r, 'campaign': False}
+    if won is None:
+        aid_void(con, gid)
+    else:
+        con.execute('UPDATE march_aid SET won=?, ts=? WHERE gid=?', (int(bool(won)), now, gid))
+        if won and state_ == 'on':
+            out = _score(con, (sid, uid, n, q, r, wins + 1, losses), gods, now)
+    return {**out, 'owner': uid, 'aid': True}
 
 
 # ---------------------------------------------------------------- данина

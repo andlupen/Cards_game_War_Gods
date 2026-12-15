@@ -131,6 +131,23 @@ M.begin(con, 'u', 'Каліксар', GODS, '2027-01-12', 0)
 s = st(con, '2027-01-12')
 check('новий похід: чиста карта, накази ті самі', s['n'] == 2 and s['lands'] == 7 and s['orders'] == left and s['patron'] == 'Каліксар')
 
+# підмога друга
+con = fresh()
+M.begin(con, 'друг', 'Аурелія', GODS, D1, 0)
+x = next((x['q'], x['r']) for x in st(con)['hexes'] if x['can'])
+refuses('заклик без облоги', M.call, con, 'u', 0)
+M.besiege(con, 'u', *x, GODS, D1, 0)
+code = M.call(con, 'u', 0)
+refuses('заклик після кінця облоги', M.aid_info, con, code, 'друг', GODS, D1, M.SIEGE_TTL + 1)
+M.battle(con, 'u', 'свій', GODS, D1, 0)
+M.aid_start(con, 'п1', code, 'друг', GODS, D1, 0)
+check('бій друга й власний бій ідуть одночасно', M.open_battle(con, 'u') == 'свій' and M.aid_open(con, 'друг') == 'п1')
+check('нічия підмоги не рахується, можна ще раз', M.aid_result(con, 'п1', None, GODS, 0)['siege'] == 'on' and M.aid_info(con, code, 'друг', GODS, D1, 0))
+M.aid_start(con, 'п2', code, 'друг', GODS, D1, 0)
+check('перемога друга захоплює ділянку', M.aid_result(con, 'п2', True, GODS, 0)['siege'] == 'won' and cell(st(con), x)['own'])
+check('повтор підмоги нічого не змінює', M.aid_result(con, 'п2', True, GODS, 0) is None)
+check('свій бій після захоплення другом не рахується', M.result(con, 'свій', False, GODS, 0) is None and st(con)['lands'] == 8)
+
 # переклади відмов, які повертає _blocked (їх не бачить test_i18n)
 sys.path.insert(0, ROOT)
 import inspect, re  # noqa: E402

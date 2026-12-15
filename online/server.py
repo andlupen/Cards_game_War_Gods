@@ -367,9 +367,10 @@ def ensure_bot_col(con):
 
 
 def credit(con, uid):
-    """Скільки завдань гравець виконав за весь час: кожне рахується як +1 перемога до скрині."""
+    """Скільки завдань гравець виконав і скільком друзям допоміг за весь час: кожне рахується як +1 перемога до скрині."""
     try:
-        return con.execute('SELECT COUNT(*) FROM quests WHERE uid=? AND done=1', (uid,)).fetchone()[0]
+        return (con.execute('SELECT COUNT(*) FROM quests WHERE uid=? AND done=1', (uid,)).fetchone()[0]
+                + con.execute('SELECT COUNT(*) FROM march_aid WHERE helper=? AND won=1', (uid,)).fetchone()[0])
     except sqlite3.OperationalError:
         return 0
 
@@ -378,11 +379,16 @@ def is_bot_room(room):
     return any(s['uid'] == BOT_UID for s in room.seats)
 
 
+def human_uid(room):
+    return next(s['uid'] for s in room.seats if s['uid'] != BOT_UID)
+
+
 def bot_deck(room):
     """Колода комп'ютера: інший бог, знамена не перетинаються з людськими."""
-    if room.march:                  # гарнізон ділянки: бог відомий, може збігатися з богом гравця
+    if room.march or room.aid:      # гарнізон ділянки: бог відомий, може збігатися з богом гравця
         with db() as con:
-            god = march.foe(con, room.march, list(G.C.GODS), quests.today())['god']
+            god = (march.aid_info(con, room.aid, human_uid(room), list(G.C.GODS), quests.today()) if room.aid
+                   else march.foe(con, room.march, list(G.C.GODS), quests.today()))['god']
         if room.mode == 'forge':
             return {'god': god, 'packs': [], 'cards': forge.autofill(god)}
         packs = random.sample(G.packs_of(god), G.DECK['packs'])
@@ -693,6 +699,7 @@ class Room:
         self.qnew = {}           # uid -> назви завдань, виконаних у щойно завершеній партії
         self.ver = 0             # версія стану: росте з кожною зміною партії; команда зі старою версією відхиляється
         self.march = None        # uid гравця, чия облога зараз у цій кімнаті (див. march_cmd)
+        self.aid = None          # код заклику, якщо тут б'ється підмога другові
         self.emo_t = {}          # uid -> час останньої емоції (ліміт 1 на 3 с)
         self.created = time.time()
         self.touched = time.time()
@@ -848,7 +855,22 @@ def bot_level(uid):
 def march_live(uid):
     """(gid розпочатого бою походу, кімната, де він іде). Кімнати немає — бій обірвав перезапуск сервера."""
     with db() as con:
-        gid = march.open_battle(con, uid)
+        return _live(march.open_battle(con, uid))
+
+
+def aid_live(uid):
+    """Те саме для бою, у якому uid допомагає другові. Обірваний перезапуском бій одразу скасовує."""
+    with db() as con:
+        gid = march.aid_open(con, uid)
+    gid, room = _live(gid)
+    if gid and not room:
+        with db() as con:
+            march.aid_void(con, gid)
+        gid = None
+    return gid, room
+
+
+def _live(gid):
     room = next((r for r in ROOMS.values() if r.match and getattr(r.match, 'gid', None) == gid), None) if gid else None
     if room and room.match.phase == 'over' and finish_match(room, room.match):
         return None, None                  # партію дограно, а запис тоді не вдався — щойно дописали
@@ -857,18 +879,18 @@ def march_live(uid):
 
 def march_view(uid, **extra):
     """Повідомлення для екрана карти. state = None, якщо похід ще не почато."""
-    _, live = march_live(uid)
+    live, aid = march_live(uid)[1], aid_live(uid)[1]
     with db() as con:
         st = march.state(con, uid, list(G.C.GODS), quests.today())
-    return {'t': 'march', 'state': st, 'battle': live.code if live else None, 'games_left': max(0, MARCH_GAMES - games_played(uid)), **extra}
+    return {'t': 'march', 'state': st, 'battle': live.code if live else None, 'aid_battle': aid.code if aid else None, 'games_left': max(0, MARCH_GAMES - games_played(uid)), **extra}
 
 
 async def march_cmd(room, uid, msg, ws):
-    """Команди «Походу»: {t:'march', a: state|begin|siege|leave|fight|giveup|tribute}. Відповідь — оновлена карта."""
+    """Команди «Походу»: {t:'march', a: state|begin|siege|leave|fight|giveup|tribute|call|aidinfo|aid}. Відповідь — оновлена карта."""
     if not MARCH:
         raise ValueError('«Похід» ще не відкрито')
     a, gods, day, extra = msg.get('a'), list(G.C.GODS), quests.today(), {}
-    if a != 'state' and games_played(uid) < MARCH_GAMES:
+    if a not in ('state', 'aidinfo', 'aid', 'giveup') and games_played(uid) < MARCH_GAMES:     # допомогти другові може й новачок
         raise ValueError(f'«Похід» відкриється після {MARCH_GAMES} партій')
     if a == 'begin':
         with db() as con:
@@ -890,22 +912,32 @@ async def march_cmd(room, uid, msg, ws):
             patron = con.execute('SELECT patron FROM march WHERE uid=?', (uid,)).fetchone()[0]
             for _ in range(extra['got']['chests']):
                 draw_reward(con, uid, patron, 'Данина з володінь')
+    elif a == 'call':
+        with db() as con:
+            extra['call'] = march.call(con, uid)
+    elif a == 'aidinfo':
+        aid_live(uid)
+        with db() as con:
+            f = march.aid_info(con, msg.get('code'), uid, gods, day)
+            name = con.execute('SELECT name FROM players WHERE uid=?', (f['owner'],)).fetchone()
+        extra['aid'] = {'name': name[0] if name else 'Гравець', 'god': f['god'], 'kind': f['kind']}
     elif a == 'giveup':                    # здатися в бою, який лишився в іншій кімнаті (тут немає await, тому її хід не перерветься посередині)
-        live = march_live(uid)[1]
+        live = (aid_live if msg.get('aid') else march_live)(uid)[1]
         if live:
             live.match.concede(live.seat_of(uid))
             after_action(live)
             await push(live)
-    elif a == 'fight':
+    elif a in ('fight', 'aid'):
         if room.match and room.match.phase != 'over':
             raise ValueError('Партія вже йде')
         if any(s['uid'] not in (uid, BOT_UID) for s in room.seats):
             raise ValueError('У кімнаті вже двоє')
-        if march_live(uid)[1]:
+        if (aid_live if a == 'aid' else march_live)(uid)[1]:
             raise ValueError('Спершу закінчи розпочатий бій')
-        with db() as con:
-            march.foe(con, uid, gods, day)     # облога має тривати
-        room.march, room.match = uid, None
+        with db() as con:                      # облога має тривати
+            march.aid_info(con, msg.get('code'), uid, gods, day) if a == 'aid' else march.foe(con, uid, gods, day)
+        room.march, room.aid = (None, str(msg['code'])) if a == 'aid' else (uid, None)
+        room.match = None
         room.seats = [{**s, 'deck': None} for s in room.seats if s['uid'] == uid] + [{'uid': BOT_UID, 'name': BOT_NAME, 'deck': None}]
         await push(room)                       # далі гравець обирає колоду, як у звичайній партії
     elif a != 'state':
@@ -915,8 +947,25 @@ async def march_cmd(room, uid, msg, ws):
         await push(room)                       # нова скриня видна одразу
 
 
+def aid_reward(con, uid, god):
+    """Допоміг другові взяти бій: +1 до скрині, як за щоденне завдання (рахує credit)."""
+    row = con.execute('SELECT wins FROM profile WHERE uid=?', (uid,)).fetchone()
+    if ((row[0] if row else 0) + credit(con, uid)) % CHEST_EVERY == 0:
+        draw_reward(con, uid, god, 'Нагорода за допомогу другові')
+
+
+async def notify_aid(res, name, won):
+    """Власник облоги зараз у грі — одразу показати, хто прийшов на підмогу."""
+    for r in list(ROOMS.values()):
+        for w in list(r.socks.get(res['owner'], ())):
+            await send(w, {'t': 'marchaid', 'name': name, 'won': won, 'siege': res['siege'], 'q': res['q'], 'r': res['r']})
+
+
 def march_over(room):
     """Облогу закінчено — кімната знову звичайна, без гарнізону."""
+    if room.aid:                               # підмога — лише один бій
+        room.aid = None
+        room.seats = [s for s in room.seats if s['uid'] != BOT_UID]
     if not room.march:
         return
     with db() as con:
@@ -939,6 +988,12 @@ def start_match(room):
         room.match.BOT_LEVEL = bot_level(next((x['uid'] for x in room.seats if x['uid'] != BOT_UID), ''))
     room.match.gid = secrets.token_hex(8)
     room.match.march = None
+    if room.aid:
+        me = human_uid(room)
+        with db() as con:
+            lv = march.aid_start(con, room.match.gid, room.aid, me, list(G.C.GODS), quests.today())['level']
+        room.match.BOT_LEVEL = max(0, lv - 1) if games_played(me) < MARCH_GAMES else lv       # друг-новачок б'ється зі слабшим гарнізоном
+        room.match.march = {'siege': 'on', 'aid': True}
     if room.march:
         lost = march_live(room.march)[1] is None       # незакінчений бій без кімнати обірвав перезапуск: не зараховуємо
         with db() as con:
@@ -965,7 +1020,7 @@ def finish_match(room, m):
     Позначка recorded ставиться лише після успішного запису; при збої — повтор на наступній дії в кімнаті."""
     if getattr(room, 'recorded', False):
         return True
-    invs = []
+    invs, helped = [], None
     try:
         with tx():
             record(room, m)
@@ -973,10 +1028,16 @@ def finish_match(room, m):
             quest_end(room, m)
             invs = referral_end(room, m)
             if getattr(m, 'march', None):
-                me = 1 - room.seat_of(BOT_UID)
+                me = m.march_seat = 1 - room.seat_of(BOT_UID)
+                won = None if m.winner not in (0, 1) else m.winner == me
                 with db() as con:
-                    res = march.result(con, m.gid, None if m.winner not in (0, 1) else m.winner == me, list(G.C.GODS))
-                m.march = res or m.march
+                    if m.march.get('aid'):
+                        helped = march.aid_result(con, m.gid, won, list(G.C.GODS))
+                        m.march = {k: v for k, v in (helped or {'siege': 'over', 'aid': True}).items() if k != 'owner'}
+                        if helped and won:
+                            aid_reward(con, room.seats[me]['uid'], m.players[me].god)
+                    else:
+                        m.march = march.result(con, m.gid, won, list(G.C.GODS)) or {'siege': 'over'}       # over: ділянку тим часом узяв друг
     except Exception as e:
         if isinstance(e, sqlite3.IntegrityError) and _gid_saved(getattr(m, 'gid', None)):
             room.recorded = True                  # цей gid уже записано — партію не дублюємо
@@ -985,11 +1046,14 @@ def finish_match(room, m):
         room.qnew = {}
         return False
     room.recorded = True
+    try:
+        loop = asyncio.get_running_loop()
+    except RuntimeError:
+        return True
     if invs:
-        try:
-            asyncio.get_running_loop().create_task(notify_referral(invs))
-        except RuntimeError:
-            pass
+        loop.create_task(notify_referral(invs))
+    if helped and m.winner in (0, 1):
+        loop.create_task(notify_aid(helped, room.seats[m.march_seat]['name'], m.winner == m.march_seat))
     return True
 
 
@@ -1242,7 +1306,7 @@ async def handle(room, uid, msg, ws):
             raise ValueError('Партія вже йде')
         if len(room.seats) != 1:
             raise ValueError('У кімнаті вже двоє')
-        room.march = None
+        room.march = room.aid = None
         room.seats.append({'uid': BOT_UID, 'name': BOT_NAME, 'deck': None})
         if room.seats[0].get('deck'):
             room.seats[1]['deck'] = bot_deck(room)
@@ -1251,7 +1315,7 @@ async def handle(room, uid, msg, ws):
         if room.match and room.match.phase != 'over':
             raise ValueError('Партія ще йде')
         room.seats = [s for s in room.seats if s['uid'] != BOT_UID]
-        room.match = room.march = None
+        room.match = room.march = room.aid = None
     elif t == 'march':
         await march_cmd(room, uid, msg, ws)
         return

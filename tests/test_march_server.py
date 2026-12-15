@@ -203,9 +203,109 @@ async def t_two_tabs():
     end(r2, True)
 
 
+async def called(uid):
+    """Гравець із облогою легкої ділянки, який покликав підмогу."""
+    r, s = await veteran(uid)
+    h = easy(s['state'])
+    await march(r, uid, 'siege', q=h['q'], r=h['r'])
+    s = await march(r, uid, 'call')
+    return r, h, s.get('call')
+
+
+async def aid(r, uid, code):
+    """Друг приймає заклик і обирає колоду; повертає помилку, якщо вона була."""
+    e = of(await cmd(r, uid, t='march', a='aid', code=code), 'error')
+    return e or of(await deck(r, uid), 'error')
+
+
+def gained(uid):
+    """Скільки очок до скрині дала підмога: усе, крім виконаних щоденних завдань (вони залежать від дня)."""
+    con = sqlite3.connect(DB)
+    try:
+        return S.credit(con, uid) - sql('SELECT COUNT(*) FROM quests WHERE uid=? AND done=1', uid)[0][0]
+    finally:
+        con.close()
+
+
+async def t_aid():
+    r, h, code = await called('tgO')
+    check('заклик: код є, повторний заклик дає той самий', code and (await march(r, 'tgO', 'call'))['call'] == code, code)
+    e = of(await cmd(r, 'tgO', t='march', a='aid', code=code), 'error')
+    check('сам собі допомогти не можна', e)
+    S.seen('tgH', 'Друг')
+    f = room('tgH')
+    i = await march(f, 'tgH', 'aidinfo', code=code)
+    check('друг бачить, кому й де допомагає', (i.get('aid') or {}).get('name') == 'tgO' and i['aid']['god'] == h['god'], i.get('aid'))
+    e = of(await cmd(f, 'tgH', t='march', a='aid', code='хтозна'), 'error')
+    check('чужий код не діє', e)
+    e = await aid(f, 'tgH', code)
+    check('друг без 5 партій може допомогти', not e and f.match, e)
+    check('гарнізон — бог ділянки, бот легкий', f.match and f.seats[1]['deck']['god'] == h['god'] and f.match.BOT_LEVEL == 0)
+    w = WS(); r.socks['tgO'] = {w}
+    end(f, True); await asyncio.sleep(0.05); await S.drain(w)
+    s = (await march(r, 'tgO', 'state'))['state']
+    check('друг виграв — ділянка твоя', s['lands'] == 8 and s['siege'] is None, s['lands'])
+    n = of(w.out, 'marchaid')
+    check('власник одразу бачить, хто допоміг', n.get('name') == 'tgH' and n.get('won') is True, w.out[-2:])
+    check('друг має +1 до скрині', gained('tgH') == 1 and S.profile('tgH')['next'] == 3 - (1 + sql('SELECT COUNT(*) FROM quests WHERE uid=? AND done=1', 'tgH')[0][0]) % 3, gained('tgH'))
+    v = of(await cmd(f, 'tgH', t='lang', lang='uk'), 'state')
+    check('друг бачить підсумок підмоги', (v.get('march') or {}).get('aid') and v['march']['siege'] == 'won', v.get('march'))
+    e = of(await cmd(f, 'tgH', t='rematch'), 'error')
+    check('реваншу в підмозі немає', e and f.match.phase == 'over')
+    await cmd(f, 'tgH', t='newdecks')
+    check('після підмоги кімната друга знову звичайна', not S.is_bot_room(f) and not f.aid)
+
+
+async def t_aid_limits():
+    r, h, code = await called('tgP')
+    f = room('tgH2'); S.seen('tgH2', 'h2')
+    e = await aid(f, 'tgH2', code); end(f, False)
+    s = (await march(r, 'tgP', 'state'))['state']
+    check('друг програв — облога не страждає', not e and s['siege']['losses'] == 0 and s['lands'] == 7, (e, s['siege']))
+    check('за поразку прогресу немає', gained('tgH2') == 0, gained('tgH2'))
+    f2 = room('tgH3'); S.seen('tgH3', 'h3')
+    e = of(await cmd(f2, 'tgH3', t='march', a='aid', code=code), 'error')
+    check('друга підмога того ж дня не приходить', e)
+    r2, h2, code2 = await called('tgQ')
+    e = of(await cmd(f, 'tgH2', t='march', a='aid', code=code2), 'error')
+    check('один друг допомагає раз на день', e)
+    # перезапуск сервера посеред підмоги
+    e = await aid(f2, 'tgH3', code2)
+    S.ROOMS.pop(f2.code)
+    f3 = room('tgH3')
+    e = await aid(f3, 'tgH3', code2)
+    check('перезапуск не забирає підмогу', not e and f3.match, e)
+    # покинута підмога: другий раз не почати, здатися можна
+    f4 = room('tgH3')
+    e = of(await cmd(f4, 'tgH3', t='march', a='aid', code=code2), 'error')
+    s = await march(f4, 'tgH3', 'state')
+    check('розпочату підмогу видно, нову не почати', e and s.get('aid_battle') == f3.code, (e, s.get('aid_battle')))
+    # власник тим часом узяв ділянку сам
+    await cmd(r2, 'tgQ', t='march', a='fight'); await deck(r2, 'tgQ'); end(r2, True)
+    end(f3, True)
+    s = (await march(r2, 'tgQ', 'state'))['state']
+    check('власник устиг сам: ділянка одна, друг усе одно має +1', s['lands'] == 8 and gained('tgH3') == 1, (s['lands'], gained('tgH3')))
+    e = of(await cmd(room('tgH4'), 'tgH4', t='march', a='aid', code=code2), 'error')
+    check('облогу закінчено — заклик не діє', e)
+    e = of(await cmd(r2, 'tgQ', t='march', a='call'), 'error')
+    check('без облоги кликати нікуди', e)
+
+
+async def t_aid_chest():
+    """Третє очко дає скриню, і рівно одну."""
+    r, h, code = await called('tgW')
+    f = room('tgH5'); S.seen('tgH5', 'h5')
+    await aid(f, 'tgH5', code)
+    sql('INSERT INTO profile(uid, wins) VALUES (?, 2)', 'tgH5')
+    S.my_quests('tgH5'); sql('UPDATE quests SET prog=-99 WHERE uid=?', 'tgH5')       # щоденні завдання не заважають рахунку
+    end(f, True); S.after_action(f)
+    w = sql("SELECT why FROM coll WHERE uid='tgH5'")
+    check('третє очко за підмогу — рівно одна скриня', w == [('Нагорода за допомогу другові',)], w)
+
+
 async def t_bad():
     r, s = await veteran('tgE')
-    for kw in ({'a': 'siege'}, {'a': 'siege', 'q': 'x', 'r': None}, {'a': 'хтозна'}, {}):
+    for kw in ({'a': 'siege'}, {'a': 'siege', 'q': 'x', 'r': None}, {'a': 'хтозна'}, {'a': 'aid'}, {'a': 'aidinfo', 'code': 5}, {}):
         out = await cmd(r, 'tgE', t='march', **kw)
         check(f'неправильна команда {kw} — помилка, а не збій', of(out, 'error'), out)
     check('чужий похід не видно', (await march(room('tgZ'), 'tgZ', 'state'))['state'] is None)
@@ -214,11 +314,11 @@ async def t_bad():
 async def t_stats():
     x = await S.admin_stats({'dev': 'адмін'})
     a = x.get('march') or {}
-    check('лічильники в адмінці: гравці, бої, облоги', a.get('players') == 6 and a.get('battles') == 6 and a.get('sieges', {}).get('won') == 3, a)
+    check('лічильники в адмінці: гравці, бої, облоги', a.get('players') == 10 and a.get('battles') == 7 and a.get('sieges', {}).get('won') == 6 and a.get('aid') == 4 and a.get('aid_won') == 3, a)
 
 
 async def main():
-    for t in (t_access, t_fight, t_leave, t_friend_room, t_two_tabs, t_tribute, t_bad, t_stats):
+    for t in (t_access, t_fight, t_leave, t_friend_room, t_two_tabs, t_aid, t_aid_limits, t_aid_chest, t_tribute, t_bad, t_stats):
         try:
             await t()
         except Exception as e:
