@@ -7,7 +7,7 @@ import json, os, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 OUT = os.path.abspath(os.path.join(ROOT, '..', 'ui_reports', 'latest'))
-PATHS = ('online/static/index.html', 'online/static/i18n', 'online/static/ui/', 'online/static/fonts/', 'online/static/cards/')
+PATHS = ('online/static/index.html', 'online/static/i18n', 'online/static/ui/', 'online/static/march/', 'online/static/fonts/', 'online/static/cards/')
 def load(n):
     try: return json.load(open(os.path.join(OUT, n), encoding='utf-8'))
     except Exception: return {}

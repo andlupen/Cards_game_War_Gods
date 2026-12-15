@@ -237,14 +237,15 @@ def battle(con, uid, gid, gods, day, now=None, void=False):
 
 def result(con, gid, won, gods, now=None):
     """Записати підсумок партії gid: won True/False, None — нічия. Повтор того самого gid нічого не змінює.
-    Повертає None (партія не з походу чи вже врахована) або {'siege': стан, 'q', 'r', 'campaign': чи завершено похід}."""
+    Повертає None (партія не з походу чи вже врахована) або {'siege': стан, 'q', 'r', 'campaign': чи завершено похід, 'wins', 'losses', 'need'}."""
     now = time.time() if now is None else now
     b = con.execute("SELECT s.id, s.uid, s.n, s.q, s.r, s.wins, s.losses FROM march_battle b JOIN march_siege s ON s.id=b.siege "
                     "WHERE b.gid=? AND b.won IS NULL AND s.state='on'", (gid,)).fetchone()
     if not b:
         return None
     sid, uid, n, q, r, wins, losses = b
-    out = {'siege': 'on', 'q': q, 'r': r, 'campaign': False}
+    need = build(con.execute('SELECT seed FROM march WHERE uid=?', (uid,)).fetchone()[0], gods)[(q, r)]['need']
+    out = {'siege': 'on', 'q': q, 'r': r, 'campaign': False, 'wins': wins, 'losses': losses, 'need': need}
     if won is None:                                        # нічия: бій переграємо
         con.execute('DELETE FROM march_battle WHERE gid=?', (gid,))
         return out
@@ -255,9 +256,9 @@ def result(con, gid, won, gods, now=None):
 def _score(con, siege, gods, now):
     """Зберегти новий рахунок облоги й, якщо час, закінчити її."""
     sid, uid, n, q, r, wins, losses = siege
-    out = {'siege': 'on', 'q': q, 'r': r, 'campaign': False}
     seed = con.execute('SELECT seed FROM march WHERE uid=?', (uid,)).fetchone()[0]
     cell = build(seed, gods)[(q, r)]
+    out = {'siege': 'on', 'q': q, 'r': r, 'campaign': False, 'wins': wins, 'losses': losses, 'need': cell['need']}
     if wins >= cell['need']:
         out['siege'] = 'won'
         con.execute('INSERT OR IGNORE INTO march_own(uid, n, q, r, ts) VALUES (?,?,?,?,?)', (uid, n, q, r, now))

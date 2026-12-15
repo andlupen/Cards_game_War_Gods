@@ -7,7 +7,7 @@
 Піднімає власний сервер (порт 8319) з тимчасовою базою: гра користувача й viyna.sqlite не зачіпаються.
 Звіт: ../ui_reports/latest/ (report.md, report.json, знімки з позначками, sheet_*.jpg). Код виходу 1 = є помилки.
 """
-import argparse, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.request
+import argparse, hashlib, json, os, re, shutil, socket, sqlite3, subprocess, sys, tempfile, time, urllib.request
 import cv2
 import numpy as np
 from playwright.sync_api import sync_playwright
@@ -15,7 +15,7 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 STATIC = os.path.join(ROOT, 'online', 'static')
 OUT = os.path.abspath(os.path.join(ROOT, '..', 'ui_reports', 'latest'))
-PORT = 8319
+PORT = int(os.environ.get('VB_UI_PORT') or 8319)        # інший порт — коли 8319 зайнятий паралельною перевіркою
 SIZES = ['375x812x1.25', '360x640x3', '412x915x2.625', '1280x800x1']      # дробовий масштаб (Windows 125%, Pixel 2.625) — лише там видно шви 9-slice
 QUICK = ['375x812x1.25:uk', '360x640x3:ru']
 
@@ -23,7 +23,7 @@ def ui_hash(root=STATIC):
     """Відбиток усього, що впливає на вигляд: звіт дійсний лише для тієї самої версії файлів."""
     h = hashlib.sha256()
     files = [os.path.join(root, 'index.html')]
-    for d in ('i18n', 'ui', 'fonts', 'cards'):
+    for d in ('i18n', 'ui', 'march', 'fonts', 'cards'):
         for b, _, fs in os.walk(os.path.join(root, d)):
             files += [os.path.join(b, f) for f in fs]
     for f in sorted(files):
@@ -44,6 +44,12 @@ const D={metrics:st,total:{players:1381,games:8640,today:214,online:17,playing:6
 players:['Максиміліан Довгопрізвищенко','Tester'].map((name,i)=>({name,games:40-i,wins:20,fav:'Каліксар',cards:12,last_game:now-999,last_seen:now-9999,online:!i})),gods:GODS.map(god=>({god,picks:50,wins:26})),
 feedback:['idea','bug','other'].map(kind=>({ts:now-5e4,name:'Tester',kind,text:'Зробіть більше карт для Ферона',ctx:{god:'Ферон',phase:'play',turn:4}}))};
 window.fetch=(u,o)=>u==='/admin/stats'?Promise.resolve(new Response(JSON.stringify(D),{headers:{'Content-Type':'application/json'}})):window.__f(u,o);await adminPanel();"""
+# сусід на карті спільного краю: найближча доступна ділянка стає чужою, поруч — його столиця
+REALM_FAKE = ("window.F=window.F||MP.can()[0];window.fake=(sg,bt=[])=>{const m=structuredClone(MP.M),s=m.state,now=m.now;"
+              "s.players[999]={patron:'Каліксар',lands:14,name:'Максиміліан-Олександр'};const h=s.hexes.find(x=>x.q===F.q&&x.r===F.r);"
+              "Object.assign(h,{owner:sg.length&&!sg[0].mine?s.me:999,level:null,need:2,kind:'wild',siege:sg.length>0,can:!sg.length});"
+              "const far=s.hexes.filter(x=>!x.owner&&x.kind==='wild'&&x!==h);const c=far.sort((a,b)=>Math.hypot(b.q,b.r)-Math.hypot(a.q,a.r))[8];if(!s.hexes.some(x=>x.owner===999&&x.kind==='capital'))Object.assign(c,{owner:999,kind:'capital',level:null,can:false});"
+              "s.sieges=sg.map(x=>({id:7,q:F.q,r:F.r,wins:0,losses:0,need:2,code:null,answer_by:now+80000,ends:now+160000,...x}));m.battles=bt;MP.msg(m)};")
 SCREENS = [
     ('load', "closeOv();mmClose();window.__s=document.querySelector('.screen.on').id;loadMsg();show('s-load');document.querySelectorAll('.ld-med i').forEach((e,i)=>e.style.opacity=i<2?1:0)"),
     ('load_lost', "loadMsg(t('Зв\\'язок втрачено. Перепідключення…'))"),
@@ -72,6 +78,36 @@ SCREENS = [
     ('ov_decksave', "closeOv();fgSaveOv()"),
     *[(f'ov_guide_{i}', f"closeOv();guide(GUIDE_TABS[{i}])") for i in range(6)],
     *[(f'ov_intro_{i}', f"closeOv();intro({i});await W(150)") for i in range(8)],
+    # «Похід»: справжній похід на тестовому сервері (кожен розмір і мова — новий гравець)
+    ('march_locked', "closeOv();await marchLoad();MP.locked(3)"),
+    ('march_choose', "closeOv();MP.choose()"),
+    ('march_aid', "closeOv();MP.aidWin({name:'Максиміліан-Олександр',god:'Каліксар',kind:'wild'})"),
+    ('march_rules', "closeOv();for(let i=0;i<1;i++){MP.begin('Мортесса')}for(let i=0;i<60&&!(MP.on&&MP.ready);i++)await W(200);await W(300);MP.rules()"),
+    ('march_map', "MP.shut();await W(300)"),
+    ('march_whole', "MP.whole();await W(700)"),
+    ('march_home', "MP.pick(MP.cell('capital')[0]);await W(200)"),
+    ('march_cell', "MP.pick(MP.can()[0]);await W(200)"),
+    ('march_far', "MP.pick(MP.cell('treasury')[0]);await W(200)"),
+    ('march_crater', "MP.pick(MP.cell('crater')[0]);await W(200)"),
+    ('march_tribute', "MP.tribute();await W(200)"),
+    ('march_siege', "MP.pick(MP.can()[0]);MP.siege();await W(900)"),
+    ('march_siege_map', "MP.shut();await W(200)"),
+    ('march_lobby', "MP.fight();await W(900);$('lobbybody').scrollTop=0"),
+    ('march_end', "sendm({t:'nobot'});await W(500)"),
+    # спільний край: справжнє поселення, а сусід і облоги — підставлені в стан (REALM_FAKE)
+    ('realm_choose', "closeOv();MP.open();for(let i=0;i<60&&!document.querySelector('#ov.on .wn');i++)await W(200);await W(200)"),
+    ('realm_rules', "MP.begin('Мортесса');for(let i=0;i<80&&!(MP.on&&MP.ready&&MP.R);i++)await W(200);await W(300);MP.rules()"),
+    ('realm_map', "MP.shut();await W(300)"),
+    ('realm_foe', REALM_FAKE + "fake([]);await W(400);MP.pick(MP.find(F.q,F.r));await W(200)"),
+    ('realm_whole', "MP.shut();MP.whole();await W(700)"),
+    ('realm_capital', "MP.pick(MP.cell('capital').find(c=>c.own));await W(200)"),
+    ('realm_wait', REALM_FAKE + "fake([{mine:true,foe:999,phase:'wait'}]);await W(400);MP.pick(MP.find(F.q,F.r));await W(200)"),
+    ('realm_bot', REALM_FAKE + "fake([{mine:true,foe:999,phase:'bot',losses:1}]);await W(400);MP.pick(MP.find(F.q,F.r));await W(200)"),
+    ('realm_called', REALM_FAKE + "fake([{mine:false,foe:999,phase:'wait',wins:1}]);await W(400);MP.pick(MP.find(F.q,F.r));await W(200)"),
+    ('realm_fight', REALM_FAKE + "fake([{mine:true,foe:999,phase:'wait',wins:1,losses:1}],[{id:7,code:'ABCDE',claim:true}]);await W(400);MP.pick(MP.find(F.q,F.r));await W(200)"),
+    ('realm_call', "MP.shut();MP.msg({t:'realmcall',id:7,name:'Максиміліан-Олександр',q:0,r:0,code:null,mine:false});await W(300)"),
+    ('realm_end', "closeOv();MP.close();CALLS=1;renderLobby();$('lobbybody').scrollTop=0;await W(200)"),
+    ('realm_lobby', "CALLS=0;L.march='realm';renderLobby();$('lobbybody').scrollTop=0;await W(200)"),
     ('lobby_ready', "closeOv();" + PICK % ('Мортесса', 'Мортесса', 3) + "ready();await W(900);$('lobbybody').scrollTop=0"),
     ('lobby_ready_end', "$('lobbybody').scrollTop=1e5"),
     ('mulligan', "sendm({t:'undeck'});await W(500);sendm({t:'bot'});await W(700);if(!S){" + PICK % ('Мортесса', 'Мортесса', 3) + "ready();}for(let i=0;i<40&&!S;i++)await W(200);await W(800);closeOv()"),
@@ -93,7 +129,12 @@ SCREENS = [
     ('battle_log', "closeOv();toggleLog()"),
     ('battle_card', "toggleLog();zoom(S.me.hand[0].id)"),
     ('battle_over', "closeOv();S.phase='over';S.winner=S.you;S.score=S.score||[1,0];overOverlay()"),
-    ('battle_lose', "closeOv();S.winner=1-S.you;overOverlay()"),
+    ('battle_march_won', "closeOv();S.march={siege:'won'};overOverlay()"),
+    ('battle_march_on', "closeOv();S.march={siege:'on',wins:1,losses:1,need:2};S.winner=1-S.you;overOverlay()"),
+    ('battle_march_aid', "closeOv();S.march={siege:'won',aid:true};S.winner=S.you;overOverlay()"),
+    ('battle_realm_on', "closeOv();S.march={realm:1,siege:'on',mine:true,wins:1,losses:1,need:2};S.winner=S.you;overOverlay()"),
+    ('battle_realm_lost', "closeOv();S.march={realm:1,siege:'won',mine:false};S.winner=1-S.you;overOverlay()"),
+    ('battle_lose', "S.march=null;closeOv();S.winner=1-S.you;overOverlay()"),
 ]
 
 INIT = """
@@ -110,8 +151,8 @@ COLLECT = r"""
   const vw = innerWidth, vh = innerHeight, out = {plates: [], issues: [], texts: [], old: [], whole: []};
   const name = e => (e.id ? '#' + e.id : e.tagName.toLowerCase() + (e.className && e.className.split ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : '')) + ' «' + (e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 28) + '»';
   const R = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(x => +x.toFixed(2)); };
-  const ov = document.getElementById('ov'), mm = document.getElementById('mm'), lg = document.getElementById('log');
-  const root = document.querySelector('.turnban,#coach.on,#emopop') ? document.body : lg.classList.contains('on') ? lg : ov.classList.contains('on') ? ov : !mm.hidden ? mm : document.querySelector('.screen.on');
+  const ov = document.getElementById('ov'), mm = document.getElementById('mm'), lg = document.getElementById('log'), mp = document.getElementById('mp');
+  const root = document.querySelector('.turnban,#coach.on,#emopop') ? document.body : lg.classList.contains('on') ? lg : ov.classList.contains('on') ? ov : mp && !mp.hidden ? mp : !mm.hidden ? mm : document.querySelector('.screen.on');
   const vis = e => { const r = e.getBoundingClientRect(), c = getComputedStyle(e);
     if (r.width < 3 || r.height < 3 || c.visibility === 'hidden' || +c.opacity < .05 || r.bottom <= 0 || r.top >= vh || r.right <= 0 || r.left >= vw) return false;
     for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) { const s = getComputedStyle(p); if (s.overflowY !== 'visible' || s.overflowX !== 'visible') { const q = p.getBoundingClientRect(); if (r.bottom <= q.top + 2 || r.top >= q.bottom - 2 || r.right <= q.left + 2 || r.left >= q.right - 2) return false; } }
@@ -150,11 +191,11 @@ COLLECT = r"""
     // ціла картинка-пластина: кути прозорі, інакше видно чужий прямокутник
     const one = (bg.match(/url\("?([^"]+?)"?\)/g) || []); if (!plate && one.length === 1 && c.backgroundSize === '100% 100%' && e.matches('.seat,.lb-god,.lb-pack,.lb-cnt b,.fgchips span')) out.whole.push({el: name(e), rect: R(e), src: one[0].replace(/^url\("?|"?\)$/g, '')});
     // кнопка чи блок виходить за картку-вікно або екран
-    const box = e.parentElement && e.parentElement.closest('.wn,.intro,.guide,.lm,.dlg,.lb-col,.mm-col');
+    const box = e.parentElement && e.parentElement.closest('.wn,.intro,.guide,.lm,.dlg,.lb-col,.mm-col,#mpcard,.mp-app');
     if (isBtn || plate) {
       const b = box ? box.getBoundingClientRect() : {left: 0, right: vw}; const cs = box ? getComputedStyle(box) : null;
       const sc = e.parentElement.closest('.tabs,.hand');
-      if (!sc && !e.matches('.lm-x,.dlg-x,.wn-x') && (r.left < b.left - 1 || r.right > b.right + 1)) add('error', 'вилазить', e, `за край вікна: ліворуч ${(r.left - b.left).toFixed(0)}px, праворуч ${(b.right - r.right).toFixed(0)}px`);
+      if (!sc && !e.matches('.lm-x,.dlg-x,.wn-x,#mpx') && (r.left < b.left - 1 || r.right > b.right + 1)) add('error', 'вилазить', e, `за край вікна: ліворуч ${(r.left - b.left).toFixed(0)}px, праворуч ${(b.right - r.right).toFixed(0)}px`);
       else if (!sc && box && box.matches('.intro,.guide,.dlg') && isBtn) { const L = r.left - b.left, Q = b.right - r.right; if (e.matches('.close,.intro .btns button:only-child') && Math.abs(L - Q) > 4) add('error', 'вилазить', e, `не по центру: поля ${L.toFixed(0)} і ${Q.toFixed(0)}px`); }
     }
     if (isBtn && (r.height < 30 || r.width < 30)) add('warn', 'дотик', e, `мала зона дотику ${r.width.toFixed(0)}x${r.height.toFixed(0)}`);
@@ -177,6 +218,14 @@ COLLECT = r"""
     const L = q[0] - r.left, Q = r.right - q[2], T = q[1] - r.top, B = r.bottom - q[3], row = !e.closest('.pgrid'), m = row ? 0 : 1.3 * u1;
     if (L < m || Q < m || T < (row ? 0 : .8 * u1) || B < (row ? 0 : .8 * u1)) add('error', 'тісно', e, `до ліній: ліворуч ${L.toFixed(1)}, праворуч ${Q.toFixed(1)}, вгорі ${T.toFixed(1)}, внизу ${B.toFixed(1)}px`); }
   for (const g of root.querySelectorAll('.pgrid')) { const n = g.nextElementSibling; if (n && vis(n) && full(g)) { const d = n.getBoundingClientRect().top - g.getBoundingClientRect().bottom; if (d < 1.4 * u1) add('error', 'тісно', g, `до наступного блока ${d.toFixed(1)}px`); } }
+  // картка на карті не заходить під верхню панель (герб картки виступає вгору на 14px)
+  { const c = document.querySelector('#mpcard.on'), m = document.getElementById('mpmap'); if (c && m && c.getBoundingClientRect().top - 14 < m.getBoundingClientRect().top) add('error', 'під панеллю', c, `верх вікна на ${(m.getBoundingClientRect().top - c.getBoundingClientRect().top + 14).toFixed(0)}px під верхньою панеллю`); }
+  // у лобі рядок-плашка — це гравець: їх не більше двох
+  { const p = [...document.querySelectorAll('#s-lobby .seat')].filter(vis); if (p.length > 2) add('error', 'зайвий рядок', p[0], `плашок гравців ${p.length}, а гравців двоє`); }
+  // текст стоїть посередині намальованої плашки (у bar_player.webp рамка зсунута вниз: середина на 54% висоти), порожній підпис не лишає плями
+  for (const p of document.querySelectorAll('#s-lobby .seat')) { if (!vis(p) || !full(p)) continue; const r = p.getBoundingClientRect(), n = p.querySelector('.nm').getBoundingClientRect(), d = n.top + n.height / 2 - r.top - r.height * (/bar_player/.test(getComputedStyle(p).backgroundImage) ? .539 : .49);
+    if (Math.abs(d) > 1.2) add('error', 'не по центру', p, `текст на ${d.toFixed(1)}px від середини плашки`);
+    const s = p.querySelector('.st'); if (s && vis(s) && !s.textContent.trim()) add('error', 'порожній підпис', p, 'видно пляму без тексту'); }
   // хвостики літер (у, р, ф, ц, g) не зрізані блоком із overflow:hidden
   for (const e of root.querySelectorAll('*')) { const c = getComputedStyle(e); if (c.overflowY !== 'hidden' || !vis(e) || !full(e)) continue;
     const n = [...e.childNodes].filter(k => k.nodeType === 3 && /[урфцщдgjpqy]/i.test(k.nodeValue)).pop(); if (!n || e.scrollHeight > e.clientHeight * 1.6) continue;
@@ -327,6 +376,16 @@ def sheet(items, path, hh=620):
         r = np.hstack(ims[k:k + n]); rows.append(cv2.copyMakeBorder(r, 0, 0, 0, max(0, ims[0].shape[1] * min(n, len(ims)) - r.shape[1]), cv2.BORDER_CONSTANT))
     cv2.imencode('.jpg', np.vstack(rows), [1, 82])[1].tofile(path)
 
+def veteran(db, uid):
+    """П'ять зіграних партій: «Похід» відкрито."""
+    con = sqlite3.connect(db, timeout=10)
+    cols = [r[1] for r in con.execute('PRAGMA table_info(games)')]
+    for i in range(5):
+        v = {'p0': uid, 'p1': 'bot', 'ts': 1765000000 + i}
+        v = {k: x for k, x in v.items() if k in cols}
+        con.execute(f"INSERT INTO games({','.join(v)}) VALUES ({','.join('?' * len(v))})", list(v.values()))
+    con.commit(); con.close()
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--quick', action='store_true'); ap.add_argument('--only', default=''); ap.add_argument('--sizes', default=''); ap.add_argument('--langs', default='')
@@ -336,10 +395,12 @@ def main():
     combos = [tuple(c.split(':')) for c in QUICK] if a.quick else [(s, l) for s in (a.sizes.split(',') if a.sizes else SIZES) for l in (a.langs.split(',') if a.langs else ['uk', 'en', 'ru'])]
     only = [x for x in a.only.split(',') if x]
     full_run = not (a.quick or a.only or a.sizes or a.langs)
+    with socket.socket() as k:         # чужий сервер на цьому порту: перевірили б не ту гру
+        if k.connect_ex(('127.0.0.1', PORT)) == 0: raise SystemExit(f'порт {PORT} зайнятий: дочекайся або задай VB_UI_PORT')
     h0 = ui_hash()
     shutil.rmtree(a.out, ignore_errors=True); os.makedirs(a.out, exist_ok=True)
     tmp = tempfile.mkdtemp(prefix='vb_ui_')
-    env = dict(os.environ, ALLOW_DEV='1', VB_GUESTS='1', PYTHONUTF8='1', VB_DB=os.path.join(tmp, 'ui.sqlite'))
+    env = dict(os.environ, VB_MARCH='1', VB_REALM='1', ALLOW_DEV='1', VB_GUESTS='1', PYTHONUTF8='1', VB_DB=os.path.join(tmp, 'ui.sqlite'))
     srv = subprocess.Popen([sys.executable, '-m', 'uvicorn', 'server:app', '--host', '127.0.0.1', '--port', str(PORT), '--log-level', 'warning'], cwd=os.path.join(ROOT, 'online'), env=env)
     allr, cons, shots, skipped = [], [], {}, []
     try:
@@ -358,6 +419,7 @@ def main():
                 pg.on('dialog', lambda dl: dl.accept())
                 pg.goto(f'http://127.0.0.1:{PORT}/?dev=UiTest{n}', wait_until='load')
                 pg.wait_for_function('typeof L !== "undefined" && L && CAT && PROF', timeout=20000)
+                veteran(os.path.join(tmp, 'ui.sqlite'), f'dev_UiTest{n}')
                 pg.evaluate('document.fonts.ready'); pg.evaluate("HTMLMediaElement.prototype.play=function(){this.pause();return Promise.resolve()};document.querySelectorAll('video').forEach(v=>{v.autoplay=false;v.pause()})"); pg.add_style_tag(content=STILL)
                 for nm, js in SCREENS:
                     try: pg.evaluate('async()=>{' + js + '}')
@@ -371,7 +433,7 @@ def main():
                     st = pg.add_style_tag(content=BLANK); bl = cv2.imdecode(np.frombuffer(pg.screenshot(), np.uint8), 1); st.evaluate('e=>e.remove()')
                     iss = d['issues'] + cv_checks(d, sh, bl, dpr)
                     if d['old']:
-                        iss.append(dict(sev='old', kind='старий стиль', el=f"{len(d['old'])} ел.: " + ', '.join(sorted({o['why'] for o in d['old']})), rect=d['old'][0]['rect'], msg=d['old'][0]['el']))
+                        iss.append(dict(sev='error', kind='старий стиль', el=f"{len(d['old'])} ел.: " + ', '.join(sorted({o['why'] for o in d['old']})), rect=d['old'][0]['rect'], msg=d['old'][0]['el']))
                     for i in iss: i.update(screen=nm, at=tag)
                     allr += iss
                     p = os.path.join(a.out, f'{nm}__{tag}.jpg'); cv2.imencode('.jpg', mark(sh, iss, dpr), [1, 88])[1].tofile(p)

@@ -15,6 +15,7 @@ import random
 import string
 import hashlib
 import secrets
+import urllib.request
 import asyncio
 import contextlib
 import sqlite3
@@ -30,6 +31,7 @@ import forge
 import march
 import metrics
 import quests
+import realm
 import variants
 import i18n as I18N                       # переклади (uk — першоджерело; ru, en — на межі виводу)
 from i18n import runtime as I18R
@@ -46,6 +48,8 @@ ADMINS = adminlink.admins()
 GUESTS = os.environ.get('VB_GUESTS', '') == '1'
 GUEST_KEY = hashlib.sha256(b'vb-guest:' + (os.environ.get('VB_GUEST_KEY') or BOT_TOKEN or 'dev-only').encode()).digest()
 MARCH = os.environ.get('VB_MARCH', '') == '1'    # «Похід» (march.py): вимкнено, доки немає екрана карти
+REALM = os.environ.get('VB_REALM', '') == '1'    # спільний край (realm.py): вимкнено, доки немає екрана
+STALL = 600              # стільки секунд без ходу в бою за землю — і суперник може забрати перемогу
 MARCH_GAMES = 5          # режим відкривається після стількох партій
 GUEST_PER_HOUR = 5       # нових гостей з одного IP за годину
 
@@ -217,6 +221,7 @@ def _schema(con):
     con.execute('CREATE TABLE IF NOT EXISTS foils(uid TEXT, card TEXT, why TEXT, ts REAL, opened INTEGER NOT NULL DEFAULT 0)')   # сяйливі версії карт
     quests.init_db(con)
     march.init_db(con)
+    realm.init_db(con)
     con.execute('CREATE TABLE IF NOT EXISTS feedback(id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL, uid TEXT, kind TEXT, text TEXT, ctx TEXT)')
     con.execute('CREATE TABLE IF NOT EXISTS players(uid TEXT PRIMARY KEY, name TEXT, first_seen REAL, last_seen REAL, visits INTEGER NOT NULL DEFAULT 0)')
     # запрошення друзів: rewarded 0 = чекає першої партії, 1 = скриню видано, 2 = зараховано без скрині (ліміт за день)
@@ -418,6 +423,14 @@ def human_uid(room):
 
 def bot_deck(room):
     """Колода комп'ютера: інший бог, знамена не перетинаються з людськими."""
+    if room.realm:
+        try:
+            with db() as con:
+                f = json.loads(realm.siege(con, room.realm)['garrison'])
+        except ValueError:          # облогу вже закінчено: звичайний суперник
+            f = None
+        if f:                       # колода власника або, якщо її немає, зібрана для його бога
+            return {'god': f['god'], 'packs': [], 'cards': f['cards'] or forge.autofill(f['god'])}
     if room.march or room.aid:      # гарнізон ділянки: бог відомий, може збігатися з богом гравця
         with db() as con:
             god = (march.aid_info(con, room.aid, human_uid(room), list(G.C.GODS), quests.today()) if room.aid
@@ -732,6 +745,8 @@ class Room:
         self.qnew = {}           # uid -> назви завдань, виконаних у щойно завершеній партії
         self.ver = 0             # версія стану: росте з кожною зміною партії; команда зі старою версією відхиляється
         self.march = None        # uid гравця, чия облога зараз у цій кімнаті (див. march_cmd)
+        self.realm = None        # номер облоги спільного краю, за яку тут б'ються (див. realm_cmd)
+        self.acted = time.time()     # остання дія в партії
         self.aid = None          # код заклику, якщо тут б'ється підмога другові
         self.emo_t = {}          # uid -> час останньої емоції (ліміт 1 на 3 с)
         self.created = time.time()
@@ -767,6 +782,7 @@ def lobby_view(room, uid, lang='uk'):
                       for s in room.seats],
             'taken_gods': taken_gods, 'taken_packs': taken_packs,
             'score': chronicle(room) if len(room.seats) == 2 else [0, 0],
+            'march': 'aid' if room.aid else 'siege' if room.march else None,       # бій «Походу»: гравець обирає колоду проти гарнізону
             'in_match': room.match is not None, 'prof': profile(uid, lang)}
 
 
@@ -853,10 +869,11 @@ async def push(room):
                 v['mode'] = room.mode
                 v['qnew'] = room.qnew.get(s['uid'], [])
                 v['ver'] = room.ver
+                v['realm'] = getattr(room.match, 'realm', None) and {**room.match.realm, 'mine': room.match.attacker == s['uid']}      # підсумок облоги після бою за землю в спільному краю
                 v['march'] = getattr(room.match, 'march', None)      # підсумок облоги після бою «Походу»
                 await send(ws, I18R.localize_view(v, lang))
             else:
-                await send(ws, I18R.localize_lobby(lobby_view(room, s['uid'], lang), lang))
+                await send(ws, I18R.localize_lobby({**lobby_view(room, s['uid'], lang), 'realm': room.realm}, lang))
 
 
 def seat_foils(room):
@@ -939,6 +956,10 @@ async def march_cmd(room, uid, msg, ws):
             raise ValueError('Спершу закінчи розпочатий бій')
         with db() as con:
             march.leave(con, uid)
+        for r in list(ROOMS.values()):         # кімната, де гравець уже обирав колоду, знову звичайна
+            if r.march == uid and not r.match:
+                march_over(r)
+                await push(r)
     elif a == 'tribute':
         with tx() as con:
             extra['got'] = march.tribute(con, uid, gods, day)
@@ -969,6 +990,7 @@ async def march_cmd(room, uid, msg, ws):
             raise ValueError('Спершу закінчи розпочатий бій')
         with db() as con:                      # облога має тривати
             march.aid_info(con, msg.get('code'), uid, gods, day) if a == 'aid' else march.foe(con, uid, gods, day)
+        room.realm = None
         room.march, room.aid = (None, str(msg['code'])) if a == 'aid' else (uid, None)
         room.match = None
         room.seats = [{**s, 'deck': None} for s in room.seats if s['uid'] == uid] + [{'uid': BOT_UID, 'name': BOT_NAME, 'deck': None}]
@@ -994,6 +1016,220 @@ async def notify_aid(res, name, won):
             await send(w, {'t': 'marchaid', 'name': name, 'won': won, 'siege': res['siege'], 'q': res['q'], 'r': res['r']})
 
 
+# ------------------------------------------------------------------ спільний край
+TG_CALL = '⚔️ {n} облягає твою землю! Маєш 24 години, щоб прийти на бій. Не прийдеш — за тебе битиметься бот.\n\n{n} is besieging your land! You have 24 hours to come to battle, or a bot will fight for you.'
+TG_LOST = '🏴 Твою ділянку захопили, поки тебе не було. Добу її можна відбити однією перемогою.\n\nYour land was taken while you were away. For 24 hours one victory wins it back.'
+TG_HELD = '🛡 Бот відстояв твою ділянку.\n\nThe bot held your land.'
+
+
+def tg_send(uid, text):
+    """Повідомлення від бота гри. Працює в окремому потоці; збій нічого не ламає, адреси з токеном не друкуємо."""
+    if not BOT_TOKEN or not re.fullmatch(r'tg\d{1,18}', uid):
+        return
+    try:
+        body = json.dumps({'chat_id': int(uid[2:]), 'text': text}).encode()
+        urllib.request.urlopen(urllib.request.Request(f'https://api.telegram.org/bot{BOT_TOKEN}/sendMessage', body, {'Content-Type': 'application/json'}), timeout=10).close()
+    except Exception as e:
+        print('telegram error:', type(e).__name__, flush=True)
+
+
+def realm_battles(uid):
+    """[(облога, кімната)] розпочатих боїв гравця. Обірвані перезапуском скасовує."""
+    with db() as con:
+        rows = realm.open_battles(con, uid)
+    out = []
+    for sid, gid in rows:
+        g, live = _live(gid)
+        if live:
+            out.append((sid, live))
+        elif g:
+            with db() as con:
+                realm.void(con, g)
+    return out
+
+
+def realm_calls(uid):
+    """Скільки викликів чекає на гравця: число на кнопці «Війна за землі»."""
+    if not REALM:
+        return 0
+    with db() as con:
+        return con.execute("SELECT COUNT(*) FROM r_siege WHERE defender=? AND state='on' AND answer_by>?", (uid, time.time())).fetchone()[0]
+
+
+def realm_room(sid):
+    """Кімната, де за цю облогу вже чекає людина."""
+    return next((r for r in ROOMS.values() if r.realm == sid and not is_bot_room(r) and any(r.socks.values())), None)
+
+
+def _waits(m, seat):
+    """Чи чекає партія саме на цього гравця."""
+    return not m.mull_done[seat] if m.phase == 'mulligan' else m.active_seat() == seat
+
+
+def _idle(room, uid):
+    """Суперник-людина давно не ходить: перемогу можна забрати."""
+    return not is_bot_room(room) and time.time() - room.acted >= STALL and not _waits(room.match, room.seat_of(uid))
+
+
+def realm_view(uid, **extra):
+    fights = realm_battles(uid)
+    with db() as con:
+        st = realm.state(con, uid, list(G.C.GODS), quests.today())
+        if st:
+            for pid, u in realm.who(con, st['players']).items():
+                row = con.execute('SELECT name FROM players WHERE uid=?', (u,)).fetchone()
+                st['players'][pid]['name'] = row[0] if row and row[0] else 'Гравець'
+            for s in st['sieges']:
+                r = realm_room(s['id'])
+                s['code'] = r.code if r else None
+    return {'t': 'realm', 'state': st, 'battles': [{'id': i, 'code': r.code, 'claim': _idle(r, uid)} for i, r in fights], 'now': time.time(),
+            'games_left': max(0, MARCH_GAMES - games_played(uid)), **extra}
+
+
+async def realm_call(foe, uid, name, sid, q, r, code=None, mine=False):
+    """Показати суперникові, що його кличуть на бій, якщо він зараз у грі. Повертає, чи він у грі."""
+    here = False
+    for x in list(ROOMS.values()):
+        for w in list(x.socks.get(foe, ())):
+            here = True
+            await send(w, {'t': 'realmcall', 'id': sid, 'name': name, 'q': q, 'r': r, 'code': code, 'mine': mine})
+    return here
+
+
+def seat_refusal(room, uid):
+    """Кімната бою за землю приймає лише двох її учасників."""
+    if room.realm:
+        with db() as con:
+            try:
+                s = realm.siege(con, room.realm)
+            except ValueError:
+                return None
+        if uid not in (s['attacker'], s['defender']):
+            return 'У цій кімнаті двоє б\'ються за землю'
+    return None
+
+
+def realm_over(room):
+    """Облогу закінчено — кімната знову звичайна."""
+    if room.realm:
+        with db() as con:
+            try:
+                realm.siege(con, room.realm)
+            except ValueError:
+                room.realm = None
+                room.seats = [s for s in room.seats if s['uid'] != BOT_UID]
+
+
+def realm_battle(room):
+    """Облога, за яку зараз почнеться бій у кімнаті, або None (звичайна партія)."""
+    if not room.realm:
+        return None
+    try:
+        with db() as con:
+            s = realm.siege(con, room.realm)
+    except ValueError:
+        room.realm = None
+        return None
+    if any(i == s['id'] for i, _ in realm_battles(s['attacker'])):
+        raise ValueError('Спершу закінчи розпочатий бій')
+    return s
+
+
+async def realm_cmd(room, uid, msg, ws):
+    """Команди спільного краю: {t:'realm', a: state|join|siege|leave|fight|giveup|claim|tribute}. Відповідь — оновлена карта.
+    fight може відповісти join: код кімнати, де вже чекає суперник."""
+    if not REALM:
+        raise ValueError('«Війну за землі» ще не відкрито')
+    a, gods, day, extra, sid = msg.get('a'), list(G.C.GODS), quests.today(), {}, msg.get('id')
+    if a in ('leave', 'fight', 'giveup', 'claim') and type(sid) is not int:
+        raise ValueError('Облоги немає')
+    name = next((s['name'] for s in room.seats if s['uid'] == uid), 'Гравець')
+    if a == 'join':
+        if games_played(uid) < MARCH_GAMES:
+            raise ValueError(f'«Війна за землі» відкриється після {MARCH_GAMES} партій')
+        with db() as con:
+            friend = ref_uid(msg.get('ref')) if isinstance(msg.get('ref'), str) else None
+            if not friend:                 # хто кого запросив у гру
+                row = con.execute('SELECT p.uid FROM referrals f JOIN r_player p ON p.uid IN (f.uid, f.ref_uid) WHERE ? IN (f.uid, f.ref_uid) AND p.uid<>? LIMIT 1', (uid, uid)).fetchone()
+                friend = row and row[0]
+            realm.join(con, uid, msg.get('patron'), gods, day, friend=friend)
+    elif a == 'siege':
+        q, r = msg.get('q'), msg.get('r')
+        if type(q) is not int or type(r) is not int:
+            raise ValueError('Такої ділянки немає')
+        with db() as con:
+            new = realm.besiege(con, uid, q, r, gods, day, guest=is_guest(uid))
+            foe = realm.siege(con, new)['defender']
+        if foe:
+            await realm_call(foe, uid, name, new, q, r)
+            asyncio.get_running_loop().run_in_executor(None, tg_send, foe, TG_CALL.format(n=name))
+    elif a == 'leave':
+        realm_battles(uid)
+        with db() as con:
+            realm.leave(con, uid, sid)
+        for r in list(ROOMS.values()):     # кімната, де чекали на цей бій, знову звичайна
+            if r.realm == sid and not (r.match and r.match.phase != 'over'):
+                realm_over(r)
+                await push(r)
+    elif a == 'tribute':
+        with tx() as con:
+            extra['got'] = realm.tribute(con, uid, gods, day)
+            patron = con.execute('SELECT patron FROM r_player WHERE uid=?', (uid,)).fetchone()[0]
+            for _ in range(extra['got']['chests']):
+                draw_reward(con, uid, patron, 'Данина з володінь')
+    elif a in ('giveup', 'claim'):         # тут немає await, тому хід у тій кімнаті не перерветься посередині
+        live = next((r for i, r in realm_battles(uid) if i == sid), None)
+        if not live:
+            raise ValueError('Облоги немає')
+        m, seat = live.match, live.seat_of(uid)
+        if a == 'claim':
+            if is_bot_room(live) or time.time() - live.acted < STALL:
+                raise ValueError('Суперник ще має час на хід')
+            if _waits(m, seat):
+                raise ValueError('Зараз твій хід')
+            seat = 1 - seat
+        m.concede(seat)
+        after_action(live)
+        await push(live)
+    elif a == 'fight':
+        with db() as con:
+            s = realm.siege(con, sid)
+        if uid not in (s['attacker'], s['defender']):
+            raise ValueError('Облоги немає')
+        going = next((r for i, r in realm_battles(uid) if i == sid), None)
+        # після 24 годин нападник уже не чекає, а власник може сісти лише туди, де нападник ще чекає на нього
+        wait = going or (realm_room(sid) if s['phase'] == 'wait' or uid == s['defender'] else None)
+        if wait:
+            extra['join'] = wait.code
+        else:
+            if s['phase'] == 'bot' and uid == s['defender']:
+                raise ValueError('Час на відповідь минув: землю боронить бот')
+            if s['phase'] == 'wild' and uid != s['attacker']:
+                raise ValueError('Облоги немає')
+            if room.match and room.match.phase != 'over':
+                raise ValueError('Партія вже йде')
+            if any(x['uid'] not in (uid, BOT_UID) for x in room.seats):
+                if room.realm != sid:
+                    raise ValueError('У кімнаті вже двоє')
+                room.realm, old = None, room       # власник сів за стіл, але не грає: бій із ботом — в окремій кімнаті
+                room = Room(new_code())
+                room.seats = [x for x in old.seats if x['uid'] == uid]
+                ROOMS[room.code] = room
+                extra['join'] = room.code
+            room.realm, room.march, room.aid, room.match = sid, None, None, None
+            room.seats = [{**x, 'deck': None} for x in room.seats if x['uid'] == uid]
+            if s['phase'] == 'wait':
+                await realm_call(s['defender'] if uid == s['attacker'] else s['attacker'], uid, name, sid, s['q'], s['r'], room.code, mine=uid == s['defender'])
+            else:
+                room.seats.append({'uid': BOT_UID, 'name': BOT_NAME, 'deck': None})
+            await push(room)               # далі гравець обирає колоду, як у звичайній партії
+    elif a != 'state':
+        raise ValueError('Невідома дія')
+    await send(ws, realm_view(uid, **extra))
+    if a == 'tribute' and extra['got']['chests']:
+        await push(room)
+
+
 def march_over(room):
     """Облогу закінчено — кімната знову звичайна, без гарнізону."""
     if room.aid:                               # підмога — лише один бій
@@ -1012,6 +1248,10 @@ def march_over(room):
 def start_match(room):
     if room.march and march_live(room.march)[1]:       # той самий бій уже йде в іншій вкладці
         raise ValueError('Спершу закінчи розпочатий бій')
+    gid, land = secrets.token_hex(8), realm_battle(room)
+    if land:                           # до створення партії: якщо бій уже неможливий, кімната лишається як була
+        with db() as con:
+            land['level'] = realm.battle(con, room.realm, gid, not is_bot_room(room))['level']
     names = [s['name'] for s in room.seats]
     gods = [s['deck']['god'] for s in room.seats]
     decks = [s['deck']['cards'] for s in room.seats]
@@ -1019,8 +1259,13 @@ def start_match(room):
                          hp_bonus=variants.hp_bonus([s['uid'] for s in room.seats]), foils=seat_foils(room))
     if is_bot_room(room):          # рівень комп'ютера за досвідом гравця: легкий → простий → сильний (BOT_LEVELS)
         room.match.BOT_LEVEL = bot_level(next((x['uid'] for x in room.seats if x['uid'] != BOT_UID), ''))
-    room.match.gid = secrets.token_hex(8)
-    room.match.march = None
+    room.match.gid = gid
+    room.match.march = room.match.realm = None
+    room.acted = time.time()
+    if land:
+        room.match.realm, room.match.attacker = {'siege': 'on', 'id': room.realm}, land['attacker']
+        if is_bot_room(room):
+            room.match.BOT_LEVEL = land['level']
     if room.aid:
         me = human_uid(room)
         with db() as con:
@@ -1053,13 +1298,22 @@ def finish_match(room, m):
     Позначка recorded ставиться лише після успішного запису; при збої — повтор на наступній дії в кімнаті."""
     if getattr(room, 'recorded', False):
         return True
-    invs, helped = [], None
+    invs, helped, land = [], None, None
     try:
         with tx():
             record(room, m)
             award(room, m)
             quest_end(room, m)
             invs = referral_end(room, m)
+            if REALM:
+                with db() as con:
+                    for i, x in enumerate(room.seats):      # колода останньої перемоги боронить землю, коли власник не прийшов
+                        if m.winner == i and x['uid'] != BOT_UID:
+                            realm.save_deck(con, x['uid'], x['deck']['god'], x['deck']['cards'])
+            if getattr(m, 'realm', None):
+                with db() as con:
+                    land = realm.result(con, m.gid, room.seats[m.winner]['uid'] == m.attacker if m.winner in (0, 1) else None)
+                m.realm = {k: land[k] for k in ('siege', 'id', 'q', 'r', 'wins', 'losses', 'need')} if land else {'siege': 'over', 'id': m.realm['id']}
             if getattr(m, 'march', None):
                 me = m.march_seat = 1 - room.seat_of(BOT_UID)
                 won = None if m.winner not in (0, 1) else m.winner == me
@@ -1085,6 +1339,8 @@ def finish_match(room, m):
         return True
     if invs:
         loop.create_task(notify_referral(invs))
+    if land and land['defender'] and is_bot_room(room) and land['siege'] in ('won', 'lost'):
+        loop.run_in_executor(None, tg_send, land['defender'], TG_LOST if land['siege'] == 'won' else TG_HELD)
     if helped and m.winner in (0, 1):
         loop.create_task(notify_aid(helped, room.seats[m.march_seat]['name'], m.winner == m.march_seat))
     return True
@@ -1092,6 +1348,7 @@ def finish_match(room, m):
 
 def after_action(room):
     m = room.match
+    room.acted = time.time()
     room.ver += 1
     if m and m.phase == 'over' and not getattr(room, 'recorded', False):
         if finish_match(room, m) and is_bot_room(room) and random.random() < 0.6:
@@ -1194,6 +1451,11 @@ async def handle(room, uid, msg, ws):
             raise ValueError('Партія вже йде')
         if (msg.get('mode') or 'znamena') != room.mode:
             raise ValueError('Режим кімнати змінився — оберіть колоду ще раз')
+        if room.march and not room.match:      # облога могла минути чи закінчитись, поки гравець обирав колоду
+            march_over(room)
+            if not room.march:
+                await push(room)
+                raise ValueError('Облоги немає')
         if room.mode == 'forge':
             god, cards = msg.get('god'), msg.get('cards')
             with db() as con:
@@ -1332,6 +1594,7 @@ async def handle(room, uid, msg, ws):
             raise ValueError('Партія ще йде')
         room.match = None
         march_over(room)
+        realm_over(room)
         for s in room.seats:
             s['deck'] = None
     elif t == 'bot':
@@ -1339,7 +1602,7 @@ async def handle(room, uid, msg, ws):
             raise ValueError('Партія вже йде')
         if len(room.seats) != 1:
             raise ValueError('У кімнаті вже двоє')
-        room.march = room.aid = None
+        room.march = room.aid = room.realm = None
         room.seats.append({'uid': BOT_UID, 'name': BOT_NAME, 'deck': None})
         if room.seats[0].get('deck'):
             room.seats[1]['deck'] = bot_deck(room)
@@ -1348,9 +1611,12 @@ async def handle(room, uid, msg, ws):
         if room.match and room.match.phase != 'over':
             raise ValueError('Партія ще йде')
         room.seats = [s for s in room.seats if s['uid'] != BOT_UID]
-        room.match = room.march = room.aid = None
+        room.match = room.march = room.aid = room.realm = None
     elif t == 'march':
         await march_cmd(room, uid, msg, ws)
+        return
+    elif t == 'realm':
+        await realm_cmd(room, uid, msg, ws)
         return
     elif t == 'history':
         await send(ws, {'t': 'history', 'games': [dict(g, opp=I18R.tr_msg(wlang(ws), g['opp']) if g['bot'] or g['opp'] == 'Гравець' else g['opp']) for g in history(uid)]})
@@ -1521,12 +1787,16 @@ async def ws_endpoint(ws: WebSocket):
         room = Room(new_code())
         ROOMS[room.code] = room
     if room.seat_of(uid) is None:
+        no = seat_refusal(room, uid)
+        if no:
+            await refuse(ws, {'t': 'fatal', 'msg': I18R.tr_msg(L, no)})
+            return
         if len(room.seats) >= 2:
             await refuse(ws, {'t': 'fatal', 'msg': I18R.tr_msg(L, 'У кімнаті вже двоє гравців.')})
             return
         room.seats.append({'uid': uid, 'name': name, 'deck': None})
     room.socks.setdefault(uid, set()).add(ws)
-    await send(ws, {'t': 'hello', 'code': room.code, 'name': name, 'admin': is_admin(uid), 'ref': ref_token(uid), 'march': MARCH})
+    await send(ws, {'t': 'hello', 'code': room.code, 'name': name, 'admin': is_admin(uid), 'ref': ref_token(uid), 'march': MARCH, 'realm': REALM, 'calls': realm_calls(uid)})
     await push(room)
     try:
         while True:

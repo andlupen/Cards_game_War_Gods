@@ -318,7 +318,7 @@ async def t_stats():
 
 
 async def main():
-    for t in (t_access, t_fight, t_leave, t_friend_room, t_two_tabs, t_aid, t_aid_limits, t_aid_chest, t_tribute, t_bad, t_stats):
+    for t in (t_access, t_fight, t_leave, t_friend_room, t_two_tabs, t_aid, t_aid_limits, t_aid_chest, t_tribute, t_bad, t_stats, t_summary):
         try:
             await t()
         except Exception as e:
@@ -326,6 +326,27 @@ async def main():
     for t in asyncio.all_tasks():
         if t is not asyncio.current_task():
             t.cancel()
+
+
+async def t_summary():
+    """Підсумок бою несе рахунок облоги; знята чи прострочена облога не лишає кімнату «боєм за ділянку»."""
+    r, s = await veteran('tgSum')
+    h = easy(s['state'])
+    await march(r, 'tgSum', 'siege', q=h['q'], r=h['r'])
+    await march(r, 'tgSum', 'fight'); await deck(r, 'tgSum')
+    m = end(r, False)
+    check('підсумок бою: рахунок облоги', (m.march.get('wins'), m.march.get('losses'), m.march.get('need')) == (0, 1, 1), m.march)
+    await cmd(r, 'tgSum', t='newdecks')
+    check('після поразки кімната чекає наступного бою', r.march == 'tgSum')
+    await march(r, 'tgSum', 'leave')
+    check('зняв облогу — кімната знову звичайна', r.march is None and r.seat_of(S.BOT_UID) is None, (r.march, r.seats))
+    r, s = await veteran('tgExp')
+    h = easy(s['state'])
+    await march(r, 'tgExp', 'siege', q=h['q'], r=h['r'])
+    await march(r, 'tgExp', 'fight')
+    sql("UPDATE march_siege SET started=started-90000 WHERE uid='tgExp'")
+    out = await deck(r, 'tgExp')
+    check('облога минула, поки обирав колоду: пояснення й звичайна кімната', of(out, 'error') and r.march is None and r.match is None and of(out, 'lobby').get('march') is None, out)
 
 
 asyncio.run(main())

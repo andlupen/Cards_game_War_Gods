@@ -7,6 +7,7 @@ import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HTML = os.path.join(ROOT, 'online', 'static', 'index.html')
+MARCH = os.path.join(ROOT, 'online', 'static', 'march', 'march.js')      # екран «Походу»
 
 # динамічні ключі, що не стоять у літералі t('…'): вміння/стани й назви, які показуються через t(змінна) або kt()
 EXTRA = [
@@ -29,7 +30,7 @@ STR = r"""('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*")"""
 
 def extract(html=None):
     """-> (simple: [ключ], plural: [[forms]]) у порядку появи, без дублікатів."""
-    s = html if html is not None else open(HTML, encoding='utf-8').read()
+    s = html if html is not None else open(HTML, encoding='utf-8').read() + '\n' + open(MARCH, encoding='utf-8').read()
     simple, plural = [], []
     seen = set()
     for m in re.finditer(r"(?<![\w$.])t\(\s*" + STR, s):

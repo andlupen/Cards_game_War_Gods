@@ -23,15 +23,15 @@ API = f'https://api.telegram.org/bot{TOKEN}/'
 
 
 T = {
-    'uk': {'play': 'Грати', 'join': '▶️ Приєднатися', 'playb': '▶️ Грати', 'cmd': 'Почати гру',
+    'uk': {'aid': '⚔️ Друг тримає облогу й кличе тебе на підмогу! Переможи гарнізон своєю колодою.', 'aidb': '▶️ На підмогу', 'play': 'Грати', 'join': '▶️ Приєднатися', 'playb': '▶️ Грати', 'cmd': 'Почати гру',
            'restart': 'Гра зараз перезапускається, спробуйте за хвилину.',
            'invite': '⚔️ Вас запрошено у «Знамена Богів»!\nКімната {code}. Натисніть «Приєднатися».',
            'hello': '⚔️ Знамена Богів\n\nНатисни «Грати», створи кімнату і надішли запрошення суперникові.'},
-    'ru': {'play': 'Играть', 'join': '▶️ Присоединиться', 'playb': '▶️ Играть', 'cmd': 'Начать игру',
+    'ru': {'aid': '⚔️ Друг ведёт осаду и зовёт тебя на помощь! Победи гарнизон своей колодой.', 'aidb': '▶️ На помощь', 'play': 'Играть', 'join': '▶️ Присоединиться', 'playb': '▶️ Играть', 'cmd': 'Начать игру',
            'restart': 'Игра сейчас перезапускается, попробуйте через минуту.',
            'invite': '⚔️ Вас пригласили в «Знамёна Богов»!\nКомната {code}. Нажмите «Присоединиться».',
            'hello': '⚔️ Знамёна Богов\n\nНажми «Играть», создай комнату и отправь приглашение сопернику.'},
-    'en': {'play': 'Play', 'join': '▶️ Join', 'playb': '▶️ Play', 'cmd': 'Start the game',
+    'en': {'aid': '⚔️ A friend is leading a siege and needs your help! Defeat the garrison with your own deck.', 'aidb': '▶️ Help', 'play': 'Play', 'join': '▶️ Join', 'playb': '▶️ Play', 'cmd': 'Start the game',
            'restart': 'The game is restarting, please try again in a minute.',
            'invite': '⚔️ You are invited to Banners of the Gods!\nRoom {code}. Tap "Join".',
            'hello': '⚔️ Banners of the Gods\n\nTap "Play" to battle the AI, or create a room and send the invite to a friend.'},
@@ -87,6 +87,12 @@ def parse_src(arg):
     return m.group(1).lower() if m else ''
 
 
+def parse_aid(arg):
+    """«a-КОД[_rXXXX]» — друг кличе на підмогу в «Поході». Повертає (код заклику або '', код запрошувача або '')."""
+    m = re.fullmatch(r'a-([A-Za-z0-9_-]{12})(?:_(r(?:[0-9a-z]{1,16}|d_[0-9a-f]{1,80})))?', arg)
+    return (m.group(1), m.group(2) or '') if m else ('', '')
+
+
 def main():
     call('setMyCommands', commands=[{'command': 'start', 'description': T['uk']['cmd']}])
     for lc in ('ru', 'en'):
@@ -121,9 +127,14 @@ def main():
                         set_menu(url + ('?src=' + src if src else ''), msg['chat']['id'], lang_of(msg.get('from')))
                     except Exception:
                         pass
-                code, ref = parse_start(text[6:].strip())
+                arg = text[6:].strip()
+                aid, aref = parse_aid(arg)
+                code, ref = ('', aref) if aid else parse_start(arg)
                 q = '&ref=' + ref if ref else '&src=' + src if src else ''
-                if code:
+                if aid:
+                    call('sendMessage', chat_id=msg['chat']['id'], text=tr['aid'],
+                         reply_markup={'inline_keyboard': [[{'text': tr['aidb'], 'web_app': {'url': f'{url}?aid={aid}{q}'}}]]})
+                elif code:
                     call('sendMessage', chat_id=msg['chat']['id'],
                          text=tr['invite'].format(code=code),
                          reply_markup={'inline_keyboard': [[{'text': tr['join'], 'web_app': {'url': f'{url}?room={code}{q}'}}]]})
