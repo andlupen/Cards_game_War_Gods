@@ -143,6 +143,7 @@ h2{color:var(--gold);font-size:16px;margin:10px 0 6px}
 .adm-days{display:flex;gap:6px;align-items:flex-end;height:96px;margin:4px 0 8px}
 .adm-days div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:11px;color:#ccc}
 .adm-days i{display:block;width:70%;min-height:2px;background:var(--gold);border-radius:4px 4px 0 0}
+.adm-tiles.ret b{font-size:18px;white-space:nowrap}.adm-tbl td.w{white-space:normal;overflow-wrap:anywhere}.adm-on{display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%;background:#3f8f3a}.adm-more summary{padding:10px 0;cursor:pointer}
 .adm-tbl{overflow-x:auto}.adm-tbl table{width:100%;border-collapse:collapse;font-size:12px}
 .adm-tbl th,.adm-tbl td{padding:5px 6px;border-bottom:1px solid #ffffff1a;text-align:left;white-space:nowrap}.adm-tbl th{color:var(--gold);font-weight:600}
 .overlay.guideov{justify-content:flex-start;padding:10px 10px 12px}
@@ -1236,7 +1237,7 @@ function lsSet(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.remov
 const isTg = () => !!(tg && tg.initData);
 const isWebGuest = () => !isTg() && !qs.get('dev') && !!CFG.guests;
 function needGuest() { return isWebGuest() && !lsGet(GKEY); }
-function tgLink() { return CFG.bot ? 'https://t.me/' + CFG.bot : 'https://t.me/War_Gods_bot'; }
+function tgLink() { return 'https://t.me/' + (CFG.bot || 'War_Gods_bot') + (/^s-/.test(FROM) ? '?start=' + FROM : ''); }
 function guestScreen(err) {
   show('s-load');
   loadMsg('', `<div class="guest">
@@ -1267,8 +1268,17 @@ function parseStart() {
   const sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || '';
   const m = /^(?:([A-Z2-9]{5})_)?(r(?:[0-9a-z]{1,16}|d_[0-9a-f]{1,80}))$/.exec(sp);
   if (m) return {room: m[1] || '', ref: m[2]};
-  return {room: sp, ref: qs.get('ref') || ''};
+  return {room: /^s-/.test(sp) ? '' : sp, ref: qs.get('ref') || ''};
 }
+// звідки прийшов гравець: мітка «s-tiktok» (сайт ?src=tiktok, Telegram start_param s-tiktok) або домен сайту-джерела.
+// Пам'ятаємо перше джерело: людина могла відкрити гру з поста, а зайти в неї пізніше. Сервер бере його лише для нового гравця.
+const FROM = (() => {
+  const sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || '', tag = /^s-/.test(sp) ? sp : qs.get('src') ? 's-' + qs.get('src') : '';
+  let site = ''; try { const u = new URL(document.referrer); if (!isTg() && /^https?:$/.test(u.protocol) && u.hostname !== location.hostname) site = u.hostname; } catch (e) {}
+  const v = lsGet('vb_from') || (/^s-[\w-]{1,24}$/.test(tag) ? tag.toLowerCase() : site);
+  if (v) lsSet('vb_from', v);
+  return v;
+})();
 function roomCode() {
   return parseStart().room || qs.get('room') || localStorage.getItem('vb_room') || '';
 }
@@ -1281,6 +1291,9 @@ function connect() {
   const rc = roomCode(); if (rc) p.set('room', rc);
   ROOM_LS = !!rc && !parseStart().room && !qs.get('room');   // код лише зі сховища браузера (не з посилання)
   const rf = parseStart().ref; if (rf) p.set('ref', rf);      // хто запросив (сервер зарахує лише новому гравцю)
+  if (FROM) p.set('from', FROM);
+  if (rc && !ROOM_LS) p.set('via', 'room'); else if (parseStart().aid || qs.get('aid')) p.set('via', 'friend');
+  if (everOpen && document.hidden) p.set('bg', '1');           // схована вкладка перепідключилась сама: це не повернення гравця
   ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws?' + p);
   ws.onopen = () => { $('netbad').classList.remove('on'); if (everOpen) RECON = true; everOpen = true; };
   ws.onmessage = e => { $('netbad').classList.remove('on'); onMsg(JSON.parse(e.data)); };
@@ -2185,14 +2198,28 @@ async function adminPanel() {
   let h = `<div class="adm-tiles">
     <div><b>${T.players}</b>гравців</div><div><b>${T.games}</b>партій усього</div><div><b>${T.today}</b>сьогодні</div>
     <div><b>${T.online}</b>зараз онлайн</div><div><b>${T.playing}</b>партій триває</div><div><b>${T.avg_turns}</b>ходів у партії</div></div>`;
+  const X = d.metrics, dm = x => x.slice(8) + '.' + x.slice(5, 7), of = (n, m) => m ? `${n}\u00a0з\u00a0${m}` : 'немає даних';
+  const cell = c => c === undefined ? '' : c === null ? '—' : of(c.n, c.of) + (c.games ? '*' : '');
+  const AF = {1: 'через 1 день', 7: 'через 7 днів', 30: 'через 30 днів'};
+  h += `<h3>Повернення гравців</h3><div class="adm-tiles ret">${[1, 7, 30].map(k => { const s = X.sum[k]; return `<div><b>${s.of ? of(s.n, s.of) : '—'}</b>${AF[k]}<br>${s.of ? pct(s.n, s.of) : 'немає даних'}</div>`; }).join('')}</div>
+    <p class="mute">Гравець повернувся, якщо був у грі рівно в цей день після першого входу (день за Києвом). «2\u00a0з\u00a05» — двоє повернулись із п’яти, для кого цей день уже минув. Входи за днями записуються з ${dm(X.start)}. За раніші дні є лише партії: ${[1, 7, 30].map(k => AF[k] + ' — ' + of(X.sum[k].gn, X.sum[k].gof)).join(', ')}.</p>`;
+  const row = x => `<tr><td>${dm(x.day)}</td><td>${x.gw}</td><td>${x.tg}</td>${[1, 7, 30].map(k => `<td>${cell(x.ret[k])}</td>`).join('')}</tr>`;
+  const tbl = a => `<div class="adm-tbl"><table><tr><th>День</th><th>Гості</th><th>Telegram</th><th>1 день</th><th>7 днів</th><th>30 днів</th></tr>${a.map(row).join('')}</table></div>`;
+  h += `<h3>Нові гравці за днями</h3><p class="mute">Усього: гостей у браузері ${X.total.gw}, у Telegram ${X.total.tg}. Без тестових і бота.</p>${X.days.length ? tbl(X.days.slice(0, 14)) : '<p class="mute">Поки немає.</p>'}`;
+  if (X.days.length > 14) h += `<details class="adm-more"><summary>Раніші дні (${X.days.length - 14})</summary>${tbl(X.days.slice(14))}</details>`;
+  h += `<p class="mute">— цей день ще не минув. * лише за партіями: входи без партії тоді не записувались.</p>`;
+  const SN = {room: 'Запрошення в кімнату', friend: 'Запрошення друга', other: 'Інші мітки й сайти', '': 'Невідомо: без мітки', old: 'Невідомо: до початку запису'};
+  const sn = k => SN[k] !== undefined ? SN[k] : (k.startsWith('c:') ? 'Мітка ' : 'Сайт ') + k.slice(2);
+  h += `<h3>Звідки прийшли</h3><div class="adm-tbl"><table><tr><th>Джерело</th><th>Гравців</th><th>Зіграли</th><th>Через день</th></tr>${X.sources.map(x => `<tr><td class="w">${esc(sn(x.src))}</td><td>${x.gw + x.tg}</td><td>${x.played}</td><td>${of(x.n, x.of)}</td></tr>`).join('')}</table></div>
+    <p class="mute">Джерело записується один раз, при першому вході. «Зіграли» — закінчили хоч одну партію. «Через день» — повернулись наступного дня (лише записані входи).</p>`;
   const mx = Math.max(1, ...d.days.map(x => x.n));
   h += `<h3>Партії за 7 днів</h3><div class="adm-days">${d.days.map(x => `<div><i style="height:${Math.round(56 * x.n / mx)}px"></i><b>${x.n}</b><span>${new Date(x.day * 1000).toLocaleDateString('uk-UA', {weekday: 'short'})}</span></div>`).join('')}</div>`;
   h += `<h3>Гравці</h3><div class="adm-tbl"><table><tr><th>Гравець</th><th>Партій</th><th>Перемог</th><th>Улюблений бог</th><th>Карт</th><th>Остання гра</th><th>Заходив</th></tr>`;
-  d.players.forEach(p => h += `<tr><td>${p.online ? '🟢 ' : ''}${esc(p.name)}</td><td>${p.games}</td><td>${p.wins} (${pct(p.wins, p.games)})</td><td>${esc(p.fav || '—')}</td><td>${p.cards}</td><td>${ago(p.last_game)}</td><td>${ago(p.last_seen)}</td></tr>`);
+  d.players.forEach(p => h += `<tr><td>${p.online ? '<i class="adm-on"></i>' : ''}${esc(p.name)}</td><td>${p.games}</td><td>${p.wins} (${pct(p.wins, p.games)})</td><td>${esc(p.fav || '—')}</td><td>${p.cards}</td><td>${ago(p.last_game)}</td><td>${ago(p.last_seen)}</td></tr>`);
   h += `</table></div><h3>Боги</h3><div class="adm-tbl"><table><tr><th>Бог</th><th>Обирали</th><th>Перемог</th></tr>`;
   d.gods.forEach(g => h += `<tr><td>${esc(g.god)}</td><td>${g.picks}</td><td>${g.wins} (${pct(g.wins, g.picks)})</td></tr>`);
   h += `</table></div><h3>Відгуки гравців (${(d.feedback || []).length})</h3>`;
-  const FK = {idea: '💡 Ідея', bug: '🐞 Помилка', other: '💬 Інше'};
+  const FK = {idea: 'Ідея', bug: 'Помилка', other: 'Інше'};
   (d.feedback || []).forEach(f => h += `<div class="adm-fb"><div class="meta">${FK[f.kind] || f.kind} · ${esc(f.name)} · ${ago(f.ts)}${f.ctx && f.ctx.god ? ' · ' + esc(f.ctx.god) : ''}${f.ctx && f.ctx.phase ? ' · ' + esc(f.ctx.phase) + (f.ctx.turn ? ' хід ' + f.ctx.turn : '') : ''}</div>${esc(f.text)}</div>`);
   if (!(d.feedback || []).length) h += '<p class="mute">Поки немає.</p>';
   ov.querySelector('.gbody').innerHTML = h + `<p class="mute">Кімнат у пам'яті: ${T.rooms}. Імена з'являються після першого входу в гру з цією версією.</p>`;

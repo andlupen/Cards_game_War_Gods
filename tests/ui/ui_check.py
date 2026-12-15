@@ -35,6 +35,15 @@ def ui_hash(root=STATIC):
 PICK = "if(L.mode!=='znamena'){setMode('znamena');await W(500)} pickGod(%r);deck.packs=[];renderLobby();await W(120);const ks=Object.keys(CAT.packs).filter(k=>CAT.packs[k].god===%r).slice(0,%d);for(const k of ks)pickPack(k);await W(150);"
 SCROLL = "const q=document.querySelector(%r);if(q)$('lobbybody').scrollTop+=q.getBoundingClientRect().top-$('lobbybody').getBoundingClientRect().top-8;"
 BOARD = "const ids=Object.entries(CAT.cards).filter(([k,c])=>c.type==='creature').slice(0,7).map(q=>q[0]);const mk=(u,i)=>({uid:u,id:ids[i],atk:2+i,hp:3+i,maxhp:4+i,base_atk:2,base_hp:4+i,status:i%2?['Охоронець']:['Щит'],kw:i%2?['Вампіризм']:['Ривок'],targets:[],can_attack:false});S.me.board=[0,1,2,3].map(i=>mk(9001+i,i));S.opp.board=[0,1,2].map(i=>mk(9101+i,i+3));"
+# адмінка: вигадані числа через підміну fetch (справжня база тут порожня)
+ADMIN = """closeOv();window.__f=window.__f||window.fetch;const day=i=>new Date(Date.UTC(2026,11,15-i)).toISOString().slice(0,10),now=Date.now()/1000;
+const st={start:'2026-12-01',total:{gw:1284,tg:97},sum:{1:{n:128,of:1034,gn:3,gof:11},7:{n:41,of:870,gn:0,gof:4},30:{n:0,of:0,gn:0,gof:0}},
+days:[...Array(40).keys()].map(i=>({day:day(i),gw:i%6==3?0:120-i,tg:i%6==3?0:i%9,ret:i%6==3?{}:{1:i<2?null:{n:12,of:128,games:i>13},7:i<8?null:{n:3,of:128,games:i>20},30:i<31?null:{n:1,of:89,games:true}}})),
+sources:[['c:tiktok',900,700,90,800],['c:youtube_shorts_winter_1',80,9,1,70],['room',60,55,20,50],['friend',40,38,12,33],['w:android-apps.reddit.com',12,3,0,0],['other',4,1,0,2],['',200,90,5,79],['old',15,12,0,0]].map(([src,gw,played,n,of])=>({src,gw,tg:0,played,n,of}))};
+const D={metrics:st,total:{players:1381,games:8640,today:214,online:17,playing:6,avg_turns:9.4,rooms:21},days:[...Array(7).keys()].map(i=>({day:now-86400*(6-i),n:30+i*9})),
+players:['Максиміліан Довгопрізвищенко','Tester'].map((name,i)=>({name,games:40-i,wins:20,fav:'Каліксар',cards:12,last_game:now-999,last_seen:now-9999,online:!i})),gods:GODS.map(god=>({god,picks:50,wins:26})),
+feedback:['idea','bug','other'].map(kind=>({ts:now-5e4,name:'Tester',kind,text:'Зробіть більше карт для Ферона',ctx:{god:'Ферон',phase:'play',turn:4}}))};
+window.fetch=(u,o)=>u==='/admin/stats'?Promise.resolve(new Response(JSON.stringify(D),{headers:{'Content-Type':'application/json'}})):window.__f(u,o);await adminPanel();"""
 SCREENS = [
     ('load', "closeOv();mmClose();window.__s=document.querySelector('.screen.on').id;loadMsg();show('s-load');document.querySelectorAll('.ld-med i').forEach((e,i)=>e.style.opacity=i<2?1:0)"),
     ('load_lost', "loadMsg(t('Зв\\'язок втрачено. Перепідключення…'))"),
@@ -58,6 +67,8 @@ SCREENS = [
     ('ov_history', "closeOv();showHistory([{res:'win',ts:1765000000,opp:'Tester',god:'Мортесса',opp_god:'Ферон',turns:9,bot:1},{res:'loss',ts:1765100000,opp:'Максиміліан',god:'Каліксар',opp_god:'Селестор',turns:14}])"),
     ('ov_treasury', "closeOv();collection();await W(700)"),
     ('ov_feedback', "closeOv();feedbackOv('idea')"),
+    ('ov_admin', ADMIN + "await W(300)"), ('ov_admin_days', "document.querySelector('#ov .adm-more').open=true;document.querySelectorAll('#ov h3')[1].scrollIntoView()"),
+    ('ov_admin_src', "document.querySelectorAll('#ov h3')[2].scrollIntoView()"), ('ov_admin_end', "document.querySelector('#ov .adm-fb').scrollIntoView();window.fetch=window.__f"),
     ('ov_decksave', "closeOv();fgSaveOv()"),
     *[(f'ov_guide_{i}', f"closeOv();guide(GUIDE_TABS[{i}])") for i in range(6)],
     *[(f'ov_intro_{i}', f"closeOv();intro({i});await W(150)") for i in range(8)],
