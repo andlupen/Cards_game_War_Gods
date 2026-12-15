@@ -147,10 +147,60 @@ def type_line(c, x, y, left, right, god):
         c.drawRightString(x1, cy - 2.0, right)
 
 
+# монета атаки й камінь здоров'я лежать на нижніх кутах пергаменту: радіус із запасом, у пікселях рамки
+COIN_R, STONE_R = 196, 190
+ARMOR = False                       # у карти є щит броні над монетою атаки (ставить draw_card)
+MOVED = []                          # карти, де текст довелося посунути чи зменшити (для вибіркового перерендеру)
+
+
+def text_clear(c, html, x0, y0, w, h, size, italic, x, y):
+    """Як text_box, але рядки не заходять на монету й камінь: спершу піднімаємо текст, потім зменшуємо."""
+    from reportlab.platypus import Paragraph
+    from reportlab.lib.styles import ParagraphStyle
+    k = CW / SW
+    circles = [(*P(x, y, *ATK), COIN_R * k), (*P(x, y, *SHIELD), STONE_R * k)]
+    if ARMOR:
+        ax, ay = P(x, y, *ATK); circles.append((ax, ay + 11.6 * mm, 4.8 * mm))
+
+    # вирізані верхні кути рамок Селестора й нейтральних: (ліва межа, права межа, низ вирізу) у пікселях рамки
+    cut = None
+    if CUR in ('zoryan', 'bronze'):
+        (lx0, cy0), (rx0, _) = P(x, y, 330, 1722), P(x, y, 1398, 1722); cut = (lx0, rx0, cy0)
+
+    def hits(p, top, lead, sz, x0, w):
+        for i, ln in enumerate(p.blPara.lines):
+            extra = ln[0] if isinstance(ln, tuple) else ln.extraSpace
+            lw = w - extra; lx = x0 + extra / 2; base = top - i * lead - sz
+            if cut and base + sz * .62 > cut[2] and (lx < cut[0] or lx + lw > cut[1]):
+                return True
+            for cx, cy, r in circles:
+                qx = min(max(cx, lx), lx + lw); qy = min(max(cy, base - sz * .18), base + sz * .62)
+                if (qx - cx) ** 2 + (qy - cy) ** 2 < r * r:
+                    return True
+        return False
+    sz, first = size, True
+    while sz >= 5.4:
+        p = Paragraph(html(sz) if callable(html) else html, ParagraphStyle('t', fontName='Phil-I' if italic else 'Phil', fontSize=sz, leading=sz * 1.16, alignment=TA_CENTER, textColor=D.INK))
+        for ins in ((0, 1.5 * mm, 2.6 * mm, 3.8 * mm, 5 * mm) if ARMOR else (0,)):      # біля щита броні звужуємо текст з обох боків
+            _, ph = p.wrap(w - 2 * ins, h)
+            if ph > h:
+                continue
+            for up in (0, .2, .4, .6):
+                yy = y0 + (h - ph) / 2 * (1 + up)
+                if not hits(p, yy + ph, sz * 1.16, sz, x0 + ins, w - 2 * ins):
+                    if not first or up or ins:
+                        MOVED.append(1)
+                    p.drawOn(c, x0 + ins, yy); return
+            first = False
+        sz -= .25
+    MOVED.append(2)                 # не вдалося: малюємо по-старому
+    text_box(c, html, x0, y0, w, h, size, italic=italic)
+
+
 def body_text(c, x, y, html, italic=False, top_pad=0, bottom_pad=0, size=9.2):
     x0, y0 = P(x, y, TEXT[0], TEXT[3])
     x1, y1 = P(x, y, TEXT[2], TEXT[1])
-    text_box(c, html, x0, y0 + bottom_pad, x1 - x0, y1 - y0 - top_pad - bottom_pad, size, italic=italic)
+    text_clear(c, html, x0, y0 + bottom_pad, x1 - x0, y1 - y0 - top_pad - bottom_pad, size, italic, x, y)
 
 
 def atk_num(c, x, y, val):
@@ -208,6 +258,8 @@ def draw_card(c, x, y, card, token=False):
     if LU:
         card = i18n.localize_card(card, lang)
     use(god, card.get('rarity'), t)
+    global ARMOR
+    ARMOR = t == 'creature' and bool(card.get('armor'))
     c.setFillColor(H('#14110d')); c.rect(x, y, CW, CH, stroke=0, fill=1)
     put_art(c, x, y, god, ukc['id'], (ukc.get('id') or ukc['name']) + 'x',
             'creature' if token else t, ukc.get('sub') if t == 'creature' else None, ukc['name'])
@@ -229,11 +281,16 @@ def draw_card(c, x, y, card, token=False):
     pad = 0
     if t == 'trap':
         owner = card.get('rarity') and not ONLINE     # під підказкою ще рядок «Власник»
-        pad = 6.0 * mm if owner else 3.4 * mm
+        pad = 6.0 * mm if owner else 5.0 * mm
         x0, y0 = P(x, y, TEXT[0], TEXT[3]); x1, _ = P(x, y, TEXT[2], TEXT[3])
         c.setFillColor(H('#6b4a1c')); c.setFont('Phil-I', 5.4)
-        c.drawCentredString((x0 + x1) / 2, y0 + (3.8 if owner else 1.2) * mm,
-                            LU['ui']['trap_note'] if LU else 'Сорочкою догори · спрацьовує в хід суперника')
+        note = LU['ui']['trap_note'] if LU else 'Сорочкою догори · спрацьовує в хід суперника'
+        if owner:
+            c.drawCentredString((x0 + x1) / 2, y0 + 3.8 * mm, note)
+        else:                       # в один рядок підпис ховався під монетою й каменем
+            MOVED.append(3)
+            for i, ln in enumerate(note.split(' · ')):
+                c.drawCentredString((x0 + x1) / 2, y0 + (2.9 - i * 2.0) * mm, ln)
     if card.get('rarity') and not ONLINE:
         pad = max(pad, 3.4 * mm)
     if t == 'creature':
