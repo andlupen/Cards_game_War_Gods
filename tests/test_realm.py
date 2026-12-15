@@ -47,11 +47,11 @@ def give(con, u, h):
 
 def front(con, a='a', b='b'):
     """Дати b чужу для запасу ділянку, а a — сусідню з нею. Повертає ділянку b."""
-    ca, cb = cap(con, a), cap(con, b)
-    far = [h for k in range(3, 5) for h in M.ring(k, cb) if M.dist(h, ca) >= 3 and h != M.CENTER and not M.dist(h) <= 1]
-    for h in far:
+    caps = con.execute('SELECT cap_q, cap_r FROM r_player').fetchall()
+    free = lambda h: h != M.CENTER and all(M.dist(h, c) >= 3 for c in caps)
+    for h in [h for k in range(3, 6) for h in M.ring(k, cap(con, b)) if free(h)]:
         for n in M.around(h):
-            if n not in (M.CENTER,) and M.dist(n, ca) >= 3 and M.dist(n, cb) >= 3:
+            if free(n):
                 give(con, b, h); give(con, a, n)
                 return h
 
