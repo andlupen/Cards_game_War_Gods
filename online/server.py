@@ -27,6 +27,7 @@ from fastapi.staticfiles import StaticFiles
 import game_core as G
 import forge
 import march
+import metrics
 import quests
 import variants
 import i18n as I18N                       # переклади (uk — першоджерело; ru, en — на межі виводу)
@@ -221,20 +222,44 @@ def _schema(con):
     # Кузня колод: іменовані колоди гравця (на сервері, щоб були на будь-якому пристрої)
     con.execute('CREATE TABLE IF NOT EXISTS decks(uid TEXT, name TEXT, god TEXT, cards TEXT, ts REAL, PRIMARY KEY(uid, name))')
     con.execute('CREATE TABLE IF NOT EXISTS referrals(uid TEXT PRIMARY KEY, ref_uid TEXT NOT NULL, ts REAL, rewarded INTEGER NOT NULL DEFAULT 0, rday TEXT)')
+    metrics.init_db(con)
 
 
-def seen(uid, name):
-    """Запам'ятати гравця: ім'я, перший і останній вхід. Повертає True, якщо гравця бачимо вперше."""
+def seen(uid, name, src='', visit=True):
+    """Запам'ятати гравця: ім'я, перший і останній вхід, звідки прийшов (src — лише першого разу, див. metrics.py).
+    visit=False — перепідключилась схована вкладка: день активності не рахуємо. Повертає True, якщо гравця бачимо вперше."""
     try:
         now = time.time()
         with db() as con:
             new = con.execute('SELECT 1 FROM players WHERE uid=?', (uid,)).fetchone() is None
-            con.execute('INSERT INTO players(uid, name, first_seen, last_seen, visits) VALUES (?,?,?,?,1) '
+            con.execute('INSERT INTO players(uid, name, first_seen, last_seen, visits, src) VALUES (?,?,?,?,1,?) '
                         'ON CONFLICT(uid) DO UPDATE SET name=excluded.name, last_seen=excluded.last_seen, visits=visits+1',
-                        (uid, name, now, now))
+                        (uid, name, now, now, src))
+        if new or visit:
+            active(uid)
         return new
-    except Exception:
+    except Exception as e:
+        print('seen error:', type(e).__name__, e, flush=True)
         return False
+
+
+_today = ('', set())     # (день, хто вже відмічений): щоб не писати в базу на кожну дію
+
+
+def active(uid):
+    """Гравець сьогодні був у грі: один запис на добу."""
+    global _today
+    day = quests.today()
+    if _today[0] != day:
+        _today = (day, set())
+    if uid in _today[1]:
+        return
+    try:
+        with db() as con:
+            metrics.note_day(con, uid, day)
+        _today[1].add(uid)
+    except sqlite3.Error as e:
+        print('activity error:', type(e).__name__, e, flush=True)
 
 
 # ------------------------------------------------------------------ запрошення друзів
@@ -269,15 +294,22 @@ def ref_uid(tok):
         return None
 
 
-def note_referral(uid, tok):
-    """Новий гравець прийшов за посиланням друга: запам'ятати (один раз, не себе)."""
+def known_ref(uid, tok):
+    """uid запрошувача, якщо це справжній інший гравець; інакше None."""
     inv = ref_uid(tok)
     if not inv or inv == uid or inv == BOT_UID:
-        return
+        return None
+    with db() as con:
+        return inv if con.execute('SELECT 1 FROM players WHERE uid=?', (inv,)).fetchone() else None
+
+
+def note_referral(uid, tok):
+    """Новий гравець прийшов за посиланням друга: запам'ятати (один раз, не себе)."""
     try:
+        inv = known_ref(uid, tok)
+        if not inv:
+            return                 # запрошувача ми не знаємо — вигаданий код
         with db() as con:
-            if con.execute('SELECT 1 FROM players WHERE uid=?', (inv,)).fetchone() is None:
-                return             # запрошувача ми не знаємо — вигаданий код
             con.execute('INSERT OR IGNORE INTO referrals(uid, ref_uid, ts, rewarded) VALUES (?,?,?,0)', (uid, inv, time.time()))
     except Exception as e:
         print('referral error:', type(e).__name__, e, flush=True)
@@ -1359,6 +1391,8 @@ async def dispatch(room, uid, raw, ws):
         msg = json.loads(raw)
         async with room.lock:
             await handle(room, uid, msg, ws)
+            if msg.get('t') not in ('ping', 'lang'):       # ping шле сама сторінка; решта — дія людини
+                active(uid)
     except (ValueError, KeyError, TypeError) as e:
         await send(ws, {'t': 'error', 'msg': I18R.tr_msg(wlang(ws), str(e) or 'Помилка')})
 
@@ -1412,8 +1446,8 @@ async def admin_stats(body: dict):
     days = [{'day': day0 - k * 86400, 'n': sum(1 for g in games if day0 - k * 86400 <= g[0] < day0 - (k - 1) * 86400)} for k in range(6, -1, -1)]
     feedback = [{'ts': ts, 'name': names.get(u) or ('…' + u[-4:]), 'kind': k, 'text': tx, 'ctx': json.loads(c or '{}')} for ts, u, k, tx, c in fb]
     with db() as con:
-        mstat = march.stats(con)
-    return {'march': mstat, 'feedback': feedback, 'players': out, 'gods': sorted(gods.values(), key=lambda g: -g['picks']), 'days': days,
+        mstat, met = march.stats(con), metrics.report(con)
+    return {'march': mstat, 'metrics': met, 'feedback': feedback, 'players': out, 'gods': sorted(gods.values(), key=lambda g: -g['picks']), 'days': days,
             'total': {'players': len(out), 'games': len(games), 'today': days[-1]['n'],
                       'avg_turns': round(sum(g[6] or 0 for g in games) / len(games), 1) if games else 0,
                       'rooms': len(ROOMS), 'playing': sum(1 for r in ROOMS.values() if r.match and r.match.phase != 'over'),
@@ -1435,7 +1469,8 @@ async def ws_endpoint(ws: WebSocket):
         await refuse(ws, {'t': 'fatal', 'auth': 1, 'msg': I18R.tr_msg(L, 'Відкрийте гру через бота в Telegram.')})
         return
     uid, name = who
-    if seen(uid, name) and q.get('ref') and not is_guest(uid):
+    src = metrics.source(q.get('from'), q.get('via'), bool(q.get('ref') and known_ref(uid, q['ref'])), ws.headers.get('host', ''))
+    if seen(uid, name, src, q.get('bg') != '1') and q.get('ref') and not is_guest(uid):
         note_referral(uid, q.get('ref'))
     code = (q.get('room') or '').strip().upper()
     # від пошуку кімнати до посадки немає жодного await, тому двоє не займуть одне місце

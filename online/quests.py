@@ -28,21 +28,26 @@ POOL = {
 
 
 # ---------------------------------------------------------------- київська дата
-def kyiv_now():
+def kyiv(ts):
+    """Київський час для моменту ts (секунди UTC)."""
     for name in ('Europe/Kyiv', 'Europe/Kiev'):
         try:
             from zoneinfo import ZoneInfo
-            return dt.datetime.now(ZoneInfo(name))
+            return dt.datetime.fromtimestamp(ts, ZoneInfo(name))
         except Exception:
             pass
     # без бази часових поясів: UTC+2 взимку, UTC+3 з останньої неділі березня до останньої неділі жовтня (01:00 UTC)
-    u = dt.datetime.now(dt.timezone.utc)
+    u = dt.datetime.fromtimestamp(ts, dt.timezone.utc)
 
     def last_sun(y, m):
         d = dt.datetime(y, m, 31, 1, tzinfo=dt.timezone.utc)
         return d - dt.timedelta(days=(d.weekday() + 1) % 7)
     summer = last_sun(u.year, 3) <= u < last_sun(u.year, 10)
     return u.astimezone(dt.timezone(dt.timedelta(hours=3 if summer else 2)))
+
+
+def kyiv_now():
+    return kyiv(dt.datetime.now(dt.timezone.utc).timestamp())
 
 
 def today():

@@ -79,6 +79,12 @@ def parse_start(arg):
     return (arg.upper(), '') if re.fullmatch(r'[A-Za-z0-9]{4,8}', arg) else ('', '')
 
 
+def parse_src(arg):
+    """«s-МІТКА» — посилання з реклами чи поста (t.me/бот?start=s-tiktok). Повертає мітку або ''."""
+    m = re.fullmatch(r's-([A-Za-z0-9_-]{1,24})', arg)
+    return m.group(1).lower() if m else ''
+
+
 def main():
     call('setMyCommands', commands=[{'command': 'start', 'description': T['uk']['cmd']}])
     for lc in ('ru', 'en'):
@@ -101,13 +107,14 @@ def main():
                 if not url:
                     call('sendMessage', chat_id=msg['chat']['id'], text=tr['restart'])
                     continue
-                if tr is not T['uk'] and msg['chat'].get('type') == 'private':
-                    try:
-                        set_menu(url, msg['chat']['id'], lang_of(msg.get('from')))
+                src = parse_src(text[6:].strip())
+                if (src or tr is not T['uk']) and msg['chat'].get('type') == 'private':
+                    try:       # мітка й у кнопці меню: новачок може натиснути її замість кнопки в повідомленні
+                        set_menu(url + ('?src=' + src if src else ''), msg['chat']['id'], lang_of(msg.get('from')))
                     except Exception:
                         pass
                 code, ref = parse_start(text[6:].strip())
-                q = '&ref=' + ref if ref else ''
+                q = '&ref=' + ref if ref else '&src=' + src if src else ''
                 if code:
                     call('sendMessage', chat_id=msg['chat']['id'],
                          text=tr['invite'].format(code=code),
