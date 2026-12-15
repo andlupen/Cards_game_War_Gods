@@ -745,6 +745,42 @@ body:has(#ov.on) #coach{display:none}
 #s-lobby .lb-head span{-webkit-text-stroke:calc(var(--u) * .9) currentColor}
 
 .ic{display:inline-block;height:1.15em;width:auto;vertical-align:-.22em;margin:0 .08em;filter:drop-shadow(0 1px 1px #0006)}
+
+/* меню «⋯» лобі — концепт A (assets/images/lobby_more_menu_draft_a.png) */
+#ov[data-kind=lmore]{background:#050908d0;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.lm{--u:calc(min(92vw,440px) / 600);position:relative;width:min(92vw,440px);max-height:calc(100% - 20px);display:flex;flex-direction:column;align-items:stretch;
+  margin-top:calc(var(--u) * 40);padding:calc(var(--u) * 70) calc(var(--u) * 46) calc(var(--u) * 40);color:#221811;font-family:'Cormorant',Georgia,serif;font-weight:700;
+  background:#ead9b8 url('/static/ui/lobby/parchment.webp') 0 0/calc(var(--u) * 300) auto;border:calc(var(--u) * 20) solid transparent;border-image:url('/static/ui/lobby/frame_gold.webp') 26 / calc(var(--u) * 20) stretch;
+  background-clip:padding-box;box-shadow:0 calc(var(--u) * 20) calc(var(--u) * 60) #000c,inset 0 0 calc(var(--u) * 50) #7a5a3240}
+.lm-crest{position:absolute;left:50%;top:calc(var(--u) * -86);width:calc(var(--u) * 116);transform:translateX(-50%);filter:drop-shadow(0 calc(var(--u)*6) calc(var(--u)*8) #000a)}
+.lm button{filter:none;text-shadow:none;letter-spacing:0;border-radius:0;font-family:inherit;font-weight:700;box-shadow:none}
+.lm .lm-x{position:absolute;right:calc(var(--u) * -30);top:calc(var(--u) * -30);width:calc(var(--u) * 76);height:calc(var(--u) * 76);padding:0;border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,#2c4a3a,#102219 70%);color:#f1e5ca;font-size:calc(var(--u) * 34);border:calc(var(--u) * 4) solid #c99a4e;box-shadow:0 calc(var(--u)*4) calc(var(--u)*10) #0009}
+.lm-h{display:flex;align-items:center;justify-content:center;gap:calc(var(--u) * 18);margin-bottom:calc(var(--u) * 20)}
+.lm-h span{font-size:calc(var(--u) * 64);color:#4a0f12;-webkit-text-stroke:calc(var(--u) * 1) currentColor}
+.lm-h img{height:calc(var(--u) * 44)}
+.lm-list{display:flex;flex-direction:column;gap:calc(var(--u) * 10);overflow-y:auto;min-height:0}
+.lm .lm-row{display:flex;align-items:center;gap:calc(var(--u) * 26);width:100%;height:calc(var(--u) * 100);padding:0 calc(var(--u) * 20) 0 calc(var(--u) * 6);flex:none;
+  background:none;border:0 solid transparent;border-image:url('/static/ui/lobby/plaque.webp') 34 fill / calc(var(--u) * 16) stretch;color:#221811;font-size:calc(var(--u) * 40);text-align:left}
+.lm .lm-row:active{filter:brightness(.95)}
+.lm-med{position:relative;flex:none;width:calc(var(--u) * 84);height:calc(var(--u) * 84);margin-left:calc(var(--u) * -6);border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 40% 35%,#2e3a2c,#0f1712 72%);box-shadow:inset 0 0 0 calc(var(--u) * 5) #c99a4e,inset 0 0 0 calc(var(--u) * 7) #5a3e1c,0 calc(var(--u)*3) calc(var(--u)*6) #0007}
+.lm-med img{max-width:62%;max-height:62%}
+.lm-med .pi{width:56%;height:56%;fill:#e3bd72}
+.lm-dot{position:absolute;right:calc(var(--u) * -2);bottom:calc(var(--u) * -2);width:calc(var(--u) * 26);height:calc(var(--u) * 26);border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#e0545a,#8e1a20 70%);box-shadow:0 0 0 calc(var(--u) * 2) #4a0d10}
+.lm-row span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lm-row em{font-style:normal;font-family:'Philosopher',sans-serif;font-size:calc(var(--u) * 32);color:#300201}
+.lm-row b{font-size:calc(var(--u) * 54);line-height:1;color:#3a2410;margin-top:calc(var(--u) * -6)}
+.lm-row.mute span,.lm-row.mute b{color:#8a7a66}
+.lm-div{display:block;width:100%;margin:calc(var(--u) * 20) 0 calc(var(--u) * 14)}
+.lm .lm-main,.lm .lm-close{height:calc(var(--u) * 96);margin-top:calc(var(--u) * 10);border:0 solid transparent;background:none;font-size:calc(var(--u) * 42);color:#fff5da;flex:none;
+  border-image-slice:40 72 fill;border-image-width:calc(var(--u) * 34) calc(var(--u) * 61);border-image-repeat:stretch}
+.lm .lm-main{border-image-source:url('/static/ui/lobby/btn_crimson.webp')}
+.lm .lm-close{border-image-source:url('/static/ui/lobby/tab_off.webp');border-image-slice:40 32 fill;border-image-width:calc(var(--u) * 34) calc(var(--u) * 27);color:#fce5bc}
+@media (max-height:720px){.lm{padding-top:calc(var(--u) * 56);padding-bottom:calc(var(--u) * 26)}.lm-h{margin-bottom:calc(var(--u) * 8)}.lm-h span{font-size:calc(var(--u) * 54)}
+  .lm-list{gap:calc(var(--u) * 6)}.lm .lm-row{height:calc(var(--u) * 82)}.lm-med{width:calc(var(--u) * 70);height:calc(var(--u) * 70)}
+  .lm-div{margin:calc(var(--u) * 10) 0 calc(var(--u) * 4)}.lm .lm-main,.lm .lm-close{height:calc(var(--u) * 84);margin-top:calc(var(--u) * 6)}}
 </style>
 </head>
 <body>
@@ -823,7 +859,7 @@ const DK = () => (CAT && CAT.deck) || {packs: 2, size: 30, leg: 1, other: 3, hp:
 let PROF = null, chestQ = [], chestDone = [], ADMIN = false, RECON = false, everOpen = false;
 let mullSel = new Set();
 const $ = id => document.getElementById(id);
-const ASSET_V = 26;   // збільшуйте після оновлення картинок — обходить кеш Cloudflare і браузера
+const ASSET_V = 27;   // збільшуйте після оновлення картинок — обходить кеш Cloudflare і браузера
 // cls — класичний варіант карти (variants.py: окремі гравці грають старими значеннями Броні); за замовчуванням — як у мене
 const myClassic = () => !!(S ? S.me.classic : PROF && PROF.classic);
 const img = (id, cls) => `/static/cards/${(cls === undefined ? myClassic() : cls) && CAT && CAT.classic && CAT.classic[id] ? 'classic/' : ''}${LANG === 'uk' ? '' : LANG + '/'}${String(id).replace('GOD:', 'GOD_')}.webp?v=${ASSET_V}`;     // ru/en — у підпапках
@@ -1106,11 +1142,18 @@ function copyInvite() {
 // «⋯» у шапці лобі: довідка, навчання, ідеї, новини, мова, налаштування, головне меню
 function lobbyMore() {
   const ov = $('ov'); ov.dataset.kind = 'lmore';
-  const B = [[pi('book'), t('Правила'), 'guide()'], [pi('cap'), t('Навчання'), 'learn()'], [pi('bulb'), t('Ідеї'), 'feedbackOv()'],
-             [pi('scroll') + (newsUnseen() ? '<i class="ndot"></i>' : ''), t('Що нового'), 'newsOv()'], [pi('globe'), t('Мова'), 'langOv()'], ['⚙️', t('Налаштування'), 'settingsOv()']];
-  if (ADMIN) B.push([pi('chart'), 'Адмін', 'adminPanel()']);
-  ov.innerHTML = `<h2>${t('Меню')}</h2><div class="btns" style="flex-direction:column">${B.map(([i, l, f]) => `<button class="ghost lmb" onclick="${f}">${i} ${l}</button>`).join('')}
-    <button onclick="closeOv();mmOpen()">${t('Головне меню')}</button><button class="ghost" onclick="closeOv()">${t('Закрити')}</button></div>`;
+  const IC = n => `<img src="/static/ui/icons/${n}.webp?v=${ASSET_V}" alt="">`;
+  const B = [[IC('book'), t('Правила'), 'guide()'], [IC('cap'), t('Навчання'), 'learn()'], [IC('bulb'), t('Ідеї'), 'feedbackOv()'],
+             [IC('scroll') + (newsUnseen() ? '<i class="lm-dot"></i>' : ''), t('Що нового'), 'newsOv()'],
+             [pi('globe'), t('Мова'), 'langOv()', (window.LANG_SHORT || LANG.toUpperCase())], [IC('gear2'), t('Налаштування'), 'settingsOv()']];
+  if (ADMIN) B.push([pi('chart'), 'Адмін', 'adminPanel()', '', 'mute']);
+  ov.innerHTML = `<div class="lm noic"><img class="lm-crest" src="${LBI('crest')}" alt="">
+    <button class="lm-x" onclick="closeOv()" aria-label="${esc(t('Закрити'))}">✕</button>
+    <div class="lm-h"><img src="${LBI('laurel_l')}" alt=""><span>${t('Меню')}</span><img src="${LBI('laurel_r')}" alt=""></div>
+    <div class="lm-list">${B.map(([i, l, f, v, c]) => `<button class="lm-row ${c || ''}" onclick="${f}"><i class="lm-med">${i}</i><span>${l}</span>${v ? `<em>${esc(v)}</em>` : ''}<b>›</b></button>`).join('')}</div>
+    <img class="lm-div" src="${LBI('divider')}" alt="">
+    <button class="lm-main" onclick="closeOv();mmOpen()">${t('Головне меню')}</button>
+    <button class="lm-close" onclick="closeOv()">${t('Закрити')}</button></div>`;
   ov.classList.add('on'); ov.onclick = e => { if (e.target === ov) closeOv(); };
 }
 // рядки вибору бога (спільні для «Знамен» і «Кузні колод»)
