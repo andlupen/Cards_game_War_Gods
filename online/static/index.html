@@ -476,7 +476,7 @@ body:has(#ov.on) #coach{display:none}
 .mm-title span{display:table;margin:0 auto;white-space:nowrap}
 .mm-div{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--u) * 281 + env(safe-area-inset-top));width:calc(var(--u) * 283);pointer-events:none}
 .mm-band{position:absolute;left:0;width:100%;bottom:env(safe-area-inset-bottom);height:calc(var(--u) * 531);background:url('/static/ui/menu/menu_band.webp') 0 0/100% 100% no-repeat;-webkit-mask-image:linear-gradient(transparent,#000 calc(var(--u) * 70));mask-image:linear-gradient(transparent,#000 calc(var(--u) * 70))}
-.mm-bfade{position:absolute;left:0;width:100%;bottom:calc(env(safe-area-inset-bottom) + var(--u) * 500);height:calc(var(--u) * 140);background:linear-gradient(#021a1c00,#021a1cd9);pointer-events:none}
+.mm-bfade{position:absolute;left:0;width:100%;bottom:calc(env(safe-area-inset-bottom) + var(--u) * 430);height:calc(var(--u) * 260);background:linear-gradient(#061d1b00,#061d1b8c 45%,#061d1b 80%);pointer-events:none}
 .mm-band::after{content:'';position:absolute;left:0;right:0;top:100%;height:env(safe-area-inset-bottom);background:#021a1c}
 .mm-band button{position:absolute;display:flex;align-items:center;font-family:'Cormorant',Georgia,serif;white-space:nowrap}
 .mm-band button span{display:block;white-space:nowrap}
@@ -669,6 +669,80 @@ body:has(#ov.on) #coach{display:none}
 #s-lobby .fgsum .fglist{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 #s-lobby .fgrow{min-width:0}#s-lobby .fgrow span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#s-lobby .fgrow u{color:#642b2f}
 #s-lobby .fgrow b{color:#642b2f}#s-lobby .fgrow.rew{background:#f3dfa8;border-color:#b08a4e}#s-lobby .fgrow.neu{border-color:#9d9078}
+
+/* кнопки-пластини: тягнеться лише середина, кути з орнаментом не деформуються (9-slice) */
+#s-lobby .modebar button,#s-lobby .fgtabs button,#s-lobby .lb-foot .bar button,#s-lobby .lb-rand,#s-lobby .fgsum .fghead button{
+  background:none!important;border:0 solid transparent;border-image-source:var(--bi);border-image-slice:40 var(--bs) fill;
+  border-image-width:calc(var(--u) * 34) calc(var(--u) * var(--bs) * .85);border-image-repeat:stretch;--bs:32}
+#s-lobby .modebar button{--bi:url('/static/ui/lobby/tab_off.webp')}
+#s-lobby .modebar button.on{--bi:url('/static/ui/lobby/tab_on.webp');--bs:72}
+#s-lobby .fgtabs button{--bi:url('/static/ui/lobby/tab_on.webp');--bs:72}
+#s-lobby .fgtabs button.ghost{--bi:url('/static/ui/lobby/tab_off.webp');--bs:32}
+#s-lobby .lb-foot .bar button{--bi:url('/static/ui/lobby/btn_brass.webp')}
+#s-lobby .lb-foot .bar button.ghost{--bi:url('/static/ui/lobby/tab_off.webp')}
+#s-lobby .lb-foot .bar button.botbtn{--bi:url('/static/ui/lobby/btn_green.webp')}
+#s-lobby .lb-foot .bar button:disabled{--bi:url('/static/ui/lobby/btn_gray.webp')}
+#s-lobby .lb-rand{--bi:url('/static/ui/lobby/btn_crimson.webp');--bs:72}
+#s-lobby .fgsum .fghead button{--bi:url('/static/ui/lobby/tab_off.webp');border-image-width:calc(var(--u) * 20) calc(var(--u) * 22)}
+#lobbybody{overflow-x:hidden}
+
+/* звірка з референсом (OpenCV, 15.12): текст і цифри — рубаний шрифт з рівними цифрами, заголовки — Cormorant */
+#s-lobby .lb-code span,#s-lobby .modehint,#s-lobby .pgrid,#s-lobby .seat,#s-lobby .lb-foot .bar button,#s-lobby .lb-sub,#s-lobby .lb-note,
+#s-lobby .lb-pack .tx i,#s-lobby .lb-pack .tx small,#s-lobby p.mute,#s-lobby div.mute,#s-lobby .fgsum .fghead .mute,#s-lobby .fgcurve em,#s-lobby .fgrow,#s-lobby .fgchips span{font-family:'Philosopher',sans-serif;font-variant-numeric:lining-nums}
+#s-lobby .lb-code span{font-size:calc(var(--u) * 30);font-weight:400}
+#s-lobby .modehint{font-size:calc(var(--u) * 25);font-weight:400;white-space:nowrap;margin-top:calc(var(--u) * 16)}
+#s-lobby .modehint span{overflow:hidden;text-overflow:ellipsis}
+#s-lobby .modehint::before,#s-lobby .modehint::after{flex:1 0 calc(var(--u) * 30)}
+#s-lobby .pgrid b{font-size:calc(var(--u) * 40);font-weight:700;color:#130100}
+#s-lobby .pgrid small{font-size:max(10px,calc(var(--u) * 24));font-weight:400;color:#221811}
+#s-lobby .modebar button{font-size:calc(var(--u) * 40)}
+#s-lobby .modebar img{height:calc(var(--u) * 44)}
+#s-lobby .modebar button.on img{filter:none}
+#s-lobby .modebar button:not(.on) img{filter:brightness(2.2) sepia(.4)}
+#s-lobby .seat{justify-content:flex-start}
+#s-lobby .seat .nm{font-size:calc(var(--u) * 34);font-weight:700}
+#s-lobby .seat.wait .nm{font-size:calc(var(--u) * 32);font-weight:400;color:#221811}
+#s-lobby .seat .st{font-size:calc(var(--u) * 26);font-weight:400}
+#s-lobby .lb-foot .bar button{font-size:calc(var(--u) * 32);font-weight:700}
+#s-lobby .modehint{margin:calc(var(--u) * 6) calc(var(--u) * 40) calc(var(--u) * 2)}
+#s-lobby .pgrid{margin:0 calc(var(--u) * 40) calc(var(--u) * 6)}
+#s-lobby .pgrid div{padding:calc(var(--u) * 6) 2px calc(var(--u) * 8)}
+#s-lobby .lb-head:not(.lb-h2){margin:calc(var(--u) * 8) calc(var(--u) * 30) calc(var(--u) * 12)}
+
+/* детальна звірка з референсом (зони 852 px, 15.12) */
+.lb-col{font-variant-numeric:lining-nums}
+#s-lobby .lb-code b{font-variant-numeric:lining-nums;letter-spacing:.04em}
+#s-lobby .modebar button{font-size:calc(var(--u) * 46)}
+#s-lobby .modebar img{height:calc(var(--u) * 52)}
+#s-lobby .pgrid b{font-family:'Cormorant',Georgia,serif;font-size:calc(var(--u) * 50);font-weight:700;gap:calc(var(--u) * 16)}
+#s-lobby .pgrid b img{height:calc(var(--u) * 42)}
+#s-lobby .pgrid small{font-size:max(10px,calc(var(--u) * 27));color:#2a1d14}
+#s-lobby .seat .nm{font-size:calc(var(--u) * 38);font-weight:400}
+#s-lobby .seat.me .nm{text-shadow:0 1px 2px #0008}
+#s-lobby .seat .st{font-size:calc(var(--u) * 29)}
+#s-lobby .seat img{height:calc(var(--u) * 56)}
+#s-lobby .seat.wait .nm{font-size:calc(var(--u) * 38);color:#2e0d06}
+#s-lobby .lb-head:not(.lb-h2) span{font-size:calc(var(--u) * 66);-webkit-text-stroke:.3px currentColor}
+#s-lobby .lb-god .nm{font-size:calc(var(--u) * 46);letter-spacing:.015em;-webkit-text-stroke:.6px currentColor;left:46.5%;top:23%}
+#s-lobby .lb-rand{font-size:calc(var(--u) * 50)}
+#s-lobby .lb-rand img{height:calc(var(--u) * 62)}
+#s-lobby .lb-foot .bar button{font-size:calc(var(--u) * 35)}
+#s-lobby .lb-foot .bar button img{height:calc(var(--u) * 50)}
+#s-lobby .modehint{margin:calc(var(--u) * 6) calc(var(--u) * 40) calc(var(--u) * 17)}
+#s-lobby .pgrid{margin:0 calc(var(--u) * 40) 0}
+#s-lobby .pgrid div{padding:calc(var(--u) * 2) 2px calc(var(--u) * 3)}
+#s-lobby .seat{margin:calc(var(--u) * 3) calc(var(--u) * 20)}
+#s-lobby .lb-head:not(.lb-h2){margin:calc(var(--u) * 17) calc(var(--u) * 30) calc(var(--u) * 6)}
+#s-lobby .lb-rand{margin-top:calc(var(--u) * 28)}
+#s-lobby .lb-foot .bar button{padding:0 calc(var(--u) * 8);gap:calc(var(--u) * 10)}
+#s-lobby .lb-foot .bar button.botbtn{flex:1.12 1 0}
+#s-lobby .lb-foot .bar button.botbtn img{height:calc(var(--u) * 46)}
+#s-lobby .pgrid::after{height:max(1px,calc(var(--u) * 2.5));background:linear-gradient(90deg,#7a5a3200,#7a5a32d0 8%,#7a5a32d0 92%,#7a5a3200)}
+#s-lobby .pgrid div:not(:nth-child(4n+1))::before{width:max(1px,calc(var(--u) * 2.5));background:#7a5a32b0}
+#s-lobby .lb-title{-webkit-text-stroke:calc(var(--u) * 1.2) #f0c57a}
+#s-lobby .modebar button{-webkit-text-stroke:calc(var(--u) * .9) currentColor}
+#s-lobby .modebar button.on img{filter:brightness(.45) sepia(1) hue-rotate(-35deg) saturate(3)}
+#s-lobby .lb-head span{-webkit-text-stroke:calc(var(--u) * .9) currentColor}
 </style>
 </head>
 <body>
@@ -747,7 +821,7 @@ const DK = () => (CAT && CAT.deck) || {packs: 2, size: 30, leg: 1, other: 3, hp:
 let PROF = null, chestQ = [], chestDone = [], ADMIN = false, RECON = false, everOpen = false;
 let mullSel = new Set();
 const $ = id => document.getElementById(id);
-const ASSET_V = 24;   // збільшуйте після оновлення картинок — обходить кеш Cloudflare і браузера
+const ASSET_V = 25;   // збільшуйте після оновлення картинок — обходить кеш Cloudflare і браузера
 // cls — класичний варіант карти (variants.py: окремі гравці грають старими значеннями Броні); за замовчуванням — як у мене
 const myClassic = () => !!(S ? S.me.classic : PROF && PROF.classic);
 const img = (id, cls) => `/static/cards/${(cls === undefined ? myClassic() : cls) && CAT && CAT.classic && CAT.classic[id] ? 'classic/' : ''}${LANG === 'uk' ? '' : LANG + '/'}${String(id).replace('GOD:', 'GOD_')}.webp?v=${ASSET_V}`;     // ru/en — у підпапках
@@ -1049,6 +1123,11 @@ function lbFit() {
   el.style.fontSize = '';
   const max = el.parentNode.clientWidth * (600 / 852);       // від 138u до кнопки «⋯» (≈740u)
   for (let i = 0; i < 20 && el.scrollWidth > max; i++) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * .94) + 'px';
+  // написи на кнопках-пластинах: зменшуємо шрифт, поки текст не влізе (довгі переклади)
+  document.querySelectorAll('#s-lobby .lb-foot .bar button, #s-lobby .modebar button, #s-lobby .fgtabs button, #s-lobby .lb-rand').forEach(b => {
+    b.style.fontSize = '';
+    for (let i = 0; i < 14 && b.scrollWidth > b.clientWidth + 1; i++) b.style.fontSize = Math.max(9, parseFloat(getComputedStyle(b).fontSize) * .93) + 'px';
+  });
 }
 function renderLobby() {
   show('s-lobby');
@@ -1080,6 +1159,7 @@ function renderLobby() {
   else if (L.mode === 'forge') b += `<button id="readybtn" onclick="fgReady()" ${fg.god && fg.cards.length === CAT.forge.size ? '' : 'disabled'}><img src="${LBI('i_f_check')}" alt="">${t('Готово')} · ${fg.cards.length}/${CAT.forge.size}</button>`;
   else b += `<button id="readybtn" onclick="ready()" ${deck.god && deck.packs.length === DK().packs ? '' : 'disabled'}><img src="${LBI('i_f_check')}" alt="">${t('Готово')}</button>`;
   $('lobbybar').innerHTML = b;
+  lbFit();
   introOnce();
 }
 // золоті значки профілю замість смайликів
@@ -2202,7 +2282,7 @@ function toggleLog() { $('log').classList.toggle('on'); const l = $('loglines');
 // ---- режим кімнати
 function modeHtml() {
   const host = L.you === (L.host || 0), can = host && !L.in_match;
-  const M = [['znamena', 'i_swords', t('Знамена')], ['forge', 'i_anvil', t('Кузня колод')]];
+  const M = [['znamena', 'i_tab_swords', t('Знамена')], ['forge', 'i_tab_hammers', t('Кузня колод')]];
   return `<div class="modebar">${M.map(([k, ic, nm]) => `<button class="${L.mode === k ? 'on' : 'ghost'}" ${can ? '' : 'disabled'} onclick="setMode('${k}')"><img src="${LBI(ic)}" alt="">${nm}</button>`).join('')}</div>`;
 }
 function modeHint() {
