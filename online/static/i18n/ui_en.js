@@ -627,5 +627,8 @@ window.UI = {
  "За бога грає комп’ютер. Він завжди готовий до бою.": "A computer plays for the god. It is always ready to fight.",
  "Прийди на бій: {left}. Без бою бог землі не забере.": "Come to battle: {left}. Without a fight the god cannot take the land.",
  "Маєш 24 години, щоб прийти на бій. Без бою бог землі не забере.": "You have 24 hours to come to battle. Without a fight the god cannot take the land.",
- "<b>Боги.</b> На карті живуть і п’ятеро богів. За них грає комп’ютер: вони беруть дикі землі, кличуть сусідів на бій і завжди готові битися.": "<b>Gods.</b> Five gods live on the map too. A computer plays for them: they take wild lands, challenge neighbours and are always ready to fight."
+ "<b>Боги.</b> На карті живуть і п’ятеро богів. За них грає комп’ютер: вони беруть дикі землі, кличуть сусідів на бій і завжди готові битися.": "<b>Gods.</b> Five gods live on the map too. A computer plays for them: they take wild lands, challenge neighbours and are always ready to fight.",
+ "Ділянок до столиці: {n}": "Lands to the capital: {n}",
+ "Землі цього бога за краєм твоєї карти. Захоплюй ділянки в його бік, і карта відкриється далі.": "This god’s lands lie beyond the edge of your map. Take lands in that direction and the map will open further.",
+ "Земля бога": "God’s land"
 };

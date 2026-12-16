@@ -255,6 +255,11 @@ n = M.besiege(con, 'a', *gh, GODS, D1, t, guest=True)
 check('на бога може напасти й гість, бій одразу', M.siege(con, n, t)['phase'] == 'bot' and M.battle(con, n, 'g2', False, t)['level'] in (1, 2))
 M.result(con, 'g2', True, t); M.battle(con, n, 'g3', False, t)
 check('дві перемоги забирають землю бога', M.result(con, 'g3', True, t)['siege'] == 'won' and M.owner(con, 1, gh) == 'a')
+s = M.state(con, 'b', GODS, D1, t); caps = {u.split(':')[2]: (q, r) for u, q, r in con.execute("SELECT uid, cap_q, cap_r FROM r_player WHERE uid LIKE 'god:%'")}; H_ = {(h['q'], h['r']): h for h in s['hexes']}
+check('кожен бог або на карті, або серед далеких', all((caps[g] in H_) != any(f['god'] == g and (f['q'], f['r']) == caps[g] for f in s['far']) for g in GODS) and s['far'])
+for u in 'ab':
+    s = M.state(con, u, GODS, D1, t); H_ = {(h['q'], h['r']) for h in s['hexes']}
+    check('чужа столиця на краю видна цілою', all(x in H_ for h in s['hexes'] if h['kind'] == 'capital' and h['owner'] != s['me'] for y in M.around((h['q'], h['r'])) for x in M.around(y)))
 check('бога позначено як комп\'ютер', {p['bot'] for p in M.state(con, 'a', GODS, D1, t)['players'].values()} == {True, False})
 
 # переклади всіх відмов

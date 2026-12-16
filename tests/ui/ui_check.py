@@ -100,10 +100,12 @@ SCREENS = [
     ('realm_map', "MP.shut();await W(300)"),
     ('realm_foe', REALM_FAKE + "fake([]);await W(400);MP.pick(MP.find(F.q,F.r));await W(200)"),
     ('realm_whole', "MP.shut();MP.whole();await W(700)"),
+    ('realm_far', "MP.shut();MP.god(0);await W(300)"),
     ('realm_capital', "MP.pick(MP.cell('capital').find(c=>c.own));await W(200)"),
     ('realm_wait', REALM_FAKE + "fake([{mine:true,foe:999,phase:'wait'}]);await W(400);MP.pick(MP.find(F.q,F.r));await W(200)"),
     ('realm_bot', REALM_FAKE + "fake([{mine:true,foe:999,phase:'bot',losses:1}]);await W(400);MP.pick(MP.find(F.q,F.r));await W(200)"),
     ('realm_called', REALM_FAKE + "fake([{mine:false,foe:999,phase:'wait',wins:1}]);await W(400);MP.pick(MP.find(F.q,F.r));await W(200)"),
+    ('realm_besieged', REALM_FAKE + "fake([{mine:false,foe:999,phase:'wait'}]);MP.shut();await W(400)"),      # облога видна на карті, картку закрито
     ('realm_fight', REALM_FAKE + "fake([{mine:true,foe:999,phase:'wait',wins:1,losses:1}],[{id:7,code:'ABCDE',claim:true}]);await W(400);MP.pick(MP.find(F.q,F.r));await W(200)"),
     ('realm_god', REALM_FAKE + "fake([{mine:false,foe:999,phase:'wait'}]);{const m=structuredClone(MP.M),P=m.state.players;for(const k in P)if(k!=='999'&&P[k].patron==='Селестор')P[k].patron='Ферон';Object.assign(P[999],{bot:true,patron:'Селестор'});MP.msg(m)}await W(400);MP.pick(MP.find(F.q,F.r));await W(200)"),
     ('realm_godland', REALM_FAKE + "fake([]);{const m=structuredClone(MP.M),P=m.state.players;for(const k in P)if(k!=='999'&&P[k].patron==='Селестор')P[k].patron='Ферон';Object.assign(P[999],{bot:true,patron:'Селестор'});MP.msg(m)}await W(400);MP.pick(MP.find(F.q,F.r));await W(200)"),

@@ -36,6 +36,10 @@ const CSS = `
 #mp .mp-map{flex:1;position:relative;min-height:0;background:#f8d8b6 url(${PLT('parchment')});background-blend-mode:multiply;overflow:hidden}
 #mp canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}#mp canvas:active{cursor:grabbing}
 #mp .mp-rb{position:absolute;right:12px;bottom:14px;width:58px;height:58px;background:url(${PLT('med_0')}) center/100%;display:grid;place-items:center;z-index:2}#mp .mp-rb img{height:38px;margin-bottom:5px}#mp #mpwhole{bottom:80px}
+#mp #mpfar{display:flex;gap:5px;max-width:720px;margin:6px auto -6px}#mp #mpfar[hidden]{display:none}
+#mp .mp-god{flex:1 1 0;min-width:0;height:44px;padding:0;background:none;border:0;display:flex;align-items:center;justify-content:center;gap:5px;color:#F1E5CA;font-size:15px}#mp .mp-god b{font-weight:700}
+#mp .mp-god i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--gc);border:1.5px solid #B08A4E;display:grid;place-items:center}#mp .mp-god img{width:20px;height:20px;object-fit:contain}
+#mp .mp-god svg{flex:none;width:17px;height:17px}#mp .mp-god path{fill:#e3bf7c}
 #mp #mpsiege{position:absolute;left:10px;bottom:14px;z-index:2;--h:44px;height:44px;padding:0 13px;gap:7px;font-weight:700;font-size:15px;white-space:nowrap}#mp #mpsiege img{height:24px}#mp #mpsiege[hidden]{display:none}
 #mp #mpcard{display:flex;flex-direction:column;max-height:calc(100% - 26px);position:absolute;left:8px;right:8px;bottom:8px;max-width:520px;margin:auto;z-index:4;color:#30231C;transform:translateY(115%);transition:transform .28s ease-out,visibility .28s;visibility:hidden}
 #mp #mpcard.on{transform:none;visibility:visible}@media(max-width:1000px){#mp .mp-map:has(#mpcard.on)>:is(.mp-rb,#mpsiege){visibility:hidden}}@media(prefers-reduced-motion:reduce){#mp #mpcard{transition:none}}
@@ -59,7 +63,7 @@ const CSS = `
 #mp .it{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:start;margin-bottom:10px}#mp .it img{width:40px;max-height:44px;object-fit:contain}#mp .it p{margin:0}
 #mp .pips{display:flex;justify-content:center;gap:9px;margin:2px 0 12px}#mp .pips i{width:16px;height:16px;transform:rotate(45deg);border:2px solid #6b4a20}#mp .pips .w{background:#d9a441}#mp .pips .l{background:#1b2322}#mp .pips s{width:10px}
 #mp .mp-load{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:#30231C;font-size:18px;font-weight:700;z-index:1}#mp .mp-load[hidden]{display:none}`;
-const HTML = `<div class="mp-app"><div class="mp-top"><div class="mp-row" id="mptop"></div></div>
+const HTML = `<div class="mp-app"><div class="mp-top"><div class="mp-row" id="mptop"></div><div id="mpfar" hidden></div></div>
 <div class="mp-map" id="mpmap"><canvas id="mpc"></canvas><div class="mp-load" id="mpload"></div><button id="mpsiege" class="pl off" hidden></button>
 <button class="mp-rb" id="mpwhole"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#e3bf7c" stroke-width="2.4"><path d="M3 10V3h7M18 3h7v7M25 18v7h-7M10 25H3v-7"/><path d="M14 9l4.500 2.600v5.200L14 19.400l-4.500-2.600v-5.200z" fill="#B08A4E55"/></svg></button><button class="mp-rb" id="mphome"><img src="${IMG('cap_white_1')}" alt=""></button>
 <section id="mpcard" aria-live="polite"><div class="mp-bg"></div><div class="mp-fr"></div><div id="mpcrest"></div><i class="mp-stud"></i><button id="mpx"></button><div id="mpin"></div></section></div>
@@ -134,6 +138,10 @@ function ground() {
   g.fillStyle = I.tile ||= g.createPattern(I.land, 'repeat'); g.fillRect(BND.x0 - CW, BND.y0 - RY, BND.x1 - BND.x0 + 2 * CW, BND.y1 - BND.y0 + 2 * RY);
   if (C.has('0,0')) g.drawImage(I.crater, CX - CW * 1.2, CY - CW * .6, CW * 2.4, CW * 1.2);
   for (const c of all) if (c.owner) { hex(c, 1.01); g.fillStyle = '#f3e3c447'; g.fill(); }
+  g.restore();
+}
+function haze() {             // край карти тане в пергамент разом із чужими землями
+  g.save(); g.beginPath(); for (const c of all) { for (let i = 0; i < 6; i++) g[i ? 'lineTo' : 'moveTo'](...corner(c, i, 1.03)); g.closePath(); } g.clip();
   for (let w = 120; w > 4; w -= 8) line(all, n => !n, w, '#f1d7b0' + (w > 60 ? '14' : '26'), 1.02);
   g.restore();
 }
@@ -152,6 +160,7 @@ function draw() {
     const me = P[0].own, k = P.find(c => c.kind === 'capital'), out = n => n ? (R ? n.owner !== P[0].owner : !n.own) : me;
     line(P, out, far ? wd(12) : 9, '#17100ae6', .975); if (!far && k) wall(k); line(P, out, far ? wd(10) : 8, me ? '#fff1c9' : '#e9d3a8', .965); line(P, out, far ? wd(4) : 3.5, paintOf(P[0]), .965);
   }
+  if (R) haze();
   if (!far) for (const c of all) if (c.can || siegeAt(c)) ticks(c, .86);
   if (sel) { hex(sel, .9); g.save(); g.shadowColor = '#ffcf6a'; g.shadowBlur = 26 * dpr * z; g.lineWidth = 7; g.strokeStyle = '#ffe3a6'; g.stroke(); g.stroke(); g.restore(); g.fillStyle = '#ffd06a3a'; g.fill(); }
   for (const c of all) {
@@ -172,6 +181,19 @@ function draw() {
     for (let i = 0; i < n; i++) { const win = i < s.need, full = win ? i < s.wins : i - s.need < s.losses, X = c.x * z + ox + (i - (n - 1) / 2) * 15; g.fillStyle = full ? (win ? '#ffc94f' : '#a8202f') : win ? '#6b5224' : '#1b2322'; g.strokeStyle = '#F1E5CA'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(X, y - 6); g.lineTo(X + 6, y); g.lineTo(X, y + 6); g.lineTo(X - 6, y); g.closePath(); g.fill(); g.stroke(); } }
   for (const [c, y] of tops) { const p = foeOf(c.owner); plate(c.x, y, p.name || '', p.patron, '#2b2a30'); }
   plate(cap.x, capY, t('Ти'), st().patron, '#642B2F');
+}
+// боги за краєм карти: смужка гербів над картою, стрілка показує бік їхньої столиці, число — скільки до неї ділянок
+let BC = '';
+function beacons() {
+  const F = R && st() && st().far || [], box = el('mpfar'), k = LANG + JSON.stringify(F); if (BC === k) return; BC = k;
+  box.hidden = !F.length;
+  box.innerHTML = F.map((f, i) => { const a = Math.atan2(RY * (f.r - cap.r), CW * (f.q - cap.q + (f.r - cap.r) / 2)) * 180 / Math.PI, l = gn(f.god) + '. ' + t('Ділянок до столиці: {n}', {n: f.n});
+    return `<button class="mp-god" style="--gc:${GC[f.god]}" onclick="MP.god(${i})" title="${esc(l)}" aria-label="${esc(l)}"><i><img src="${EM(f.god)}" alt=""></i><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(${a.toFixed(1)} 12 12)" d="M3 10h9V5l9 7-9 7v-5H3z"/></svg><b>${f.n}</b></button>`; }).join('');
+  size();
+}
+function god(i) {
+  const f = st().far[i]; if (!f) return;
+  sheet(() => paint(`<h2>${esc(gn(f.god))}</h2><div class="sub">${t('Ділянок до столиці: {n}', {n: f.n})}</div><div class="rule"></div><p class="sub" style="margin:0 0 14px">${t('Землі цього бога за краєм твоєї карти. Захоплюй ділянки в його бік, і карта відкриється далі.')}</p>${btn(t('Зрозуміло'), 'shut()')}`, f.god));
 }
 function coin(x, y, r, p) {
   const disc = (d, s, k = 0) => { g.fillStyle = s; g.beginPath(); g.arc(x, y + k, d, 0, 7); g.fill(); }; disc(r + 2, '#0008', 1.5); disc(r + 1.5, '#B08A4E'); disc(r - .8, GC[p]);
@@ -257,7 +279,7 @@ function rwhy(c, s) {
 }
 function rcard(c, s) {
   const q = siegeAt(c), rows_ = [], p = c.owner && !c.own ? foeOf(c.owner) : null, fight = q && M.battles.find(b => b.id === q.id), foe = q && q.foe ? esc(foeOf(q.foe).name || '') : '';
-  const god = c.own ? s.patron : p ? p.patron : c.god, kind = c.own && c.kind === 'wild' ? t('Твоя ділянка') : p && c.kind === 'wild' ? t('Чужа ділянка') : KIND[c.kind]();
+  const god = c.own ? s.patron : p ? p.patron : c.god, kind = c.own && c.kind === 'wild' ? t('Твоя ділянка') : p && c.kind === 'wild' ? p.bot ? t('Земля бога') : t('Чужа ділянка') : KIND[c.kind]();
   let ttl = kind, bot = q && q.foe && foeOf(q.foe).bot, ready = t('За бога грає комп’ютер. Він завжди готовий до бою.'), b = '', note = '';
   let sub = p ? t('Володар: {name}', {name: esc(p.name || '')}) : '';
   if (q) {
@@ -326,6 +348,7 @@ function ui() {
   const s = st(), im = x => `<img src="${x}" alt="">`, slot = (i, x, l) => `<div class="pl off" title="${esc(l)}" aria-label="${esc(l + ': ' + x)}"><i></i>${i}<span>${x}</span></div>`;
   el('mptop').innerHTML = s ? slot(`<i class="mp-em" style="--gc:${GC[s.patron]}">${im(EM(s.patron))}</i>`, gn(s.patron), t('Покровитель')) + slot(ICO.hex, s.lands, t('Володіння')) + slot(im(PLT('gt_swords')), s.orders + '/' + s.orders_max, t('Накази')) + (R ? slot(im(IMG('chest')), s.tribute + '/' + s.tribute_chest, t('До скрині')) : slot(im(IMG('shrine')), s.shrines + '/' + s.shrines_need, t('Святилища'))) : '';
   el('mpbot').innerHTML = `<button class="pl off" onclick="MP.close()"><i></i>${ICO.back}<span>${t('Назад')}</span></button>` + (s ? `<button class="pl off" onclick="MP.tribute()"><i></i>${im(IMG('chest'))}<span>${t('Данина')}</span>${s.tribute_ready ? '<b class="mp-dot"></b>' : ''}</button><button class="pl off" onclick="MP.rules()"><i></i>${im(PLT('gt_book'))}<span>${t('Правила')}</span></button>` : '');
+  beacons();
   const b = el('mpsiege'), q = s && urgent(); b.hidden = !q; if (q) b.innerHTML = `<i></i>${im(IMG('siege'))}<span>${R && !q.mine ? t('Тебе кличуть на бій') : t('Облога') + ' · ' + (q.phase === 'wait' ? until(q.answer_by) : left(q))}</span>`;
   el('mpwhole').setAttribute('aria-label', t('Уся карта')); el('mphome').setAttribute('aria-label', t('До столиці')); el('mpx').setAttribute('aria-label', t('Закрити')); fitText();
 }
@@ -412,7 +435,7 @@ function aidWin(a) {          // спершу дочекатися, поки н�
     wn('aid', {ic: EM(a.god), ttl: t('Підмога другові'), body: `<p>${t('{name} тримає облогу й кличе тебе на підмогу.', {name: esc(a.name)})}</p><p>${t('Гарнізон захищає {god}. Обери свою колоду й переможи його.', {god: gn(a.god)})}</p><p>${t('Твоя перемога зарахується другові, а ти отримаєш +1 до скрині. Поразка другові не зашкодить.')}</p>`,
       foot: `<button class="wide" onclick="MP.aidGo()">${t('Прийти на підмогу')}</button><button class="ghost full" onclick="MP.aidNo()">${t('Не зараз')}</button>`}); }; go();
 }
-return {msg, fail, friend, claim: id => act('claim', {id}), open, close, shut, rules, tribute, choose, siege, locked, pick, ui, draw, whole, aidAsk, aidWin, size,
+return {msg, fail, friend, claim: id => act('claim', {id}), open, close, shut, god, rules, tribute, choose, siege, locked, pick, ui, draw, whole, aidAsk, aidWin, size,
   begin: p => { closeOv(); R ? act('join', {patron: p, ref: parseStart().ref || qs.get('ref') || ''}) : act('begin', {patron: p}); }, fight: id => { if (id) R = true; act('fight', id ? {id} : {}); }, collect: () => act('tribute'), call: () => act('call'),
   aidGo: () => { aidSeen(aidCode); act('aid', {code: aidCode}); }, aidNo: () => { aidSeen(aidCode); closeOv(); }, goRoom, leave: id => { if (confirm(t('Зняти облогу? Наказ не повернеться.'))) act('leave', id ? {id} : {}); },
   giveup: (aid, id) => { if (confirm(t('Здатися?'))) act('giveup', id ? {id} : aid ? {aid: 1} : {}); }, back: () => goRoom(M.battle),

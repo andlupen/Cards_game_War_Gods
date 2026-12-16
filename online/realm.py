@@ -196,6 +196,8 @@ def state(con, uid, gods, day, now=None):
     busy = {(s['q'], s['r']) for s in sg}
     area = [(q, r) for q in range(-VIEW, VIEW + 1) for r in range(-VIEW, VIEW + 1) if abs(q + r) <= VIEW]
     see = {(h[0] + a[0], h[1] + a[1]) for h in mine for a in area}
+    for u in {own[h] for h in see if h in home and own[h] != uid}:         # столицю сусіда на краю показуємо цілою, з місцевістю довкола
+        see |= {(pl[u]['cap'][0] + a[0], pl[u]['cap'][1] + a[1]) for a in area if dist(a, (0, 0)) <= 2}
     near = {x for h in mine for x in around(h)}
     cap, lost = (m['cap_q'], m['cap_r']), _lost(con, uid, now)
     back = set(con.execute('SELECT q, r FROM r_hex WHERE realm=? AND prev=? AND owner<>? AND ts>?', (m['realm'], uid, uid, now - DAY)))      # щойно втрачене: відплата
@@ -216,7 +218,8 @@ def state(con, uid, gods, day, now=None):
         foe = s['defender'] if s['attacker'] == uid else s['attacker']
         out.append({'id': s['id'], 'q': s['q'], 'r': s['r'], 'mine': s['attacker'] == uid, 'foe': pl[foe]['id'] if foe else None, 'phase': _phase(s, now),
                     'wins': s['wins'], 'losses': s['losses'], 'need': s['need'], 'answer_by': s['answer_by'], 'ends': s['ends']})
-    return {'me': m['id'], 'patron': m['patron'], 'orders': m['orders'], 'orders_max': ORDERS_MAX, 'lands': len(mine), 'reserve_until': m['reserve_until'],
+    far = [{'god': p['patron'], 'q': p['cap'][0], 'r': p['cap'][1], 'n': dist(p['cap'], cap)} for u, p in sorted(pl.items()) if is_god(u) and p['cap'] not in see]      # боги за краєм карти
+    return {'far': far, 'me': m['id'], 'patron': m['patron'], 'orders': m['orders'], 'orders_max': ORDERS_MAX, 'lands': len(mine), 'reserve_until': m['reserve_until'],
             'tribute': m['tribute'], 'tribute_chest': TRIBUTE_CHEST, 'tribute_ready': m['tribute_day'] != day and _tribute(seed, mine, home) > 0,
             'players': {pl[u]['id']: {'patron': pl[u]['patron'], 'lands': n, 'bot': is_god(u)} for u, n in cnt.items()}, 'sieges': out, 'hexes': hexes}
 
